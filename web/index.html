@@ -883,6 +883,55 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 /* soft contact shadow under things standing on the lawn */
 .yi:not(.sky)::after{content:'';position:absolute;left:18%;right:18%;bottom:2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,60,40,.22),rgba(70,60,40,0));z-index:-1;pointer-events:none}
 .yi.held::after{opacity:.4;transform:scale(.7) translateY(30%)}
+
+/* 놀이터 */
+.play .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.qlist{list-style:none;margin:0;padding:0}
+.qlist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #f0dbe2}
+.qlist li:last-child{border-bottom:0}
+.qlist .qi{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:12px;background:#fbf1f3;font-size:18px}
+.qlist .qt{flex:1;font-weight:600}
+.qlist li.got .qt{color:#b49aa3;text-decoration:line-through;text-decoration-color:#e6c6d0}
+.qlist li.ok .qi{background:#ffe6ee;animation:qpop 1.6s ease-in-out infinite}
+@keyframes qpop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.qlist .qh{font-size:13px;color:#b9939f;font-weight:700}
+.qlist .qgot{font-size:12.5px;color:#9cc59f;font-weight:800;display:flex;align-items:center;gap:3px}
+.qlist .qgot svg{width:14px;height:14px}
+.qchest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 4px;padding:12px;border:0;border-radius:16px;background:#f6f1ec;color:#a08a86;font:inherit;font-weight:700}
+.qchest .chest{font-size:20px;filter:grayscale(.7) opacity(.7)}
+.qchest.ready{background:linear-gradient(90deg,#fff1d6,#ffe1ea);color:#8a4b5c;box-shadow:inset 0 0 0 2px #f6cfa2;cursor:pointer;animation:qpop 1.2s ease-in-out infinite}
+.qchest.ready .chest{filter:none;animation:chestw .9s ease-in-out infinite}
+@keyframes chestw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.qchest.done{background:none;color:#b49aa3;font-weight:600;font-size:13.5px}
+.playrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:0;border-radius:18px;background:linear-gradient(160deg,#fff7f0,#fdeef2);box-shadow:inset 0 0 0 1.5px #f3dbe2,0 3px 0 #efd3dc;color:#5a3a44;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.pbtn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px #f3dbe2,0 1px 0 #efd3dc}
+.pbtn .pbi{font-size:24px;line-height:1}
+.pbtn b{font-size:15px;margin-top:4px}
+.pbtn small{font-size:11.5px;color:#a68b93}
+.pbtn .pbar{width:100%;margin-top:4px}
+.dexhead{margin:2px 0 8px}.dexhead .pbar{margin-top:6px}
+.dexms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dm{padding:5px 10px;border-radius:999px;background:#f6f1ec;color:#a99790;font-size:12px;font-weight:700;border:0;font-family:inherit}
+.dm.ok{background:#ff8fb1;color:#fff;cursor:pointer;animation:qpop 1.2s ease-in-out infinite}
+.dm.got{background:#e8f3e5;color:#7fae86;display:inline-flex;align-items:center;gap:3px}.dm.got svg{width:12px;height:12px}
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:10px}
+.dx{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;border-radius:14px;background:#fbf7f2}
+.dx svg{display:block}
+.dx small{font-size:11px;color:#7a6066;text-align:center;line-height:1.2;word-break:keep-all}
+.dx.no svg,.dx.no .sth{filter:brightness(0);opacity:.13}
+.dx.no small{color:#c8b8bc}
+.gwrap{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(70,45,55,.45);padding:12px;animation:fadein .2s}
+.gsheet{background:#fffaf6;border-radius:24px;padding:12px;box-shadow:0 20px 50px rgba(60,30,40,.3);max-width:444px;width:100%}
+.ghud{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px;font-weight:800;color:#6b4652;font-variant-numeric:tabular-nums}
+.gstage{position:relative;border-radius:18px;overflow:hidden;touch-action:none;margin:0 auto;width:fit-content;box-shadow:inset 0 0 0 1.5px #f0dbe2}
+.gstage canvas{display:block}
+.gmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;background:rgba(255,250,246,.88);color:#5a3a44}
+.gmsg[hidden]{display:none}
+.gbig{font-size:30px;font-weight:900;color:#d77a96}
+.grec{margin:0;font-weight:800;color:#c9a23c}
+@keyframes fadein{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.qlist li.ok .qi,.qchest.ready,.qchest.ready .chest,.dm.ok{animation:none}}
 </style>
 </head>
 <body>
@@ -990,7 +1039,7 @@ const dlab = d => { const n = diff(today(), d); return n === 0 ? '오늘' : n > 
 S.diAlways = ls.get('ud-di') !== '0'; S.diExp = false; S.look = 'cute';
 S.memories = []; S.bucket = []; S.memTab = 'tl'; S.mapView = 'kr'; S.mapSel = null; S.memFilter = ''; S.memPlace = ''; S.msheet = null; S.msheetDel = false; S.recap = null;
 S.events = []; S.calMode = 'month'; S.sheet = null; S.sheetDel = false;
-S.moods = {}; S.seen = {}; S.phMark = null; S.phOpened = new Set(); S.feeds = []; S.checkins = []; S.feed = null; S.comments = []; S.cmtOpen = ''; S.stages = {}; S.yard = []; S.ycfg = null; S.yedit = false; S.shop = null; S.box = null; S.yardLoaded = false; S.ycfgLoaded = false; S.qswap = {}; S.prefs = {}; S.mcal = null; S.letters = []; S.lsheet = null; S.letter = null; S.letterDel = false; S.roulKind = 'do'; S.roul = null;
+S.moods = {}; S.seen = {}; S.phMark = null; S.phOpened = new Set(); S.feeds = []; S.quests = []; S.games = []; S.dex = null; S.checkins = []; S.feed = null; S.comments = []; S.cmtOpen = ''; S.stages = {}; S.yard = []; S.ycfg = null; S.yedit = false; S.shop = null; S.box = null; S.yardLoaded = false; S.ycfgLoaded = false; S.qswap = {}; S.prefs = {}; S.mcal = null; S.letters = []; S.lsheet = null; S.letter = null; S.letterDel = false; S.roulKind = 'do'; S.roul = null;
 { const t = today(); S.calMonth = new Date(t.getFullYear(), t.getMonth(), 1); S.calSel = ymd(t); }
 function starts(ev, s0, from, to) {
   const r = ev.repeat || 'none', res = [];
@@ -1062,6 +1111,8 @@ const W = {
   ycfg: d => guard(async () => { S.ycfg = d; render(); if (db) await db.doc('yardcfg/main').set(d); }),
   feedEat: id => guard(async () => { S.feeds = S.feeds.map(f => f.id === id ? {...f, eaten: true, eatenAt: Date.now()} : f); if (db) await db.doc('feeds/' + id).update({eaten: true, eatenAt: Date.now()}); }),
   feedIt: (id, d) => guard(async () => { S.feeds = [...S.feeds, {...d, id}]; render(); if (db) await db.doc('feeds/' + id).set(d); }),
+  quest: (id, d) => guard(async () => { S.quests = [...S.quests.filter(q => q.id !== id), {...d, id}]; if (db) await db.doc('quests/' + id).set(d); }),
+  game: (id, d) => guard(async () => { S.games = [...S.games.filter(g => g.id !== id), {...d, id}]; if (db) await db.doc('games/' + id).set(d); }),
   checkin: (id, d) => guard(async () => { S.checkins = [...S.checkins.filter(c => c.id !== id), {...d, id}]; if (db) await db.doc('checkins/' + id).set(d); }),
   cmt: (id, d) => guard(async () => { S.comments = [...S.comments.filter(c => c.id !== id), {...d, id}]; render(); if (db) await db.doc('comments/' + id).set(d); }),
   cmtDel: id => guard(async () => { S.comments = S.comments.filter(c => c.id !== id); render(); if (db) await db.doc('comments/' + id).delete(); }),
@@ -1317,7 +1368,7 @@ async function sendCmt(ref) {
 }
 
 /* ---------- which notifications each person wants ---------- */
-const NKINDS = [['answers', '질문 답', '상대가 답하거나 둘 다 답했을 때'], ['moods', '기분', '상대가 기분이나 한마디를 남겼을 때'], ['photos', '사진', '새 사진이 올라왔을 때'], ['pokes', '콕 찌르기', '상대가 콕 찔렀을 때'], ['events', '일정', '새 데이트나 일정이 잡혔을 때'], ['memories', '추억', '새 추억, 둘 다 또 갈래'], ['bucket', '버킷리스트', '담거나 함께 해냈을 때'], ['letters', '편지', '편지가 오거나 열리는 날'], ['yard', '마당 꾸미기', '상대가 마당에 새 물건을 들였을 때'], ['comments', '댓글', '일정·사진·추억·버킷리스트에 댓글이 달렸을 때'], ['feeds', '밥 주기', '상대가 내 캐릭터에게 밥을 줬을 때'], ['morning', '아침 9시 알림', '편지 도착, 1년 전 오늘, 다가오는 날(아래에서 주기 선택)'], ['evening', '저녁 6시 알림', '아직 오늘의 질문에 답하지 않았을 때']];
+const NKINDS = [['games', '하트 줍기', '상대가 처음 기록을 내거나 내 기록을 깼을 때'], ['answers', '질문 답', '상대가 답하거나 둘 다 답했을 때'], ['moods', '기분', '상대가 기분이나 한마디를 남겼을 때'], ['photos', '사진', '새 사진이 올라왔을 때'], ['pokes', '콕 찌르기', '상대가 콕 찔렀을 때'], ['events', '일정', '새 데이트나 일정이 잡혔을 때'], ['memories', '추억', '새 추억, 둘 다 또 갈래'], ['bucket', '버킷리스트', '담거나 함께 해냈을 때'], ['letters', '편지', '편지가 오거나 열리는 날'], ['yard', '마당 꾸미기', '상대가 마당에 새 물건을 들였을 때'], ['comments', '댓글', '일정·사진·추억·버킷리스트에 댓글이 달렸을 때'], ['feeds', '밥 주기', '상대가 내 캐릭터에게 밥을 줬을 때'], ['morning', '아침 9시 알림', '편지 도착, 1년 전 오늘, 다가오는 날(아래에서 주기 선택)'], ['evening', '저녁 6시 알림', '아직 오늘의 질문에 답하지 않았을 때']];
 const nOff = () => ((S.prefs[S.who] || {}).off || []);
 const EVFREQ = [['all', '일정마다 정한 대로'], ['near', '전날과 당일만'], ['day', '당일 아침만'], ['off', '안 받기']];
 const evFreq = () => { const f = (S.prefs[S.who] || {}).evFreq; return EVFREQ.some(x => x[0] === f) ? f : 'all'; };
@@ -1506,6 +1557,157 @@ async function spinRoulette() {
   S.roul = pick; render(); burst(10);
 }
 
+// ---------- 놀이터: daily quests, the heart-catching game, our collection book ----------
+const QPOOL = [
+  {id: 'ans', i: '💬', t: '오늘의 질문에 답하기', h: 5, ok: (td, w) => !!ans(td, w)},
+  {id: 'mood', i: '🌤️', t: '오늘 기분 남기기', h: 5, ok: (td, w) => !!S.moods[td + '_' + w]},
+  {id: 'photo', i: '📷', t: '사진 한 장 올리기', h: 5, ok: (td, w) => S.photos.some(p => p.from === w && dayOf(p.at) === td)},
+  {id: 'feed', i: '🍙', t: '캐릭터에게 밥 차려 주기', h: 5, ok: (td, w) => S.feeds.some(f => f.by === w && dayOf(f.at) === td)},
+  {id: 'cmt', i: '💭', t: '댓글 하나 남기기', h: 5, ok: (td, w) => S.comments.some(c => c.by === w && dayOf(c.at) === td)},
+  {id: 'game', i: '🎮', t: '하트 줍기 한 판 하기', h: 5, ok: (td, w) => S.games.some(g => g.who === w && g.date === td)},
+  {id: 'game50', i: '🏅', t: '하트 줍기 50점 넘기기', h: 8, ok: (td, w) => S.games.some(g => g.who === w && g.date === td && Number(g.score) >= 50)},
+  {id: 'past', i: '📖', t: '지난 질문 하나 답하기', h: 6, ok: (td, w) => Object.values(S.answers).some(a => a && a.who === w && a.date < td && dayOf(a.editedAt || a.at) === td)},
+  {id: 'buy', i: '🛍️', t: '상점에서 하나 사기', h: 5, ok: (td, w) => S.yard.some(y => y.by === w && dayOf(y.at) === td)},
+  {id: 'bucket', i: '🪣', t: '버킷리스트 하나 담기', h: 5, ok: (td, w) => S.bucket.some(b => b.by === w && dayOf(b.at) === td)},
+  {id: 'event', i: '📅', t: '데이트·일정 하나 잡기', h: 5, ok: (td, w) => S.events.some(e => e.by === w && dayOf(e.at) === td)},
+  {id: 'letter', i: '💌', t: '편지 한 통 쓰기', h: 8, ok: (td, w) => S.letters.some(l => l.from === w && dayOf(l.at) === td)},
+];
+const QCHEST = 10;
+function todayQuests(td = ymd(today()), w = S.who) {
+  const easy = ['ans', 'mood', 'feed', 'game'], pool = QPOOL.filter(q => paired() || !['feed', 'cmt'].includes(q.id));
+  const rank = q => hue(td + w + q.id) + (easy.includes(q.id) ? 0 : 1000);
+  const first = pool.filter(q => easy.includes(q.id)).sort((a, b) => rank(a) - rank(b))[0];
+  const rest = pool.filter(q => q !== first).sort((a, b) => hue(w + td + a.id + 'x') - hue(w + td + b.id + 'x')).slice(0, 2);
+  return [first, ...rest].filter(Boolean);
+}
+const qGot = id => S.quests.some(q => q.id === id);
+const gamesToday = (w = S.who) => S.games.filter(g => g.who === w && g.date === ymd(today()));
+const gameBest = w => Math.max(0, ...S.games.filter(g => g.who === w && (Number(g.at) || 0) >= growSince()).map(g => Number(g.score) || 0));
+const GAME_DAY_CAP = 30, GSECS = () => window.__gameSecs || 30;
+// the collection: every yard thing, food and theme we have ever had
+function dexState() {
+  const items = new Set(yardItems().map(y => y.k)), foods = new Set(feedsSince().map(f => f.k));
+  const all = [...SHOP.flatMap(c => c[2].map(x => ['item', x[0]])), ...MEALS.map(m => ['food', m[0]]), ...THEMES.map(t => ['theme', t[0]])];
+  const has = ([kind, k]) => kind === 'item' ? items.has(k) : kind === 'food' ? foods.has(k) : ownsTheme(k);
+  const n = all.filter(has).length;
+  return {all, has, n, total: all.length, pct: Math.floor(n / all.length * 100)};
+}
+const DEX_MS = [[10, 10], [25, 20], [50, 40], [75, 60], [100, 100]];
+function vPlay() {
+  if (S.real && !paired()) return '';
+  const td = ymd(today()), me = S.who, qs = todayQuests(), claimed = qs.filter(q => qGot(`${td}_${me}_${q.id}`)).length;
+  const chestId = `${td}_${me}_chest`, chestReady = claimed === qs.length && !qGot(chestId);
+  const got = gamesToday().reduce((n, g) => n + (Number(g.reward) || 0), 0), dx = dexState();
+  const dexReady = DEX_MS.filter(([p]) => dx.pct >= p && !qGot(`dex${p}_${me}`)).length;
+  return `<p class="sh">🎮 놀이터</p><div class="card play">
+  <div class="qhead"><b>오늘의 퀘스트</b><span class="note">${claimed}/${qs.length} 완료 · 다 하면 보물상자</span></div>
+  <ul class="qlist">${qs.map(q => { const id = `${td}_${me}_${q.id}`, have = qGot(id), ok = q.ok(td, me);
+    return `<li class="${have ? 'got' : ok ? 'ok' : ''}"><span class="qi" aria-hidden="true">${q.i}</span><span class="qt">${q.t}</span>${have ? `<span class="qgot">${CHECK} 받음</span>` : ok ? `<button class="btn sm qclaim" type="button" data-act="q-claim" data-v="${q.id}">💗 +${q.h} 받기</button>` : `<span class="qh">💗 +${q.h}</span>`}</li>`; }).join('')}</ul>
+  ${qGot(chestId) ? `<p class="qchest done">🎁 오늘의 보물상자를 열었어요 · 내일 또 만나요</p>` : chestReady ? `<button class="qchest ready" type="button" data-act="q-chest"><span class="chest" aria-hidden="true">🎁</span>보물상자 열기 · 💗 +${QCHEST}</button>` : `<p class="qchest"><span class="chest" aria-hidden="true">🎁</span>퀘스트 ${qs.length}개를 다 하면 열려요</p>`}
+  <div class="playrow">
+    <button class="pbtn" type="button" data-act="game-open"><span class="pbi" aria-hidden="true">🎮</span><b>하트 줍기</b><small>내 최고 ${gameBest(me)}점${paired() ? ` · ${esc(nm(other()))} ${gameBest(other())}점` : ''}</small><small>오늘 받은 하트 ${got}/${GAME_DAY_CAP}</small></button>
+    <button class="pbtn" type="button" data-act="dex-open"><span class="pbi" aria-hidden="true">📖</span><b>우리 도감${dexReady ? ' <span class="eb new">보상</span>' : ''}</b><small>${dx.n}/${dx.total} 모음 · ${dx.pct}%</small><span class="pbar"><i style="width:${dx.pct}%"></i></span></button>
+  </div></div>`;
+}
+function vDex() {
+  const dx = dexState(), me = S.who, cat = S.dex.cat || 'item';
+  const tabs = [['item', '꾸미기'], ['food', '음식'], ['theme', '마당 테마']];
+  const list = dx.all.filter(([kind]) => kind === cat);
+  const nameOf = ([kind, k]) => kind === 'item' ? ITEM[k].name : kind === 'food' ? (MEALS.find(m => m[0] === k) || [])[2] : (THEMES.find(t => t[0] === k) || [])[1];
+  const pic = ([kind, k]) => kind === 'item' ? artSVG(k, 46) : kind === 'food' ? artSVG('food_' + k, 46) : `<span class="sth mini th-${k}" style="width:40px;height:40px;margin:3px auto"></span>`;
+  return `<div class="sheet-bg" data-act="dex-close-bg"><div class="sheet shop" role="dialog" aria-label="우리 도감">
+  <div class="calh"><h2 style="text-align:left;justify-content:flex-start">📖 우리 도감</h2><button class="btn line" type="button" data-act="dex-close">닫기</button></div>
+  <div class="dexhead"><b>${dx.n} / ${dx.total}</b><span class="note"> 모았어요 (${dx.pct}%)</span><div class="pbar"><i style="width:${dx.pct}%"></i></div></div>
+  <div class="dexms">${DEX_MS.map(([p, h]) => { const id = `dex${p}_${me}`, have = qGot(id), ok = dx.pct >= p; return have ? `<span class="dm got">${p}% ${CHECK}</span>` : ok ? `<button class="dm ok" type="button" data-act="dex-claim" data-v="${p}">${p}% 보상 💗+${h}</button>` : `<span class="dm">${p}% · 💗${h}</span>`; }).join('')}</div>
+  <div class="chips stabs" role="group" aria-label="종류">${tabs.map(([k, t]) => `<button type="button" class="chip${cat === k ? ' on' : ''}" data-act="dex-cat" data-v="${k}" aria-pressed="${cat === k}">${t} ${list && dx.all.filter(x => x[0] === k && dx.has(x)).length}/${dx.all.filter(x => x[0] === k).length}</button>`).join('')}</div>
+  <div class="dexgrid">${list.map(x => { const h = dx.has(x); return `<div class="dx${h ? '' : ' no'}">${pic(x)}<small>${h ? esc(nameOf(x) || '') : '???'}</small></div>`; }).join('')}</div>
+  <p class="note" style="margin-top:10px">상점에서 사거나, 밥을 차려 주거나, 테마를 사면 도감이 채워져요. 둘이 함께 모으는 도감이에요.</p>
+  </div></div>`;
+}
+// the heart-catching game lives in its own layer, so app redraws never touch the running canvas
+const svgImg = svg => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', svg.includes('xmlns=') ? '<svg ' : '<svg xmlns="http://www.w3.org/2000/svg" ')); return i; };
+const G_HEART = c => `<svg viewBox="-10 -9 20 18" width="64" height="64"><path d="M0 7C-7 2-9-1-7-5C-5-8-1-7 0-4C1-7 5-8 7-5C9-1 7 2 0 7Z" fill="${c}" stroke="#8d6e68" stroke-width=".5"/><ellipse cx="-4" cy="-4" rx="1.6" ry="1" fill="#fff" opacity=".6"/></svg>`;
+const G_RAIN = `<svg viewBox="0 0 64 64" width="64" height="64"><path d="M14 40q-10 0-10-8t10-8q0-12 13-12 8 0 11 7 3-3 8-3 10 0 10 10 8 1 8 7t-8 7z" fill="#b8bfcc" stroke="#7d8496" stroke-width="1"/><path d="M20 48l-3 7M32 48l-3 7M44 48l-3 7" stroke="#8fb4dc" stroke-width="3" stroke-linecap="round"/><path d="M24 32q2-2 4 0M36 32q2-2 4 0" stroke="#5a4444" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M28 37q4-2 8 0" stroke="#5a4444" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+function openGame() {
+  if (document.querySelector('.gwrap')) return;
+  const me = S.who, st = hStage(hearts(me).total);
+  const imgs = {me: svgImg(charSVG(me, st, 'happy')), heart: svgImg(G_HEART('#f3a3b8')), gold: svgImg(G_HEART('#f4cf6e')), star: svgImg(artSVG('star', 64)), rain: svgImg(G_RAIN), food: svgImg(artSVG('food_straw', 64))};
+  const wrap = document.createElement('div'); wrap.className = 'gwrap';
+  wrap.innerHTML = `<div class="gsheet" role="dialog" aria-label="하트 줍기"><div class="ghud"><span>💗 <b id="g-score">0</b></span><span id="g-lives" aria-label="남은 목숨">❤️❤️❤️</span><span>⏱ <b id="g-time">30</b></span></div>
+  <div class="gstage"><canvas id="gcv"></canvas><div class="gmsg" id="g-msg"></div></div><button class="btn line" type="button" data-g="close" style="width:100%;margin-top:10px">그만하기</button></div>`;
+  document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+  const cv = wrap.querySelector('#gcv'), stage = wrap.querySelector('.gstage'), ctx = cv.getContext('2d'), msg = wrap.querySelector('#g-msg');
+  const W2 = Math.min(420, window.innerWidth - 48), H2 = Math.min(520, Math.round(window.innerHeight * 0.6)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W2 * dpr; cv.height = H2 * dpr; cv.style.width = W2 + 'px'; cv.style.height = H2 + 'px'; ctx.scale(dpr, dpr);
+  const P = 64, G = {x: W2 / 2, tx: W2 / 2, score: 0, lives: 3, t: GSECS(), objs: [], fx: [], spawn: 0, run: false, last: 0, combo: 0, shake: 0, raf: 0};
+  const KINDS = [['heart', 0.56, 1], ['gold', 0.06, 5], ['star', 0.08, 3], ['food', 0.06, 2], ['rain', 0.24, 0]];
+  const pick = () => { let r = Math.random(); for (const k of KINDS) { if ((r -= k[1]) < 0) return k; } return KINDS[0]; };
+  const hud = () => { wrap.querySelector('#g-score').textContent = G.score; wrap.querySelector('#g-time').textContent = Math.ceil(G.t); wrap.querySelector('#g-lives').textContent = '❤️'.repeat(G.lives) + '🤍'.repeat(3 - G.lives); };
+  const draw = () => {
+    ctx.save(); if (G.shake > 0) ctx.translate((Math.random() - 0.5) * 8 * G.shake, 0);
+    const sky = ctx.createLinearGradient(0, 0, 0, H2); sky.addColorStop(0, '#f5dfe4'); sky.addColorStop(0.75, '#fbf4ef'); sky.addColorStop(0.75, '#d2e6cd'); sky.addColorStop(1, '#c4dcbf');
+    ctx.fillStyle = sky; ctx.fillRect(-10, 0, W2 + 20, H2);
+    const tt = performance.now() / 1000; ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const [cx, cy, r, sp] of [[0.2, 0.12, 22, 8], [0.7, 0.22, 28, 5], [0.45, 0.4, 18, 11]]) { const x = ((cx * W2 + tt * sp) % (W2 + 80)) - 40, y = cy * H2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r, y + 4, r * 0.8, 0, 7); ctx.arc(x - r, y + 5, r * 0.7, 0, 7); ctx.fill(); }
+    const gy = H2 * 0.75; ctx.fillStyle = '#fffbf6'; ctx.strokeStyle = '#d9c7c2'; ctx.lineWidth = 1;
+    ctx.fillRect(0, gy - 16, W2, 4); ctx.fillRect(0, gy - 8, W2, 4);
+    for (let x = 6; x < W2; x += 22) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy - 22); ctx.lineTo(x + 4, gy - 26); ctx.lineTo(x + 8, gy - 22); ctx.lineTo(x + 8, gy); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(166,196,162,.35)'; for (let x = 0; x < W2; x += 28) ctx.fillRect(x, gy, 14, H2 - gy);
+    for (const o of G.objs) ctx.drawImage(imgs[o.k], o.x - o.s / 2, o.y - o.s / 2, o.s, o.s);
+    const bob = Math.sin(performance.now() / 120) * 2;
+    ctx.drawImage(imgs.me, G.x - P / 2 - 6, H2 - P - 14 + bob, P + 12, P + 12);
+    ctx.textAlign = 'center'; ctx.font = '700 16px system-ui, sans-serif';
+    for (const f of G.fx) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.fillText(f.t, f.x, f.y); }
+    ctx.globalAlpha = 1;
+    if (G.combo >= 5) { ctx.fillStyle = '#d77a96'; ctx.font = '800 15px system-ui, sans-serif'; ctx.fillText(`콤보 ${G.combo}!`, W2 / 2, 26); }
+    ctx.restore();
+  };
+  const step = now => {
+    if (!G.run) return;
+    const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now;
+    G.t -= dt; const lvl = 1 + (GSECS() - G.t) / 12 * (30 / GSECS());
+    G.x += (G.tx - G.x) * Math.min(1, dt * 14);
+    G.spawn -= dt; if (G.spawn <= 0) { const k = pick(); G.objs.push({k: k[0], v: k[2], x: 24 + Math.random() * (W2 - 48), y: -20, s: k[0] === 'rain' ? 46 : k[0] === 'heart' ? 34 : 38, vy: (110 + Math.random() * 60) * lvl * (H2 / 520), w: (Math.random() - 0.5) * 2}); G.spawn = Math.max(0.28, 0.75 / lvl); }
+    for (const o of G.objs) { o.y += o.vy * dt; o.x += Math.sin(now / 300 + o.w * 5) * 0.4; }
+    const cy = H2 - P / 2 - 14;
+    G.objs = G.objs.filter(o => {
+      if (Math.abs(o.x - G.x) < (P + o.s) / 2 - 10 && Math.abs(o.y - cy) < (P + o.s) / 2 - 12) {
+        if (o.k === 'rain') { G.lives--; G.combo = 0; G.shake = 1; G.fx.push({t: '앗!', x: G.x, y: cy - 40, life: 1, c: '#7d8496'}); if (navigator.vibrate) navigator.vibrate(30); }
+        else { G.combo++; const b = G.combo % 10 === 0 ? 3 : 0; G.score += o.v + b; G.fx.push({t: '+' + (o.v + b), x: o.x, y: o.y - 10, life: 1, c: o.k === 'gold' ? '#c9a23c' : '#d77a96'}); }
+        hud(); return false;
+      }
+      if (o.y > H2 + 30) { if (o.k !== 'rain' && o.k !== 'food') G.combo = 0; return false; }
+      return true;
+    });
+    for (const f of G.fx) { f.y -= 40 * dt; f.life -= dt * 1.2; } G.fx = G.fx.filter(f => f.life > 0); G.shake = Math.max(0, G.shake - dt * 3);
+    hud(); draw();
+    if (G.t <= 0 || G.lives <= 0) return end();
+    G.raf = requestAnimationFrame(step);
+  };
+  const start = () => { Object.assign(G, {score: 0, lives: 3, t: GSECS(), objs: [], fx: [], spawn: 0.4, combo: 0, run: true, last: performance.now()}); msg.hidden = true; hud(); G.raf = requestAnimationFrame(step); };
+  const end = async () => {
+    G.run = false; cancelAnimationFrame(G.raf); draw();
+    const td = ymd(today()), before = gameBest(me), got = gamesToday().reduce((n, g) => n + (Number(g.reward) || 0), 0);
+    const reward = Math.max(0, Math.min(15, Math.floor(G.score / 4), GAME_DAY_CAP - got));
+    const id = `${td}_${me}_${Date.now().toString(36)}`, ok = await W.game(id, {date: td, who: me, score: G.score, reward, at: Date.now()});
+    const pb = paired() ? gameBest(other()) : 0, rec = G.score > before;
+    msg.hidden = false;
+    msg.innerHTML = `<b class="gbig">${G.score}점</b>${rec && G.score > 0 ? '<p class="grec">🏆 내 최고 기록!</p>' : ''}<p>${ok ? (reward ? `하트 <b>+${reward}</b> 받았어요` : got >= GAME_DAY_CAP ? '오늘 받을 수 있는 하트는 다 받았어요' : '하트를 받으려면 4점 이상!') : '저장하지 못했어요'}</p>${paired() ? `<p class="note">${esc(nm(other()))} 최고 ${pb}점${G.score > pb && pb > 0 ? ' · 내가 이겼어요!' : ''}</p>` : ''}<div class="row" style="justify-content:center"><button class="btn" type="button" data-g="again">한 판 더</button><button class="btn line" type="button" data-g="close">그만</button></div>`;
+    if (rec && G.score > 0) burst(16);
+  };
+  const close = () => { G.run = false; cancelAnimationFrame(G.raf); document.removeEventListener('visibilitychange', vis); wrap.remove(); document.body.style.overflow = ''; render(); };
+  const vis = () => { if (document.hidden && G.run) { G.run = false; cancelAnimationFrame(G.raf); msg.hidden = false; msg.innerHTML = '<b class="gbig">잠깐 멈춤</b><div class="row" style="justify-content:center"><button class="btn" type="button" data-g="resume">이어 하기</button></div>'; } };
+  document.addEventListener('visibilitychange', vis);
+  const aim = e => { const r = cv.getBoundingClientRect(); G.tx = Math.min(W2 - P / 2, Math.max(P / 2, e.clientX - r.left)); };
+  stage.addEventListener('pointerdown', e => { if (!G.run || e.target.closest('.gmsg')) return; aim(e); try { stage.setPointerCapture(e.pointerId); } catch (_) {} });
+  stage.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch' || e.pointerType === 'mouse') aim(e); });
+  wrap.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') G.tx = Math.max(P / 2, G.tx - 40); if (e.key === 'ArrowRight') G.tx = Math.min(W2 - P / 2, G.tx + 40); if (e.key === 'Escape') close(); });
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'close') close(); else if (g === 'again' || g === 'go') start(); else if (g === 'resume') { msg.hidden = true; G.run = true; G.last = performance.now(); G.raf = requestAnimationFrame(step); } });
+  msg.innerHTML = `<b class="gbig">하트 줍기</b><p>손가락으로 ${esc(nm(me))}를 움직여 떨어지는 하트를 받아요.</p><p class="note">💗 1점 · ⭐ 3점 · 🍓 2점 · 💛 5점 · 먹구름에 맞으면 목숨 −1 · 30초</p><button class="btn" type="button" data-g="go" style="margin-top:8px">시작!</button>`;
+  Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(draw);
+  hud(); wrap.querySelector('[data-g=go]').focus();
+}
+
 // every few meals you give a character, it writes you a thank-you letter (made from the feeds, nothing extra stored)
 const CL_MS = [3, 10, 20, 35, 50, 75, 100];
 const clMs = n => { const o = CL_MS.filter(m => m <= n); for (let m = 150; m <= n; m += 50) o.push(m); return o; };
@@ -1564,7 +1766,7 @@ function vCharLetter() {
 }
 function vGrowTab() {
   const lock = S.real && !paired();
-  return `<div class="sec">${lock ? `<div class="card glock"><b>🌱 ${esc(nm(other()))}님이 연결되면 같이 키우기 시작해요</b><p class="note" style="margin-top:4px">연결된 순간부터 둘이 동시에 아기 단계로 시작해서, 각자 활동할 때마다 하트가 쌓여요.</p></div>` : ''}<p class="sh">우리 마당</p>${vGrow()}${vCharMail()}</div>`;
+  return `<div class="sec">${lock ? `<div class="card glock"><b>🌱 ${esc(nm(other()))}님이 연결되면 같이 키우기 시작해요</b><p class="note" style="margin-top:4px">연결된 순간부터 둘이 동시에 아기 단계로 시작해서, 각자 활동할 때마다 하트가 쌓여요.</p></div>` : ''}<p class="sh">우리 마당</p>${vGrow()}${vPlay()}${vCharMail()}</div>`;
 }
 // every question since we started (or since the first answer), newest first
 function pastQs() {
@@ -2148,7 +2350,7 @@ function yardTick() {
 setInterval(yardTick, 300);
 
 /* ---------- hearts: every activity grows your own character ---------- */
-const HR = {checkin: ['오늘 출석 (7일 연속이면 +20 더)', 5], streak: ['7일 연속 출석 보너스', 20], answer: ['오늘의 질문 답하기', 10], both: ['둘 다 답하면 보너스', 5], mood: ['오늘 기분 남기기', 3], note: ['기분에 한마디 더하기', 2], photo: ['사진 올리기 (하루 5장까지)', 2], memory: ['추억 남기기', 15], rate: ['추억에 별점·또 갈래', 2], letter: ['편지 보내기', 10], event: ['데이트·일정 잡기', 5], bucket: ['버킷리스트 담기', 3], bdone: ['버킷리스트 함께 해내기', 10], comment: ['댓글 남기기 (하루 5개까지)', 2]};
+const HR = {checkin: ['오늘 출석 (7일 연속이면 +20 더)', 5], streak: ['7일 연속 출석 보너스', 20], answer: ['오늘의 질문 답하기', 10], both: ['둘 다 답하면 보너스', 5], mood: ['오늘 기분 남기기', 3], note: ['기분에 한마디 더하기', 2], photo: ['사진 올리기 (하루 5장까지)', 2], memory: ['추억 남기기', 15], rate: ['추억에 별점·또 갈래', 2], letter: ['편지 보내기', 10], event: ['데이트·일정 잡기', 5], bucket: ['버킷리스트 담기', 3], bdone: ['버킷리스트 함께 해내기', 10], comment: ['댓글 남기기 (하루 5개까지)', 2], quest: ['오늘의 퀘스트·도감 보상', 0], game: ['하트 줍기', 0]};
 const HT = [0, 30, 80, 160, 280, 450, 700, 1000, 1400];
 const GIFT = ['', '새싹이 돋아요', '꽃봉오리가 맺혀요', '꽃이 활짝 피어요', '왕관을 써요', '커플 목도리를 둘러요', '하트 풍선을 들어요', '무지개 단계예요 (둘 다 되면 무지개가 떠요)', '천사 날개가 돋아요'];
 const hStage = n => HT.reduce((s, t, i) => n >= t ? i : s, 0);
@@ -2187,6 +2389,8 @@ function hearts(w) {
   for (const c of S.checkins) if (c.who === w) { add('checkin', c.date, tsOf(c.at, c.date)); let n = 1; for (let d = addDays(parse(c.date), -1); n < 7 && ck.has(ymd(d)); d = addDays(d, -1)) n++; if (n === 7) add('streak', c.date, tsOf(c.at, c.date)); }
   const cper = {};
   for (const c of S.comments) { if (c.by !== w) continue; const ds = dayOf(c.at); cper[ds] = (cper[ds] || 0) + 1; if (cper[ds] <= 5) add('comment', ds, tsOf(c.at)); }
+  for (const q of S.quests) if (q.who === w && (Number(q.at) || 0) >= since) log.push(['quest', q.date || dayOf(q.at), Math.min(100, Number(q.hearts) || 0)]);
+  for (const g of S.games) if (g.who === w && (Number(g.at) || 0) >= since) log.push(['game', g.date || dayOf(g.at), Math.min(15, Number(g.reward) || 0)]);
   const tl = log.filter(x => x[1] === td);
   return {since, total: log.reduce((n, x) => n + x[2], 0), today: tl.reduce((n, x) => n + x[2], 0), kinds: new Set(tl.map(x => x[0])), photosToday: Math.min(5, per[td] || 0)};
 }
@@ -2354,7 +2558,7 @@ function heartWatch() {
 function render() {
   markPhotosSeen();
   $('.app').dataset.look = S.look;
-  document.body.style.overflow = (S.viewer || S.sheet || S.msheet || S.recap || S.lsheet || S.letter || S.mcal || S.shop || S.box || S.feed || S.cl) ? 'hidden' : '';
+  document.body.style.overflow = (S.viewer || S.sheet || S.msheet || S.recap || S.lsheet || S.letter || S.mcal || S.shop || S.box || S.feed || S.cl || S.dex || document.querySelector('.gwrap')) ? 'hidden' : '';
   const lt = $('#l-text'); if (lt) growTA(lt);
   heartWatch();
   const a = document.activeElement, aid = a && a.id, ss = a && a.selectionStart;
@@ -2375,7 +2579,7 @@ function render() {
   if (S.clearNote) { delete keep.pnote; S.clearNote = false; }
   $('.app').classList.toggle('gated', !!S.gate || !S.loaded || !S.couple);
   $('#view').innerHTML = S.gate ? vGate() : !S.loaded ? vLoading() : S.err ? `<div class="empty">${esc(S.err)}</div>` : !S.couple ? vSetup() : ({home: vHome, grow: vGrowTab, cal: vCal, mem: vMem, ph: vPh, us: vUs})[S.tab]();
-  $('#ov').innerHTML = S.cl ? vCharLetter() : S.feed ? vFeed() : S.shop ? vShop() : S.box ? vBox() : S.mcal ? vMoodCal() : S.sheet ? vSheet() : S.msheet ? vMemSheet() : S.lsheet ? vLetterSheet() : S.letter ? vLetterView() : S.recap ? vRecap() : vViewer();
+  $('#ov').innerHTML = S.dex ? vDex() : S.cl ? vCharLetter() : S.feed ? vFeed() : S.shop ? vShop() : S.box ? vBox() : S.mcal ? vMoodCal() : S.sheet ? vSheet() : S.msheet ? vMemSheet() : S.lsheet ? vLetterSheet() : S.letter ? vLetterView() : S.recap ? vRecap() : vViewer();
   if (S.recap && S.recap.jump != null) { const tr = $('#rct'); if (tr) tr.scrollLeft = S.recap.jump * tr.clientWidth; S.recap.jump = null; }
   for (const k in keep) { const el = document.getElementById(k); if (el) { if (el.type === 'checkbox') el.checked = keep[k]; else el.value = keep[k]; } }
   tick();
@@ -2438,7 +2642,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const act = b.dataset.act, v = b.dataset.v;
   if (act === 'tab') { if (v === 'q') { S.memTab = 'q'; go('mem'); } else go(v); }
-  else if (act === 'who') { S.cl = null; S.feed = null; S.shop = null; S.box = null; S.phMark = null; S.yedit = false; S.hPrev = null; S.mcal = null; S.lsheet = null; S.letter = null; S.letterDel = false; S.roul = null; S.who = v; S.draft = ''; S.editing = false; S.viewer = null; S.phTab = 'in'; S.sheet = null; S.sheetDel = false; S.msheet = null; S.recap = null; ls.set('ud-who', v); render(); toast(`이제 ${nm(v)}님 폰으로 보고 있어요`); }
+  else if (act === 'who') { S.dex = null; S.cl = null; S.feed = null; S.shop = null; S.box = null; S.phMark = null; S.yedit = false; S.hPrev = null; S.mcal = null; S.lsheet = null; S.letter = null; S.letterDel = false; S.roul = null; S.who = v; S.draft = ''; S.editing = false; S.viewer = null; S.phTab = 'in'; S.sheet = null; S.sheetDel = false; S.msheet = null; S.recap = null; ls.set('ud-who', v); render(); toast(`이제 ${nm(v)}님 폰으로 보고 있어요`); }
   else if (act === 'qf') { S.qf = v; S.qn = 15; S.qpast = null; render(); }
   else if (act === 'q-more') { S.qn = (S.qn || 15) + 20; render(); }
   else if (act === 'past-ans') { S.qpast = v; S.pdraft = ''; render(); const t = $('#ans-past'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
@@ -2560,6 +2764,24 @@ document.addEventListener('click', async e => {
     el.appendChild(bub); setTimeout(() => bub.remove(), 1500); YS[v].t = Date.now() + 1600;
   }
   else if (act === 'feed-open' && S.real && !paired()) { toast(`${nm(other())}님이 연결되면 밥을 줄 수 있어요`); }
+  else if (act === 'q-claim') {
+    const td = ymd(today()), q = todayQuests().find(x => x.id === v); if (!q || !q.ok(td, S.who)) return;
+    const id = `${td}_${S.who}_${q.id}`; if (qGot(id)) return;
+    if (await W.quest(id, {date: td, who: S.who, q: q.id, hearts: q.h, at: Date.now()})) { burst(8); toast(`퀘스트 완료! 하트 +${q.h} 💗`); render(); }
+  }
+  else if (act === 'q-chest') {
+    const td = ymd(today()), qs = todayQuests(), id = `${td}_${S.who}_chest`;
+    if (qGot(id) || !qs.every(q => qGot(`${td}_${S.who}_${q.id}`))) return;
+    if (await W.quest(id, {date: td, who: S.who, q: 'chest', hearts: QCHEST, at: Date.now()})) { burst(24); toast(`보물상자를 열었어요! 하트 +${QCHEST} 🎁`); render(); }
+  }
+  else if (act === 'game-open') openGame();
+  else if (act === 'dex-open') { S.dex = {cat: 'item'}; render(); }
+  else if (act === 'dex-cat') { S.dex = {...S.dex, cat: v}; render(); }
+  else if (act === 'dex-close' || (act === 'dex-close-bg' && e.target === b)) { S.dex = null; render(); }
+  else if (act === 'dex-claim') {
+    const p = Number(v), m = DEX_MS.find(x => x[0] === p), id = `dex${p}_${S.who}`; if (!m || qGot(id) || dexState().pct < p) return;
+    if (await W.quest(id, {date: ymd(today()), who: S.who, q: 'dex' + p, hearts: m[1], at: Date.now()})) { burst(20); toast(`도감 ${p}% 보상! 하트 +${m[1]} 📖`); render(); }
+  }
   else if (act === 'cl-open') { S.cl = v; const r = clRead(); r.add(v); ls.set('ud-clr-' + S.who, JSON.stringify([...r])); render(); }
   else if (act === 'cl-close' || (act === 'cl-close-bg' && e.target === b)) { S.cl = null; render(); }
   else if (act === 'feed-open') { S.feed = {to: v || S.who}; render(); }
@@ -2793,6 +3015,7 @@ document.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('label[for=m-file]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#m-file').click(); return; }
   if (S.feed && e.key === 'Escape') { S.feed = null; render(); return; }
   if (S.shop && e.key === 'Escape') { S.shop = null; render(); return; }
+  if (S.dex && e.key === 'Escape') { S.dex = null; render(); return; }
   if (S.cl && e.key === 'Escape') { S.cl = null; render(); return; }
   if (S.box && e.key === 'Escape') { S.box = null; render(); return; }
   if (S.mcal && e.key === 'Escape') { S.mcal = null; render(); return; }
@@ -3065,6 +3288,8 @@ function attachDB(timer) {
   db.collection('moods').onSnapshot(s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); S.moods = m; render(); }, () => {});
   db.collection('feeds').onSnapshot(s => { S.feeds = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('seen').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.seen = o; S.seenLoaded = true; render(); }, () => {});
+  db.collection('quests').onSnapshot(s => { S.quests = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
+  db.collection('games').onSnapshot(s => { S.games = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('checkins').onSnapshot(s => { S.checkins = s.docs.map(d => ({...d.data(), id: d.id})); S.checkinsLoaded = true; render(); }, () => {});
   db.collection('comments').onSnapshot(s => { S.comments = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('stages').onSnapshot(s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); S.stages = m; }, () => {});

@@ -49,6 +49,10 @@ const docs = {
   'comments/c3': { on: 'photos/p1', by: 'me', text: '이 사진 너무 좋다', at: Date.now() - 86400e3 },
   'comments/c4': { on: 'events/e1', by: 'partner', text: '몇 시에 만나?', at: Date.now() - 7200e3 },
   'comments/c5': { on: 'bucket/b1', by: 'partner', text: XSS, at: Date.now() - 100e3 },
+  'quests/s1': { date: '2026-01-01', who: 'me', q: 'dex100', hearts: 100, at: Date.now() - 864e5 },
+  'quests/s2': { date: '2026-01-02', who: 'me', q: 'dex75', hearts: 100, at: Date.now() - 864e5 },
+  'quests/s3': { date: '2026-01-03', who: 'me', q: 'dex50', hearts: 100, at: Date.now() - 864e5 },
+  'games/g1': { date: '2026-01-03', who: 'partner', score: 42, reward: 10, at: Date.now() - 864e5 },
   'feeds/f1': { to: 'partner', by: 'me', k: 'cake', e: '🍰', name: '케이크', price: 15, full: 40, at: Date.now() - 3 * 3600e3 },
   'feeds/f2': { to: 'me', by: 'me', k: 'rice', e: '🍙', name: '주먹밥', price: 5, full: 20, at: Date.now() - 70 * 3600e3 },
   'feeds/f3': { to: 'me', by: 'me', k: 'straw', e: '🍓', name: '딸기', price: 6, full: 18, at: Date.now() - 64 * 3600e3 },
@@ -75,10 +79,10 @@ const docs = {
 };
 const seed = { info: { couple_id: 'c1', code: 'K7QM2D', role: 'me', rc: 'RCAB12CD', partner_joined: true }, docs };
 
-const SKIP = new Set(['reload', 'tab', 'who', 'invite-share', 'rc-share', 'push-on', 'push-off', 'push-test', 'gate-browser', 'copy-url']);
+const SKIP = new Set(['game-open', 'reload', 'tab', 'who', 'invite-share', 'rc-share', 'push-on', 'push-off', 'push-test', 'gate-browser', 'copy-url']);
 const b = await chromium.launch();
 const problems = [];
-const say = (k, m) => { problems.push(`[${k}] ${m}`); };
+const say = (k, m) => { problems.push(`[${k}] ${m}`); if (process.env.LOUD) console.error('PROBLEM', k, m); };
 
 async function run(label, device, scheme, look) {
   const ctx = await b.newContext({ ...device, locale: 'ko-KR', timezoneId: 'Asia/Seoul', colorScheme: scheme });
@@ -142,7 +146,7 @@ async function run(label, device, scheme, look) {
         }
       } catch (e) { const why = (e.message.split('\n').find(l => /intercepts|not visible|outside of the viewport|not stable/.test(l)) || '').trim(); say(label, `${t} → ${a.act}: ${e.message.split('\n')[0]} ${why}`); }
       await p.keyboard.press('Escape');
-      for (const c of ['sheet-close', 'msheet-close', 'close', 'l-close', 'l-cancel', 'rc-close', 'rc-img-close', 'mcal-close', 'shop-close', 'box-close', 'cl-close']) { const x = p.locator(`#ov [data-act="${c}"]`).first(); if (await x.isVisible().catch(() => false)) await x.click({ timeout: 800 }).catch(() => {}); }
+      for (const c of ['sheet-close', 'msheet-close', 'close', 'l-close', 'l-cancel', 'rc-close', 'rc-img-close', 'mcal-close', 'shop-close', 'box-close', 'cl-close', 'dex-close']) { const x = p.locator(`#ov [data-act="${c}"]`).first(); if (await x.isVisible().catch(() => false)) await x.click({ timeout: 800 }).catch(() => {}); }
       if ((await p.locator('#t-' + t).getAttribute('aria-current').catch(() => null)) !== 'page') await p.click('#t-' + t).catch(() => {});
     }
   }
@@ -162,7 +166,8 @@ async function run(label, device, scheme, look) {
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
     await p.click('#t-home'); await p.click('[data-act=mcal-open]'); await shot('mcal'); await p.keyboard.press('Escape');
     // feeding and picking up
-    await p.click('#t-grow'); if (await p.locator('.yard.edit').count()) await p.click('.yedit-bar [data-act=yedit]'); await p.locator('[data-act=feed-open]').first().click(); await shot('feed'); await p.click('[data-act=feed-buy][data-v=rice]'); await p.waitForTimeout(400); await shot('fed'); for (const n of [1, 2, 3, 4, 5, 6]) { await p.waitForTimeout(1400); await shot('eat' + n); } if (await p.locator('[data-act=cl-open]').count()) { await p.locator('[data-act=cl-open]').first().click(); await shot('cletter'); await p.keyboard.press('Escape'); }
+    await p.click('#t-grow'); if (await p.locator('.yard.edit').count()) await p.click('.yedit-bar [data-act=yedit]'); await p.locator('[data-act=feed-open]').first().click(); await shot('feed'); await p.click('[data-act=feed-buy][data-v=rice]'); await p.waitForTimeout(400); await shot('fed'); for (const n of [1, 2, 3, 4, 5, 6]) { await p.waitForTimeout(1400); await shot('eat' + n); } await p.evaluate(() => { window.__gameSecs = 5; }); await p.locator('[data-act=game-open]').scrollIntoViewIfNeeded(); await shot('play'); await p.click('[data-act=game-open]'); await shot('game-ready'); await p.click('[data-g=go]'); await p.mouse.move(200, 500); await p.waitForTimeout(1800); await shot('game-run'); await p.waitForTimeout(4500); await shot('game-end'); await p.click('.gmsg [data-g=close]'); await p.click('[data-act=dex-open]'); await shot('dex'); await p.keyboard.press('Escape');
+    if (await p.locator('[data-act=cl-open]').count()) { await p.locator('[data-act=cl-open]').first().click(); await shot('cletter'); await p.keyboard.press('Escape'); }
     { const c = p.locator('.yard .cr').first(), bb = await c.boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(500); await p.mouse.move(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 30, { steps: 6 }); await shot('held'); await p.mouse.up(); }
     await p.click('[data-act=shop-open]'); await p.click('[data-act=shop-cat][data-v=pet]'); await shot('shop-pets'); await p.keyboard.press('Escape');
     // comment threads

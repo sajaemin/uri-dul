@@ -76,6 +76,17 @@ Deno.serve(async (req) => {
       msg = { title: `${n}님이 ${what}에 댓글을 남겼어요 💬`, body: String(d.text || '').slice(0, 80), tag: `cmt-${on}`, url };
       break;
     }
+    case 'games': {
+      if (!isInsert) break;
+      const score = Number(d.score) || 0;
+      if (score <= 0) break;
+      const { data: rows } = await admin.from('docs').select('data').eq('couple_id', r.couple_id).eq('coll', 'games');
+      const best = (w: string) => Math.max(-1, ...(rows || []).filter((x: any) => x.data?.who === w).map((x: any) => Number(x.data?.score) || 0));
+      const theirs = best(other), mineBefore = Math.max(-1, ...(rows || []).filter((x: any) => x.data?.who === actor && Number(x.data?.at) !== Number(d.at)).map((x: any) => Number(x.data?.score) || 0));
+      if (theirs < 0 && mineBefore < 0) msg = { title: `${n}님이 하트 줍기에서 ${score}점을 냈어요 🎮`, body: '도전해 볼까요?', tag: `game-${actor}`, url: './#grow' };
+      else if (theirs >= 0 && score > theirs && mineBefore <= theirs) msg = { title: `${n}님이 하트 줍기 ${score}점! 기록을 깼어요 🏆`, body: `${names[other] || ''}님 최고 기록은 ${theirs}점이에요. 다시 도전!`, tag: `game-${actor}`, url: './#grow' };
+      break;
+    }
     case 'feeds': {
       if (!isInsert) break;
       const toName = d.to === 'me' || d.to === 'partner' ? (names as any)[d.to] || '' : '';
