@@ -932,6 +932,26 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .grec{margin:0;font-weight:800;color:#c9a23c}
 @keyframes fadein{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.qlist li.ok .qi,.qchest.ready,.qchest.ready .chest,.dm.ok{animation:none}}
+
+/* surprises that fall into the yard */
+.ydrop{position:absolute;width:1em;height:1em;padding:0;border:0;background:none;transform:translate(-50%,-90%);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:dbob 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(80,50,60,.2))}
+.ydrop svg{display:block;width:1em;height:1em;overflow:visible}
+.ydrop.fresh{animation:dfall .9s cubic-bezier(.3,1.5,.5,1) both,dbob 1.8s ease-in-out .9s infinite}
+.ydrop::before{content:'';position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,214,.85),rgba(255,244,214,0));z-index:-1;animation:dglow 1.6s ease-in-out infinite}
+.ydrop.k-gold::before,.ydrop.k-rainbow::before{background:radial-gradient(closest-side,rgba(255,230,160,.95),rgba(255,230,160,0))}
+.yspark{position:absolute;inset:0;pointer-events:none}
+.yspark::before,.yspark::after{content:'✦';position:absolute;font-size:.32em;color:#f4cf6e;animation:dtw 1.4s ease-in-out infinite}
+.yspark::before{left:-22%;top:6%}.yspark::after{right:-20%;top:40%;animation-delay:.7s;color:#f3a3b8}
+.ydrop.picked{animation:dpick .4s ease-in forwards;pointer-events:none}
+.dropline{margin:8px 0 0;padding:9px 12px;border-radius:14px;background:#fff8ec;color:#8a6a55;font-size:13px}
+.dpop{position:fixed;z-index:400;transform:translate(-50%,-100%);font-weight:900;font-size:20px;color:#d77a96;pointer-events:none;animation:dpopup 1.3s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes dbob{0%,100%{transform:translate(-50%,-90%)}50%{transform:translate(-50%,-102%)}}
+@keyframes dfall{0%{transform:translate(-50%,-420%) rotate(-20deg);opacity:0}60%{transform:translate(-50%,-80%) rotate(6deg);opacity:1}100%{transform:translate(-50%,-90%)}}
+@keyframes dglow{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes dtw{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes dpick{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
+@keyframes dpopup{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}20%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-220%)}}
+@media(prefers-reduced-motion:reduce){.ydrop,.ydrop::before,.yspark::before,.yspark::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1039,7 +1059,7 @@ const dlab = d => { const n = diff(today(), d); return n === 0 ? '오늘' : n > 
 S.diAlways = ls.get('ud-di') !== '0'; S.diExp = false; S.look = 'cute';
 S.memories = []; S.bucket = []; S.memTab = 'tl'; S.mapView = 'kr'; S.mapSel = null; S.memFilter = ''; S.memPlace = ''; S.msheet = null; S.msheetDel = false; S.recap = null;
 S.events = []; S.calMode = 'month'; S.sheet = null; S.sheetDel = false;
-S.moods = {}; S.seen = {}; S.phMark = null; S.phOpened = new Set(); S.feeds = []; S.quests = []; S.games = []; S.dex = null; S.checkins = []; S.feed = null; S.comments = []; S.cmtOpen = ''; S.stages = {}; S.yard = []; S.ycfg = null; S.yedit = false; S.shop = null; S.box = null; S.yardLoaded = false; S.ycfgLoaded = false; S.qswap = {}; S.prefs = {}; S.mcal = null; S.letters = []; S.lsheet = null; S.letter = null; S.letterDel = false; S.roulKind = 'do'; S.roul = null;
+S.moods = {}; S.seen = {}; S.phMark = null; S.phOpened = new Set(); S.feeds = []; S.quests = []; S.games = []; S.drops = []; S.dex = null; S.checkins = []; S.feed = null; S.comments = []; S.cmtOpen = ''; S.stages = {}; S.yard = []; S.ycfg = null; S.yedit = false; S.shop = null; S.box = null; S.yardLoaded = false; S.ycfgLoaded = false; S.qswap = {}; S.prefs = {}; S.mcal = null; S.letters = []; S.lsheet = null; S.letter = null; S.letterDel = false; S.roulKind = 'do'; S.roul = null;
 { const t = today(); S.calMonth = new Date(t.getFullYear(), t.getMonth(), 1); S.calSel = ymd(t); }
 function starts(ev, s0, from, to) {
   const r = ev.repeat || 'none', res = [];
@@ -1111,6 +1131,7 @@ const W = {
   ycfg: d => guard(async () => { S.ycfg = d; render(); if (db) await db.doc('yardcfg/main').set(d); }),
   feedEat: id => guard(async () => { S.feeds = S.feeds.map(f => f.id === id ? {...f, eaten: true, eatenAt: Date.now()} : f); if (db) await db.doc('feeds/' + id).update({eaten: true, eatenAt: Date.now()}); }),
   feedIt: (id, d) => guard(async () => { S.feeds = [...S.feeds, {...d, id}]; render(); if (db) await db.doc('feeds/' + id).set(d); }),
+  drop: (id, d) => guard(async () => { S.drops = [...S.drops.filter(x => x.id !== id), {...d, id}]; if (db) await db.doc('drops/' + id).set(d); }),
   quest: (id, d) => guard(async () => { S.quests = [...S.quests.filter(q => q.id !== id), {...d, id}]; if (db) await db.doc('quests/' + id).set(d); }),
   game: (id, d) => guard(async () => { S.games = [...S.games.filter(g => g.id !== id), {...d, id}]; if (db) await db.doc('games/' + id).set(d); }),
   checkin: (id, d) => guard(async () => { S.checkins = [...S.checkins.filter(c => c.id !== id), {...d, id}]; if (db) await db.doc('checkins/' + id).set(d); }),
@@ -1557,6 +1578,49 @@ async function spinRoulette() {
   S.roul = pick; render(); burst(10);
 }
 
+// ---------- things that fall into the yard now and then ----------
+// Every 3 hours (Korea time) the yard may get a surprise. Both phones work out the same one from the couple id,
+// so it is shared: whoever taps it first takes it (a 'drops' doc marks it as picked).
+const DROP_H = 3, DROP_CHANCE = 55;
+const DROPS = [['bubble', 40, '하트 방울'], ['gift', 28, '선물 상자'], ['clover', 12, '네잎클로버'], ['star', 8, '별사탕'], ['gold', 6, '황금 하트'], ['rainbow', 6, '무지개 상자']];
+const dhash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+function dropNow(now = Date.now()) {
+  const slot = Math.floor((now + 9 * 3600e3) / (DROP_H * 3600e3)), cid = (S.info && S.info.couple_id) || 'test', h = n => dhash(`${cid}|${slot}|${n}`);
+  if (!window.__dropAlways && h('on') % 100 >= DROP_CHANCE) return null; // __dropAlways / __dropKind: test hooks
+  let r = h('kind') % 100, kind = DROPS[0];
+  for (const d of DROPS) { if ((r -= d[1]) < 0) { kind = d; break; } }
+  if (window.__dropKind) kind = DROPS.find(d => d[0] === window.__dropKind) || kind;
+  const id = 'd' + slot + (typeof window.__dropAlways === 'string' ? window.__dropAlways : ''), end = ((slot + 1) * DROP_H * 3600e3) - 9 * 3600e3;
+  const item = (lo, hi) => { const pool = SHOP.flatMap(c => c[2].map(x => ({k: x[0], e: x[1], name: x[2], price: x[3], cat: c[0]}))).filter(x => x.price >= lo && x.price <= hi && x.cat !== 'pet'); return pool[h('item') % pool.length]; };
+  const gift = kind[0] === 'gift' ? item(0, 30) : kind[0] === 'rainbow' ? item(31, 80) : null;
+  const hearts = kind[0] === 'bubble' ? 3 + h('amt') % 6 : kind[0] === 'clover' ? 10 : kind[0] === 'star' ? 5 : kind[0] === 'gold' ? 20 : 0;
+  return {id, slot, kind: kind[0], name: kind[2], x: 15 + h('x') % 70, y: 42 + h('y') % 44, end, gift, hearts};
+}
+const dropTaken = id => S.drops.find(d => d.id === id);
+const DROP_ART = {
+  bubble: `<svg viewBox="0 0 64 64" width="1em" height="1em"><circle cx="32" cy="34" r="22" fill="#fdf1f4" opacity=".75" stroke="#e8b7c4" stroke-width="1.2"/><path d="M32 46C21 39 18 34 21 28C24 23 30 24 32 29C34 24 40 23 43 28C46 34 43 39 32 46Z" fill="#f3a3b8" stroke="#8d6e68" stroke-width=".8"/><path d="M18 26a15 15 0 0 1 9-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+  gold: `<svg viewBox="0 0 64 64" width="1em" height="1em"><circle cx="32" cy="34" r="24" fill="#fff4cf" opacity=".6"/><path d="M32 52C16 42 11 34 15 26C19 18 28 19 32 27C36 19 45 18 49 26C53 34 48 42 32 52Z" fill="#f4cf6e" stroke="#a8844a" stroke-width="1"/><path d="M21 27q2-5 7-5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+  rainbow: `<svg viewBox="0 0 64 64" width="1em" height="1em"><rect x="12" y="28" width="40" height="28" rx="4" fill="#fbf6ff" stroke="#8d6e68" stroke-width=".8"/><rect x="9" y="22" width="46" height="10" rx="3" fill="#f3eefb" stroke="#8d6e68" stroke-width=".8"/>${['#f3b6c4', '#f4d79a', '#bfe0bf', '#b9d3f0', '#d6c4f0'].map((c, i) => `<rect x="${24 + i * 3.2}" y="22" width="3.2" height="34" fill="${c}"/>`).join('')}<path d="M32 22c-10-12-18-4-10 0M32 22c10-12 18-4 10 0" stroke="#e7a6c0" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>`,
+};
+const dropPic = d => DROP_ART[d.kind] || artSVG(d.kind === 'gift' ? 'gift' : d.kind, '1em');
+function vDrop(big) {
+  const d = dropNow(); if (!d || dropTaken(d.id) || (S.yedit && big)) return '';
+  const sz = (big ? 46 : 38) * ydepth(d.y);
+  return `<button type="button" class="ydrop k-${d.kind}${S.dropSeen === d.id ? '' : ' fresh'}" data-act="drop-pick" data-v="${d.id}" style="left:${d.x}%;top:${d.y}%;z-index:${Math.round(d.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="마당에 떨어진 ${esc(d.name)} 줍기">${dropPic(d)}<span class="yspark" aria-hidden="true"></span></button>`;
+}
+async function pickDrop(id, el) {
+  const d = dropNow(); if (!d || d.id !== id) { toast('앗, 사라졌어요'); render(); return; }
+  if (dropTaken(id)) { const t = dropTaken(id); toast(t.who === S.who ? '이미 주웠어요' : `${nm(t.who)}님이 먼저 주워 갔어요`); render(); return; }
+  const at = Date.now();
+  const ok = await W.drop(id, {slot: d.slot, who: S.who, kind: d.kind, hearts: d.hearts, k: d.gift ? d.gift.k : '', date: ymd(today()), at});
+  if (!ok) return;
+  if (d.gift) await W.yard('gift_' + d.slot, {k: d.gift.k, e: d.gift.e, name: d.gift.name, price: 0, cat: d.gift.cat, placed: false, spots: {}, gift: true, by: S.who, at});
+  if (el) { const r = el.getBoundingClientRect(); const pop = document.createElement('span'); pop.className = 'dpop'; pop.textContent = d.gift ? '🎁' : `+${d.hearts} 💗`; pop.style.left = r.left + r.width / 2 + 'px'; pop.style.top = r.top + 'px'; document.body.appendChild(pop); setTimeout(() => pop.remove(), 1300); }
+  burst(d.kind === 'gold' || d.kind === 'rainbow' ? 22 : 10);
+  toast(d.gift ? `${d.name}에서 ${jo(d.gift.name, '이', '가')} 나왔어요! 보관함에 넣었어요 🎁` : `${jo(d.name, '을', '를')} 주웠어요! 하트 +${d.hearts} 💗`);
+  render();
+}
+
 // ---------- 놀이터: daily quests, the heart-catching game, our collection book ----------
 const QPOOL = [
   {id: 'ans', i: '💬', t: '오늘의 질문에 답하기', h: 5, ok: (td, w) => !!ans(td, w)},
@@ -1604,6 +1668,7 @@ function vPlay() {
   <ul class="qlist">${qs.map(q => { const id = `${td}_${me}_${q.id}`, have = qGot(id), ok = q.ok(td, me);
     return `<li class="${have ? 'got' : ok ? 'ok' : ''}"><span class="qi" aria-hidden="true">${q.i}</span><span class="qt">${q.t}</span>${have ? `<span class="qgot">${CHECK} 받음</span>` : ok ? `<button class="btn sm qclaim" type="button" data-act="q-claim" data-v="${q.id}">💗 +${q.h} 받기</button>` : `<span class="qh">💗 +${q.h}</span>`}</li>`; }).join('')}</ul>
   ${qGot(chestId) ? `<p class="qchest done">🎁 오늘의 보물상자를 열었어요 · 내일 또 만나요</p>` : chestReady ? `<button class="qchest ready" type="button" data-act="q-chest"><span class="chest" aria-hidden="true">🎁</span>보물상자 열기 · 💗 +${QCHEST}</button>` : `<p class="qchest"><span class="chest" aria-hidden="true">🎁</span>퀘스트 ${qs.length}개를 다 하면 열려요</p>`}
+  ${(() => { const dn = S.drops.filter(x => x.who === me && x.date === td).length, d = dropNow(), live = d && !dropTaken(d.id); return `<p class="dropline">${live ? `🎁 지금 마당에 <b>${esc(jo(d.name, '이', '가'))}</b> 떨어져 있어요! 눌러서 주워요` : '🎁 마당에는 3시간마다 하트나 꾸미기 선물이 떨어질 수 있어요'}${dn ? ` · 오늘 ${dn}개 주움` : ''}</p>`; })()}
   <div class="playrow">
     <button class="pbtn" type="button" data-act="game-open"><span class="pbi" aria-hidden="true">🎮</span><b>하트 줍기</b><small>내 최고 ${gameBest(me)}점${paired() ? ` · ${esc(nm(other()))} ${gameBest(other())}점` : ''}</small><small>오늘 받은 하트 ${got}/${GAME_DAY_CAP}</small></button>
     <button class="pbtn" type="button" data-act="dex-open"><span class="pbi" aria-hidden="true">📖</span><b>우리 도감${dexReady ? ' <span class="eb new">보상</span>' : ''}</b><small>${dx.n}/${dx.total} 모음 · ${dx.pct}%</small><span class="pbar"><i style="width:${dx.pct}%"></i></span></button>
@@ -2186,6 +2251,7 @@ function vYard(big) {
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;
     const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? .8 : ydepth(yy)), pic = artSVG(y.k, '1em');
     return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
+  ${vDrop(big)}
   ${pendingFoods().filter(f => who.includes(f.to)).map(f => { const step = FS[f.id] || 0, sz = 46 * (big ? 1 : .85) * ydepth(f.y), dish = artSVG('food_' + f.k, '1em', 'fdish'); return `<span class="yfood b${step}${Date.now() - f.at < 2500 ? ' fnew' : ''}" data-fid="${esc(f.id)}" style="left:${Number(f.x)}%;top:${Number(f.y)}%;z-index:${Math.round(f.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="${esc(f.name || '밥')}">${artSVG('plate', '1em', 'fplate')}${dish || `<span class="femo">${esc(f.e || '🍙')}</span>`}</span>`; }).join('')}
   ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + 3};--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
   </div>`;
@@ -2307,7 +2373,14 @@ function eatTick(el, w, st, f, now) {
   W.feedEat(f.id);
   if (f.by === S.who) { const l = charLetters().find(x => x.w === f.to && x.at === f.at); if (l) setTimeout(() => { toast(`💌 꼬마 ${nm(l.w)}가 ${nm(S.who)}님에게 편지를 보냈어요!`); render(); }, 1700); else setTimeout(render, 900); } else setTimeout(render, 900);
 }
+function dropWatch() {
+  const d = dropNow(), id = d && !dropTaken(d.id) ? d.id : null;
+  if (S.dropCur === undefined) { S.dropCur = id; return; }
+  if (id !== S.dropCur) { S.dropCur = id; render(); if (id && (S.tab === 'grow' || S.tab === 'home') && !document.hidden) toast('앗, 마당에 뭔가 떨어졌어요! 🎁'); }
+  if (id && S.dropSeen !== id) setTimeout(() => { S.dropSeen = id; }, 1500);
+}
 function yardTick() {
+  dropWatch();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) petTick(Date.now());
   const els = document.querySelectorAll('.yard .cr'); if (!els.length) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2350,7 +2423,7 @@ function yardTick() {
 setInterval(yardTick, 300);
 
 /* ---------- hearts: every activity grows your own character ---------- */
-const HR = {checkin: ['오늘 출석 (7일 연속이면 +20 더)', 5], streak: ['7일 연속 출석 보너스', 20], answer: ['오늘의 질문 답하기', 10], both: ['둘 다 답하면 보너스', 5], mood: ['오늘 기분 남기기', 3], note: ['기분에 한마디 더하기', 2], photo: ['사진 올리기 (하루 5장까지)', 2], memory: ['추억 남기기', 15], rate: ['추억에 별점·또 갈래', 2], letter: ['편지 보내기', 10], event: ['데이트·일정 잡기', 5], bucket: ['버킷리스트 담기', 3], bdone: ['버킷리스트 함께 해내기', 10], comment: ['댓글 남기기 (하루 5개까지)', 2], quest: ['오늘의 퀘스트·도감 보상', 0], game: ['하트 줍기', 0]};
+const HR = {checkin: ['오늘 출석 (7일 연속이면 +20 더)', 5], streak: ['7일 연속 출석 보너스', 20], answer: ['오늘의 질문 답하기', 10], both: ['둘 다 답하면 보너스', 5], mood: ['오늘 기분 남기기', 3], note: ['기분에 한마디 더하기', 2], photo: ['사진 올리기 (하루 5장까지)', 2], memory: ['추억 남기기', 15], rate: ['추억에 별점·또 갈래', 2], letter: ['편지 보내기', 10], event: ['데이트·일정 잡기', 5], bucket: ['버킷리스트 담기', 3], bdone: ['버킷리스트 함께 해내기', 10], comment: ['댓글 남기기 (하루 5개까지)', 2], quest: ['오늘의 퀘스트·도감 보상', 0], drop: ['마당에 떨어진 선물', 0], game: ['하트 줍기', 0]};
 const HT = [0, 30, 80, 160, 280, 450, 700, 1000, 1400];
 const GIFT = ['', '새싹이 돋아요', '꽃봉오리가 맺혀요', '꽃이 활짝 피어요', '왕관을 써요', '커플 목도리를 둘러요', '하트 풍선을 들어요', '무지개 단계예요 (둘 다 되면 무지개가 떠요)', '천사 날개가 돋아요'];
 const hStage = n => HT.reduce((s, t, i) => n >= t ? i : s, 0);
@@ -2389,6 +2462,7 @@ function hearts(w) {
   for (const c of S.checkins) if (c.who === w) { add('checkin', c.date, tsOf(c.at, c.date)); let n = 1; for (let d = addDays(parse(c.date), -1); n < 7 && ck.has(ymd(d)); d = addDays(d, -1)) n++; if (n === 7) add('streak', c.date, tsOf(c.at, c.date)); }
   const cper = {};
   for (const c of S.comments) { if (c.by !== w) continue; const ds = dayOf(c.at); cper[ds] = (cper[ds] || 0) + 1; if (cper[ds] <= 5) add('comment', ds, tsOf(c.at)); }
+  for (const d of S.drops) if (d.who === w && (Number(d.at) || 0) >= since) log.push(['drop', d.date || dayOf(d.at), Math.min(20, Number(d.hearts) || 0)]);
   for (const q of S.quests) if (q.who === w && (Number(q.at) || 0) >= since) log.push(['quest', q.date || dayOf(q.at), Math.min(100, Number(q.hearts) || 0)]);
   for (const g of S.games) if (g.who === w && (Number(g.at) || 0) >= since) log.push(['game', g.date || dayOf(g.at), Math.min(15, Number(g.reward) || 0)]);
   const tl = log.filter(x => x[1] === td);
@@ -2764,6 +2838,7 @@ document.addEventListener('click', async e => {
     el.appendChild(bub); setTimeout(() => bub.remove(), 1500); YS[v].t = Date.now() + 1600;
   }
   else if (act === 'feed-open' && S.real && !paired()) { toast(`${nm(other())}님이 연결되면 밥을 줄 수 있어요`); }
+  else if (act === 'drop-pick') { b.classList.add('picked'); await pickDrop(v, b); }
   else if (act === 'q-claim') {
     const td = ymd(today()), q = todayQuests().find(x => x.id === v); if (!q || !q.ok(td, S.who)) return;
     const id = `${td}_${S.who}_${q.id}`; if (qGot(id)) return;
@@ -3288,6 +3363,7 @@ function attachDB(timer) {
   db.collection('moods').onSnapshot(s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); S.moods = m; render(); }, () => {});
   db.collection('feeds').onSnapshot(s => { S.feeds = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('seen').onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.seen = o; S.seenLoaded = true; render(); }, () => {});
+  db.collection('drops').onSnapshot(s => { S.drops = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('quests').onSnapshot(s => { S.quests = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('games').onSnapshot(s => { S.games = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('checkins').onSnapshot(s => { S.checkins = s.docs.map(d => ({...d.data(), id: d.id})); S.checkinsLoaded = true; render(); }, () => {});

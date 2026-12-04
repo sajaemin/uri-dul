@@ -160,6 +160,15 @@ try {
     await A.locator('.env', { hasText: '오늘 편지' }).filter({ hasText: '읽었어요' }).waitFor();
   });
 
+  await step('a surprise falls into the yard; whoever taps first takes it', async () => {
+    for (const P of [A, B]) { await P.evaluate(() => { window.__dropAlways = 't'; window.__dropKind = 'gift'; }); await tab(P, 'home'); await tab(P, 'grow'); }
+    await A.locator('.yard.big .ydrop').waitFor(); await B.locator('.yard.big .ydrop').waitFor();
+    await A.locator('.yard.big .ydrop').click({ force: true });
+    await B.locator('.yard.big .ydrop').waitFor({ state: 'detached', timeout: 15000 });
+    await A.click('[data-act=box-open]'); await A.locator('.sitem', { hasText: '보관 중' }).first().waitFor(); await A.keyboard.press('Escape');
+    for (const P of [A, B]) await P.evaluate(() => { window.__dropAlways = 0; window.__dropKind = ''; });
+  });
+
   await step('a decorated letter arrives as written, and B replies', async () => {
     await tab(A, 'mem'); await A.click('[data-act=mem-tab][data-v=lt]');
     await A.click('[data-act=l-new]');
