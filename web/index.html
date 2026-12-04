@@ -804,6 +804,9 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .fbar.low i{background:linear-gradient(90deg,#ff9a8a,#ff6b6b)}
 .feedb{display:block;width:100%;margin-top:8px;border:0;border-radius:999px;background:#fff3d6;color:#a8650b;font-weight:800;font-size:13.5px;min-height:36px;box-shadow:inset 0 0 0 2px #ffe0a3}
 .feedwho{display:flex;gap:6px;margin-bottom:10px}
+.yi.roam{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.yi.roam.held{filter:drop-shadow(0 12px 8px rgba(90,43,64,.28));transition:none!important;z-index:150}
+.yi.roam.held svg{animation:cheld .5s ease-in-out infinite alternate!important}
 .cr{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cr.held{filter:drop-shadow(0 14px 10px rgba(90,43,64,.28));transition:none!important}
 .cr.held svg{animation:cheld .5s ease-in-out infinite alternate}
@@ -872,6 +875,14 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .clbody{margin:6px 0 10px;line-height:31px;white-space:pre-wrap;word-break:keep-all}
 .clfrom{margin:0;text-align:right;font-weight:800}.clfrom small{display:block;font-weight:500;opacity:.7}
 @media(prefers-reduced-motion:reduce){.yfood,.yfood .fdish,.cr.eat .cbody,.ycrumb,.clbanner{animation:none!important}}
+.pastq .pq{font-weight:700;margin-top:2px}
+.pastq textarea{margin-top:8px;min-height:96px}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13.5px}
+.sitem{position:relative}
+.snew{position:absolute;top:6px;right:6px;padding:1px 6px;border-radius:999px;background:#ff5c8d;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em}
+/* soft contact shadow under things standing on the lawn */
+.yi:not(.sky)::after{content:'';position:absolute;left:18%;right:18%;bottom:2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,60,40,.22),rgba(70,60,40,0));z-index:-1;pointer-events:none}
+.yi.held::after{opacity:.4;transform:scale(.7) translateY(30%)}
 </style>
 </head>
 <body>
@@ -918,7 +929,7 @@ const parse = s => { const p = String(s).split('-').map(Number); return new Date
 const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const diff = (a, b) => Math.round((b - a) / 864e5);
 const dotd = s => String(s).replace(/-/g, '.');
-const dayNo = () => S.couple ? diff(parse(S.couple.start), today()) + 1 : 0;
+const dayNo = (d = today()) => S.couple ? diff(parse(S.couple.start), d) + 1 : 0;
 const qIdx = ds => { const k = S.couple ? diff(parse(S.couple.start), parse(ds)) : 0; return ((k % Q.length) + Q.length) % Q.length; };
 // from 2026-11-27 a bigger, more varied list (일상·취향·추억·서로·상상·밸런스·미래·깊은 대화·고마움·데이트, taking turns)
 const Q2_FROM = '2026-11-27';
@@ -1555,10 +1566,35 @@ function vGrowTab() {
   const lock = S.real && !paired();
   return `<div class="sec">${lock ? `<div class="card glock"><b>🌱 ${esc(nm(other()))}님이 연결되면 같이 키우기 시작해요</b><p class="note" style="margin-top:4px">연결된 순간부터 둘이 동시에 아기 단계로 시작해서, 각자 활동할 때마다 하트가 쌓여요.</p></div>` : ''}<p class="sh">우리 마당</p>${vGrow()}${vCharMail()}</div>`;
 }
+// every question since we started (or since the first answer), newest first
+function pastQs() {
+  const td = ymd(today()), ds = Object.values(S.answers).map(a => a.date).filter(Boolean).sort();
+  const j = S.info && S.info.joined_at ? ymd(new Date(Number(S.info.joined_at))) : null;
+  let from = [ds[0], j].filter(Boolean).sort()[0] || ymd(addDays(today(), -14));
+  const lim = ymd(addDays(today(), -400)); if (from < lim) from = lim;
+  const out = []; for (let d = addDays(today(), -1); ymd(d) >= from; d = addDays(d, -1)) out.push(ymd(d));
+  return out;
+}
+function vPastQs(all) {
+  const f = S.qf || 'all', me = S.who, ot = other();
+  const both = all.filter(d => ans(d, me) && ans(d, ot)), todo = all.filter(d => !ans(d, me));
+  const list = f === 'both' ? both : f === 'todo' ? todo : all, show = list.slice(0, S.qn || 15);
+  const chip = (k, t, n) => `<button type="button" class="chip${f === k ? ' on' : ''}" data-act="qf" data-v="${k}" aria-pressed="${f === k}">${t} ${n}</button>`;
+  return `<p class="sh">지난 질문 다시 보기</p><div class="card pastq">
+  <div class="chips" role="group" aria-label="지난 질문 고르기">${chip('all', '전체', all.length)}${chip('both', '둘 다 답함', both.length)}${chip('todo', '내가 안 한 질문', todo.length)}</div>
+  ${show.length ? `<ul class="list">${show.map(d => { const a = ans(d, me), b = ans(d, ot), open = S.qpast === d;
+    return `<li style="display:block"><span class="date">${dotd(d)} · ${dayNo(parse(d))}일째</span><div class="pq">${esc(qOf(d))}</div>
+    ${a ? `<div class="bub me">${esc(a.text)}</div>` : ''}
+    ${a && b ? `<div class="bub">${esc(b.text)}</div>` : b ? `<p class="note" style="margin-top:4px">${esc(nm(ot))}님은 답했어요. 나도 답하면 열려요</p>` : a ? `<p class="note" style="margin-top:4px">${esc(nm(ot))}님은 아직 답하지 않았어요</p>` : ''}
+    ${open ? `<textarea id="ans-past" maxlength="500" placeholder="그날로 돌아가 답해 보세요">${esc(S.pdraft || (a ? a.text : ''))}</textarea><div class="row"><button class="btn" type="button" data-act="save-past" data-v="${d}">저장</button><button class="btn line" type="button" data-act="past-close">취소</button></div>`
+      : `<div class="row" style="margin-top:6px"><button class="btn ${a ? 'ghost' : 'line'} sm" type="button" data-act="past-ans" data-v="${d}">${a ? '내 답 고치기' : '늦게라도 답하기'}</button></div>`}</li>`; }).join('')}</ul>
+  ${list.length > show.length ? `<button class="btn line" type="button" data-act="q-more" style="width:100%;margin-top:8px">더 보기 (${list.length - show.length}개 남음)</button>` : ''}`
+  : `<p class="note" style="margin-top:8px">${f === 'todo' ? '빠진 질문 없이 다 답했어요! 👏' : f === 'both' ? '둘 다 답한 질문이 쌓이면 여기 모여요.' : '내일부터 지난 질문이 여기 쌓여요.'}</p>`}</div>`;
+}
 function vQuestion() {
   const td = ymd(today()), mine = ans(td, S.who), theirs = ans(td, other());
   const edit = !mine || S.editing;
-  const past = [...new Set(Object.values(S.answers).map(a => a.date))].filter(d => d < td).sort().reverse().slice(0, 30);
+  const past = pastQs();
   return `<div><p class="sh">오늘의 질문 · ${dayNo()}일째</p><div class="card"><p class="q">${esc(qOf(td))}</p>${!mine && !theirs ? (S.qswap || {})[td] ? `<p class="note qsw">오늘은 질문을 한 번 바꿨어요</p>` : `<button type="button" class="qsw-b" data-act="q-swap">🔄 다른 질문 받기 <small>하루 한 번 · 둘 다 바뀌어요</small></button>` : ''}
   <span class="who-l">${S.look === 'cute' ? mini(S.who, 24) : ''}${esc(nm(S.who))} (나)</span>
   ${edit ? `<textarea id="ans" maxlength="500" placeholder="솔직하게 적어 보세요. 둘 다 답하면 서로의 답이 열려요">${esc(S.draft)}</textarea><div class="row"><button class="btn" type="button" data-act="save-ans">${mine ? '수정 저장' : '답 저장하기'}</button>${mine ? '<button class="btn line" type="button" data-act="cancel-edit">취소</button>' : ''}</div>`
@@ -1566,7 +1602,7 @@ function vQuestion() {
   <span class="who-l">${S.look === 'cute' ? mini(other(), 24) : ''}${esc(nm(other()))}</span>
   ${mine && theirs ? `<div class="bub">${esc(theirs.text)}</div>` : theirs ? `<div class="lock">${esc(nm(other()))}님은 답했어요. 내 답을 저장하면 열려요.</div>` : `<div class="lock">${paired() ? '아직 답하지 않았어요.<div class="row"><button class="btn ghost" type="button" data-act="poke">콕 찌르기</button></div>' : `${esc(nm(other()))}님이 들어오면 여기서 답을 볼 수 있어요.`}</div>`}
   </div>
-  <p class="sh">지난 질문</p><div class="card">${past.length ? `<ul class="list">${past.map(d => { const a = ans(d, S.who), b = ans(d, other()); const both = a && b; return `<li style="display:block"><span class="date">${dotd(d)}</span><div style="font-weight:600;margin-top:2px">${esc(qOf(d))}</div>${both ? `<div class="bub me">${esc(a.text)}</div><div class="bub">${esc(b.text)}</div>` : `<p class="note" style="margin-top:4px">${a ? '나만 답했어요' : '상대만 답했어요'} · 둘 다 답한 질문만 열려요</p>`}</li>`; }).join('')}</ul>` : '<p class="note">답한 질문이 쌓이면 여기에 모여요.</p>'}</div></div>`;
+  ${vPastQs(past)}</div>`;
 }
 function tiles(list, kind) {
   return `<div class="grid">${list.map(p => {
@@ -1792,7 +1828,7 @@ function vTimeline() {
 const IDEA_KINDS = [
   ['in', '실내', ['방탈출','보드게임 카페','만화카페','영화 보기','전시회','미술관','공방에서 커플링 만들기','향수 공방','도자기 공방','볼링','오락실','코인 노래방','찜질방','아쿠아리움','실내 클라이밍','VR 체험','쿠킹 클래스','북카페','LP 바','셀프 사진관','플라워 클래스','원데이 베이킹','뮤지컬·연극','팝업스토어 구경','스크린 야구','당구','네컷 사진 찍기','소품샵 투어']],
   ['out', '야외', ['공원 피크닉','자전거 타기','야경 드라이브','별 보러 가기','일출 보기','가벼운 등산','수목원 산책','동물원','놀이공원','글램핑','바다 보러 가기','호수 산책','전통시장 구경','플리마켓','꽃구경','단풍 구경','당일치기 기차 여행','루프탑 카페','캠핑','낚시카페','골프 연습장','온천 여행','템플스테이','눈썰매장','야구장 직관','불꽃놀이 보기']],
-  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기']],
+  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기', ['birdhouse', '🐦', '새집', 15, 46, ''], ['sign', '🪧', '이정표', 15, 46, ''], ['mat', '🧺', '피크닉 돗자리', 18, 58, ''], ['bench', '🪑', '벤치', 20, 50, ''], ['garland', '🎏', '가랜드', 20, 64, 'sway'], ['lamp', '🏮', '가로등', 22, 60, ''], ['teaset', '🫖', '티 테이블', 28, 48, ''], ['cart', '🛒', '꽃수레', 32, 54, ''], ['well', '🪣', '우물', 38, 56, ''], ['pond', '🐟', '연못', 42, 66, ''], ['arch', '💐', '꽃 아치', 48, 78, ''], ['bridge', '🌉', '작은 다리', 48, 72, ''], ['windmill', '🌬️', '풍차', 60, 90, '']]],
   ['spec', '특별한 날', ['커플 사진관','호캉스','오마카세','파인다이닝','커플 반지 맞추기','타임캡슐 편지 쓰기','깜짝 선물 교환','처음 만난 곳 다시 가기','커플 여권 사진','열기구 타기','스냅 촬영','1박 2일 여행']],
 ];
 const IDEAS = IDEA_KINDS.flatMap(k => k[2]);
@@ -1872,13 +1908,14 @@ function streak() {
 
 /* ---------- the yard: both characters live here; hearts buy things to put in it ---------- */
 const SHOP = [
-  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 34, 'sway'], ['daisy', '🌼', '데이지', 8, 32, 'sway'], ['sunf', '🌻', '해바라기', 12, 40, 'sway'], ['rose', '🌹', '장미', 12, 34, 'sway'], ['hibis', '🌺', '히비스커스', 12, 32, 'sway'], ['hyac', '🪻', '히아신스', 10, 30, 'sway'], ['blossom', '🌸', '벚꽃', 15, 34, 'sway'], ['lotus', '🪷', '연꽃', 15, 36, ''], ['clover', '🍀', '네잎클로버', 5, 32, ''], ['maple', '🍁', '단풍잎', 8, 32, 'sway'], ['mush', '🍄', '버섯', 8, 34, ''], ['pot', '🪴', '화분', 15, 34, ''], ['cactus', '🌵', '선인장', 15, 40, ''], ['bamboo', '🎋', '대나무', 25, 58, 'sway'], ['tree', '🌳', '나무', 30, 72, 'sway'], ['pine', '🌲', '소나무', 30, 68, ''], ['palm', '🌴', '야자수', 35, 74, 'sway'], ['xmas', '🎄', '트리', 40, 66, '']]],
-  ['play', '놀이', [['ball', '⚽', '축구공', 8, 28, ''], ['bball', '🏀', '농구공', 8, 28, ''], ['yoyo', '🪀', '요요', 6, 30, 'bob'], ['balloon', '🎈', '풍선', 12, 40, 'bob'], ['dart', '🎯', '다트', 12, 38, ''], ['skate', '🛹', '스케이트보드', 18, 36, ''], ['pinata', '🪅', '피냐타', 20, 40, 'sway'], ['kite', '🪁', '연', 25, 42, 'bob'], ['bike', '🚲', '자전거', 30, 48, ''], ['parasol', '⛱️', '파라솔', 35, 58, ''], ['canoe', '🛶', '카누', 40, 52, ''], ['slide', '🛝', '미끄럼틀', 50, 62, ''], ['tent', '🎪', '서커스 텐트', 60, 76, ''], ['carousel', '🎠', '회전목마', 100, 76, 'bob'], ['ferris', '🎡', '관람차', 120, 88, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 84, '']]],
+  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 34, 'sway'], ['daisy', '🌼', '데이지', 8, 32, 'sway'], ['sunf', '🌻', '해바라기', 12, 40, 'sway'], ['rose', '🌹', '장미', 12, 34, 'sway'], ['hibis', '🌺', '히비스커스', 12, 32, 'sway'], ['hyac', '🪻', '히아신스', 10, 30, 'sway'], ['blossom', '🌸', '벚꽃', 15, 34, 'sway'], ['lotus', '🪷', '연꽃', 15, 36, ''], ['clover', '🍀', '네잎클로버', 5, 32, ''], ['maple', '🍁', '단풍잎', 8, 32, 'sway'], ['mush', '🍄', '버섯', 8, 34, ''], ['pot', '🪴', '화분', 15, 34, ''], ['cactus', '🌵', '선인장', 15, 40, ''], ['bamboo', '🎋', '대나무', 25, 58, 'sway'], ['tree', '🌳', '나무', 30, 72, 'sway'], ['pine', '🌲', '소나무', 30, 68, ''], ['palm', '🌴', '야자수', 35, 74, 'sway'], ['xmas', '🎄', '트리', 40, 66, ''], ['lily', '💮', '백합', 14, 38, 'sway'], ['cosmos', '🌸', '코스모스', 10, 38, 'sway'], ['lavender', '🪻', '라벤더', 12, 38, 'sway'], ['succ', '🪴', '다육이', 12, 32, ''], ['bush', '🌳', '동글 덤불', 15, 42, ''], ['berry', '🍓', '산딸기 덤불', 18, 42, ''], ['bed', '🌷', '꽃밭', 28, 54, ''], ['apple', '🍎', '사과나무', 45, 74, 'sway'], ['cherrytree', '🌸', '벚나무', 55, 80, 'sway']]],
+  ['play', '놀이', [['ball', '⚽', '축구공', 8, 28, ''], ['bball', '🏀', '농구공', 8, 28, ''], ['yoyo', '🪀', '요요', 6, 30, 'bob'], ['balloon', '🎈', '풍선', 12, 40, 'bob'], ['dart', '🎯', '다트', 12, 38, ''], ['skate', '🛹', '스케이트보드', 18, 36, ''], ['pinata', '🪅', '피냐타', 20, 40, 'sway'], ['kite', '🪁', '연', 25, 42, 'bob'], ['bike', '🚲', '자전거', 30, 48, ''], ['parasol', '⛱️', '파라솔', 35, 58, ''], ['canoe', '🛶', '카누', 40, 52, ''], ['slide', '🛝', '미끄럼틀', 50, 62, ''], ['tent', '🎪', '서커스 텐트', 60, 76, ''], ['carousel', '🎠', '회전목마', 100, 76, 'bob'], ['ferris', '🎡', '관람차', 120, 88, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 84, ''], ['hoop', '⭕', '훌라후프', 8, 34, ''], ['bubbles', '🫧', '비눗방울', 12, 42, 'bob'], ['sandbox', '🏖️', '모래놀이', 25, 54, ''], ['seesaw', '🎢', '시소', 30, 58, ''], ['swing', '🪢', '그네', 35, 66, 'sway'], ['pool', '🛟', '튜브 수영장', 35, 60, ''], ['hammock', '🌴', '해먹', 35, 66, ''], ['tramp', '🤸', '트램펄린', 40, 58, '']]],
   ['home', '집·소품', [['candle', '🕯️', '촛불', 8, 30, ''], ['books', '📚', '책', 8, 34, ''], ['gift', '🎁', '선물상자', 10, 34, ''], ['log', '🪵', '통나무', 10, 34, ''], ['bell', '🎐', '풍경', 10, 38, 'sway'], ['pumpkin', '🎃', '호박', 10, 40, ''], ['chair', '🪑', '의자', 15, 38, ''], ['teddy', '🧸', '곰인형', 15, 36, ''], ['lantern', '🏮', '등불', 18, 38, 'sway'], ['basket', '🧺', '피크닉 바구니', 20, 36, ''], ['post', '📮', '우체통', 25, 42, ''], ['snowman', '⛄', '눈사람', 25, 48, ''], ['bath', '🛁', '욕조', 30, 48, ''], ['sofa', '🛋️', '소파', 45, 52, ''], ['car', '🚗', '자동차', 50, 56, ''], ['camp', '⛺', '캠핑 텐트', 60, 64, ''], ['fountain', '⛲', '분수', 80, 62, ''], ['hut', '🛖', '오두막', 90, 78, ''], ['house', '🏡', '우리 집', 120, 90, ''], ['castle', '🏰', '작은 성', 150, 96, '']]],
-  ['pet', '친구들', [['ladybug', '🐞', '무당벌레', 5, 26, 'fly'], ['snail', '🐌', '달팽이', 5, 30, 'walk'], ['bee', '🐝', '꿀벌', 8, 28, 'fly'], ['bfly', '🦋', '나비', 15, 32, 'fly'], ['frog', '🐸', '개구리', 15, 34, 'walk'], ['chick', '🐥', '병아리', 25, 30, 'walk'], ['hamster', '🐹', '햄스터', 25, 30, 'walk'], ['duck', '🦆', '오리', 35, 34, 'walk'], ['turtle', '🐢', '거북이', 35, 34, 'walk'], ['squirrel', '🐿️', '다람쥐', 40, 36, 'walk'], ['hedgehog', '🦔', '고슴도치', 40, 34, 'walk'], ['penguin', '🐧', '펭귄', 45, 36, 'walk'], ['bunny', '🐰', '토끼', 50, 38, 'walk'], ['fox', '🦊', '여우', 55, 40, 'walk'], ['dog', '🐶', '강아지', 60, 40, 'walk'], ['cat', '🐱', '고양이', 60, 38, 'walk'], ['panda', '🐼', '판다', 70, 44, 'walk'], ['unicorn', '🦄', '유니콘', 90, 46, 'walk']]],
-  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 32, 'twinkle'], ['cloud', '☁️', '구름', 8, 52, 'drift'], ['star', '⭐', '별', 10, 34, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 52, 'drift'], ['shoot', '🌠', '별똥별', 25, 42, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 46, 'twinkle'], ['sun', '☀️', '해', 40, 56, 'spin'], ['planet', '🪐', '토성', 40, 48, 'bob'], ['moon', '🌙', '달', 45, 48, 'bob'], ['rocket', '🚀', '로켓', 50, 46, 'bob'], ['ufo', '🛸', 'UFO', 60, 52, 'drift'], ['rainbow', '🌈', '무지개', 80, 76, '']]],
+  ['pet', '친구들', [['ladybug', '🐞', '무당벌레', 5, 26, 'fly'], ['snail', '🐌', '달팽이', 5, 30, 'walk'], ['bee', '🐝', '꿀벌', 8, 28, 'fly'], ['bfly', '🦋', '나비', 15, 32, 'fly'], ['frog', '🐸', '개구리', 15, 34, 'walk'], ['chick', '🐥', '병아리', 25, 30, 'walk'], ['hamster', '🐹', '햄스터', 25, 30, 'walk'], ['duck', '🦆', '오리', 35, 34, 'walk'], ['turtle', '🐢', '거북이', 35, 34, 'walk'], ['squirrel', '🐿️', '다람쥐', 40, 36, 'walk'], ['hedgehog', '🦔', '고슴도치', 40, 34, 'walk'], ['penguin', '🐧', '펭귄', 45, 36, 'walk'], ['bunny', '🐰', '토끼', 50, 38, 'walk'], ['fox', '🦊', '여우', 55, 40, 'walk'], ['dog', '🐶', '강아지', 60, 40, 'walk'], ['cat', '🐱', '고양이', 60, 38, 'walk'], ['panda', '🐼', '판다', 70, 44, 'walk'], ['unicorn', '🦄', '유니콘', 90, 46, 'walk'], ['pig', '🐷', '아기 돼지', 35, 38, 'walk'], ['owl', '🦉', '부엉이', 38, 36, 'walk'], ['puppy2', '🐩', '하얀 강아지', 40, 38, 'walk'], ['kitten', '🐱', '치즈 고양이', 40, 38, 'walk'], ['koala', '🐨', '코알라', 42, 40, 'walk'], ['sheep', '🐑', '양', 42, 42, 'walk'], ['otter', '🦦', '수달', 45, 38, 'walk'], ['raccoon', '🦝', '너구리', 45, 40, 'walk'], ['seal', '🦭', '물범', 48, 44, 'walk'], ['deer', '🦌', '아기 사슴', 55, 46, 'walk']]],
+  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 32, 'twinkle'], ['cloud', '☁️', '구름', 8, 52, 'drift'], ['star', '⭐', '별', 10, 34, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 52, 'drift'], ['shoot', '🌠', '별똥별', 25, 42, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 46, 'twinkle'], ['sun', '☀️', '해', 40, 56, 'spin'], ['planet', '🪐', '토성', 40, 48, 'bob'], ['moon', '🌙', '달', 45, 48, 'bob'], ['rocket', '🚀', '로켓', 50, 46, 'bob'], ['ufo', '🛸', 'UFO', 60, 52, 'drift'], ['rainbow', '🌈', '무지개', 80, 76, ''], ['plane', '✈️', '종이비행기', 8, 32, 'drift'], ['birds', '🐦', '새 떼', 15, 46, 'drift'], ['hballoons', '💕', '하트 풍선', 22, 52, 'bob'], ['jelly', '🪼', '하늘 해파리', 28, 42, 'bob'], ['comet', '☄️', '혜성', 35, 48, 'twinkle'], ['hotair', '🎈', '열기구', 45, 58, 'drift'], ['airship', '🛸', '비행선', 55, 60, 'drift']]],
 ];
 const THEMES = [['spring', '봄 들판', 0], ['sakura', '벚꽃 동산', 80], ['autumn', '가을 단풍', 80], ['beach', '바닷가', 100], ['snow', '눈 오는 겨울', 100], ['candy', '솜사탕 나라', 120], ['night', '밤하늘', 120]];
+const NEW_ITEMS = new Set(["lily", "cosmos", "lavender", "succ", "bush", "berry", "bed", "apple", "cherrytree", "hoop", "bubbles", "sandbox", "seesaw", "swing", "pool", "hammock", "tramp", "birdhouse", "sign", "mat", "bench", "garland", "lamp", "teaset", "cart", "well", "pond", "arch", "bridge", "windmill", "pig", "owl", "puppy2", "kitten", "koala", "sheep", "otter", "raccoon", "seal", "deer", "plane", "birds", "hballoons", "jelly", "comet", "hotair", "airship"]), NEW_UNTIL = '2026-12-31';
 const ITEM = {}; SHOP.forEach(([cat, , list]) => list.forEach(([k, e, name, price, size, anim]) => { ITEM[k] = {k, e, name, price, size, anim, cat}; }));
 const feedsSince = () => { const t = growSince(); return S.feeds.filter(f => (Number(f.at) || 0) >= t); };
 const spentBy = w => yardItems().filter(y => y.by === w).reduce((n, y) => n + (Number(y.price) || 0), 0) + feedsSince().filter(f => f.by === w).reduce((n, f) => n + (Number(f.price) || 0), 0);
@@ -1946,7 +1983,7 @@ function vYard(big) {
   ${items.map(y => { const it = ITEM[y.k], sp = spotOf(y, th), x0 = Math.min(96, Math.max(4, Number(sp.x) || 50)), raw = Math.min(97, Math.max(4, Number(sp.y) || 80)), y0 = it.cat === 'sky' ? Math.min(raw, 15) : Math.max(raw, 24);
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;
     const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? .8 : ydepth(yy)), pic = artSVG(y.k, '1em');
-    return `<span class="yi${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
+    return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
   ${pendingFoods().filter(f => who.includes(f.to)).map(f => { const step = FS[f.id] || 0, sz = 46 * (big ? 1 : .85) * ydepth(f.y), dish = artSVG('food_' + f.k, '1em', 'fdish'); return `<span class="yfood b${step}${Date.now() - f.at < 2500 ? ' fnew' : ''}" data-fid="${esc(f.id)}" style="left:${Number(f.x)}%;top:${Number(f.y)}%;z-index:${Math.round(f.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="${esc(f.name || '밥')}">${artSVG('plate', '1em', 'fplate')}${dish || `<span class="femo">${esc(f.e || '🍙')}</span>`}</span>`; }).join('')}
   ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + 3};--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
   </div>`;
@@ -1987,11 +2024,12 @@ function vBox() {
 function vShop() {
   const me = S.who, earned = hearts(me).total, spent = spentBy(me), left = earned - spent, cat = S.shop.cat || 'flower';
   const owned = k => yardItems().filter(y => y.k === k).length;
-  const tabs = [...SHOP.map(c => [c[0], c[1]]), ['theme', '마당 테마']];
+  const fresh = ymd(today()) <= NEW_UNTIL;
+  const tabs = [...(fresh ? [['new', '✨ 새로 나옴']] : []), ...SHOP.map(c => [c[0], c[1]]), ['theme', '마당 테마']];
   const buyBtn = (k, price) => `<button class="btn sbuy" type="button" data-act="shop-buy" data-v="${k}"${left < price ? ' disabled' : ''}>${left < price ? `💗${(price - left).toLocaleString('ko-KR')} 더 필요` : `💗 ${price}`}</button>`;
   const grid = cat === 'theme'
     ? THEMES.map(([t, name, price]) => `<div class="sitem"><span class="sth th-${t}" aria-hidden="true"></span><b>${name}</b>${ownsTheme(t) ? (yTheme() === t ? '<span class="sown">사용 중</span>' : `<button class="btn line sbuy" type="button" data-act="theme-use" data-v="${t}">사용하기</button>`) : buyBtn('th_' + t, price)}</div>`).join('')
-    : (SHOP.find(c => c[0] === cat) || SHOP[0])[2].map(([k, e, name, price]) => `<div class="sitem"><span class="se" aria-hidden="true">${artSVG(k, 48) || e}</span><b>${name}</b>${buyBtn(k, price)}${owned(k) ? `<small class="note">${owned(k)}개 있어요</small>` : ''}</div>`).join('');
+    : (cat === 'new' ? SHOP.flatMap(c => c[2]).filter(x => NEW_ITEMS.has(x[0])) : (SHOP.find(c => c[0] === cat) || SHOP[0])[2]).map(([k, e, name, price]) => `<div class="sitem">${fresh && NEW_ITEMS.has(k) ? '<span class="snew">NEW</span>' : ''}<span class="se" aria-hidden="true">${artSVG(k, 48) || e}</span><b>${name}</b>${buyBtn(k, price)}${owned(k) ? `<small class="note">${owned(k)}개 있어요</small>` : ''}</div>`).join('');
   return `<div class="sheet-bg" data-act="shop-close-bg"><div class="sheet shop" role="dialog" aria-label="마당 상점">
   <div class="calh"><h2 style="text-align:left;justify-content:flex-start">🛍️ 마당 상점</h2><button class="btn line" type="button" data-act="shop-close">닫기</button></div>
   <div class="wallet"><span class="wl">${esc(nm(me))}님이 쓸 수 있는 하트</span><b>💗 ${left.toLocaleString('ko-KR')}</b><span class="note">모은 하트 ${earned.toLocaleString('ko-KR')} · 쓴 하트 ${spent.toLocaleString('ko-KR')} · 하트를 써도 캐릭터 단계는 그대로예요</span></div>
@@ -2001,6 +2039,7 @@ function vShop() {
 }
 // animal friends wander around near where they were put
 const PS = {};
+const PET_SAY = {dog: '멍?! 🐾', cat: '냐앙?!', bunny: '깡총?!', chick: '삐약삐약!', duck: '꽥?!', squirrel: '도토리 떨어져!', turtle: '천천히…', bfly: '팔랑팔랑~', ladybug: '앗 높다!', snail: '집이 흔들려…', bee: '붕붕?!', frog: '개굴?!', hamster: '찍찍!', hedgehog: '따끔할지도!', penguin: '뒤뚱?!', fox: '캥?!', panda: '대나무 줘!', unicorn: '하늘을 나는 기분!', koala: '나무 어딨어?', otter: '꺄르륵!', sheep: '메에~', pig: '꿀꿀?!', deer: '어디 가요?', owl: '부엉?!', seal: '아우아우!', raccoon: '너굴?!', puppy2: '왈왈!', kitten: '냥냥!'};
 const FACE_L = {squirrel: 1}, PET_SPEED = {snail: .3, turtle: .45, ladybug: .6, hedgehog: .7, bfly: 1.4, bee: 1.3};
 function petState(id, x, y) {
   const p = PS[id];
@@ -2008,7 +2047,7 @@ function petState(id, x, y) {
   return PS[id];
 }
 function petTick(now) {
-  for (const el of document.querySelectorAll('.yard:not(.edit) .yi.roam')) {
+  for (const el of document.querySelectorAll('.yard:not(.edit) .yi.roam:not(.held)')) {
     const p = PS[el.dataset.yid]; if (!p || now < p.t) continue;
     const r = Math.random();
     if (r < 0.25) { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); p.t = now + 1200 + Math.random() * 2500; continue; }
@@ -2400,6 +2439,16 @@ document.addEventListener('click', async e => {
   const act = b.dataset.act, v = b.dataset.v;
   if (act === 'tab') { if (v === 'q') { S.memTab = 'q'; go('mem'); } else go(v); }
   else if (act === 'who') { S.cl = null; S.feed = null; S.shop = null; S.box = null; S.phMark = null; S.yedit = false; S.hPrev = null; S.mcal = null; S.lsheet = null; S.letter = null; S.letterDel = false; S.roul = null; S.who = v; S.draft = ''; S.editing = false; S.viewer = null; S.phTab = 'in'; S.sheet = null; S.sheetDel = false; S.msheet = null; S.recap = null; ls.set('ud-who', v); render(); toast(`이제 ${nm(v)}님 폰으로 보고 있어요`); }
+  else if (act === 'qf') { S.qf = v; S.qn = 15; S.qpast = null; render(); }
+  else if (act === 'q-more') { S.qn = (S.qn || 15) + 20; render(); }
+  else if (act === 'past-ans') { S.qpast = v; S.pdraft = ''; render(); const t = $('#ans-past'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+  else if (act === 'past-close') { S.qpast = null; S.pdraft = ''; render(); }
+  else if (act === 'save-past') {
+    const t = $('#ans-past'), text = ((t && t.value) || '').trim(); if (!text) { toast('답을 먼저 적어 주세요'); return; }
+    if (!isDate(v) || v >= ymd(today())) return;
+    const old = ans(v, S.who);
+    if (await W.answer(v + '_' + S.who, {date: v, who: S.who, q: qOf(v), text, at: old ? old.at : Date.now(), late: !old || !!old.late, editedAt: old ? Date.now() : undefined})) { S.qpast = null; S.pdraft = ''; render(); const bo = !!ans(v, other()); burst(bo ? 14 : 6); toast(old ? '고쳤어요' : bo ? '늦은 답 저장! 서로의 답이 열렸어요' : '늦은 답을 저장했어요'); }
+  }
   else if (act === 'save-ans') {
     const text = (S.draft || '').trim(); if (!text) { toast('답을 먼저 적어 주세요'); return; }
     const td = ymd(today());
@@ -2500,6 +2549,7 @@ document.addEventListener('click', async e => {
     S.letter = null; S.letterDel = false; S.lsheet = {openAt: '', title: ('Re: ' + (l.title || '편지')).slice(0, 30), text: '', paper: paperOf(l), ink: (INKS.find(x => x[0] === l.ink) || INKS[0])[0], stickers: [], replyTo: l.id}; render();
     const t = $('#l-text'); if (t) t.focus();
   }
+  else if (act === 'pet-tap' && Date.now() - (S.dropAt || 0) < 500) {}
   else if (act === 'pet-tap') { const el = b; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); const h = document.createElement('span'); h.className = 'ymeet'; h.textContent = '💗'; h.style.left = el.style.left; h.style.top = `calc(${el.style.top} - 12%)`; el.parentElement.appendChild(h); setTimeout(() => h.remove(), 1800); if (PS[v]) PS[v].t = Date.now() + 1500; }
   else if (act === 'cr-tap' && Date.now() - (S.dropAt || 0) < 500) { /* just put down */ }
   else if (act === 'cr-tap' && moodOfChar(v) === 'sleep') { const el = b, bub = document.createElement('span'); bub.className = 'crb'; bub.textContent = '음냐… 졸려 💤'; el.appendChild(bub); setTimeout(() => bub.remove(), 1500); YS[v].woke = Date.now() + 60e3; setTimeout(render, 1600); }
@@ -2645,14 +2695,15 @@ function growTA(t) { t.style.height = 'auto'; t.style.height = Math.max(192, t.s
 // hold a character for a moment to pick it up; drag; let go to put it down
 let cdrag = null;
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest && e.target.closest('.yard:not(.edit) .cr'); if (!el) return;
-  const yard = el.closest('.yard');
-  cdrag = {el, w: el.dataset.w, x0: e.clientX, y0: e.clientY, held: false, pid: e.pointerId, box: yard.getBoundingClientRect()};
+  const el = e.target.closest && e.target.closest('.yard:not(.edit) .cr, .yard:not(.edit) .yi.roam'); if (!el) return;
+  const yard = el.closest('.yard'), pet = el.classList.contains('yi') ? el.dataset.yid : null;
+  cdrag = {el, w: el.dataset.w, pet, big: yard.classList.contains('big'), x0: e.clientX, y0: e.clientY, held: false, pid: e.pointerId, box: yard.getBoundingClientRect()};
   cdrag.timer = setTimeout(() => {
     if (!cdrag) return; cdrag.held = true;
     try { el.setPointerCapture(cdrag.pid); } catch (_) {}
     el.style.transition = 'none'; el.classList.remove('walk', 'hop'); el.classList.add('held');
-    const bub = document.createElement('span'); bub.className = 'crb'; bub.textContent = '어디 가? 😳'; el.appendChild(bub); setTimeout(() => bub.remove(), 1200);
+    const it = cdrag.pet ? ITEM[(S.yard.find(y => y.id === cdrag.pet) || {}).k] : null;
+    const bub = document.createElement('span'); bub.className = 'crb'; bub.textContent = it ? (PET_SAY[it.k] || '앗 높다!') : '어디 가? 😳'; el.appendChild(bub); setTimeout(() => bub.remove(), 1200);
     if (navigator.vibrate) navigator.vibrate(12);
   }, 380);
 });
@@ -2661,14 +2712,23 @@ document.addEventListener('pointermove', e => {
   if (!cdrag.held) { if (Math.hypot(e.clientX - cdrag.x0, e.clientY - cdrag.y0) > 8) { clearTimeout(cdrag.timer); cdrag = null; } return; }
   e.preventDefault();
   const b = cdrag.box, x = Math.min(90, Math.max(10, (e.clientX - b.left) / b.width * 100)), y = Math.min(92, Math.max(30, (e.clientY - b.top) / b.height * 100 + 6));
+  if (cdrag.pet) {
+    const p = PS[cdrag.pet]; if (!p) return;
+    const sky = ITEM[(S.yard.find(y => y.id === cdrag.pet) || {}).k] || {};
+    p.f = x < p.x ? -1 : x > p.x ? 1 : p.f; p.x = x; p.y = y;
+    const el = cdrag.el; el.style.left = x + '%'; el.style.top = y + '%'; el.style.zIndex = 150; el.style.setProperty('--f', p.f * (FACE_L[sky.k] ? -1 : 1));
+    if (sky.size) el.style.fontSize = (sky.size * (cdrag.big ? 1 : .85) * ydepth(y)).toFixed(1) + 'px';
+    return;
+  }
   const st = YS[cdrag.w]; st.f = x < st.x ? -1 : x > st.x ? 1 : st.f; st.x = x; st.y = y;
   const el = cdrag.el; el.style.left = x + '%'; el.style.top = y + '%'; el.style.zIndex = 150; el.style.setProperty('--s', ydepth(y).toFixed(3)); el.style.setProperty('--f', st.f);
 }, {passive: false});
 const cdragEnd = () => {
   if (!cdrag) return;
   clearTimeout(cdrag.timer);
-  const {held, el, w} = cdrag; cdrag = null;
+  const {held, el, w, pet} = cdrag; cdrag = null;
   if (!held) return;
+  if (pet) { el.classList.remove('held'); el.style.zIndex = Math.round((PS[pet] || {}).y || 60) + 2; void el.offsetWidth; el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 600); if (PS[pet]) PS[pet].t = Date.now() + 3500; S.dropAt = Date.now(); return; }
   el.classList.remove('held'); el.style.zIndex = Math.round(YS[w].y) + 3; void el.offsetWidth; el.classList.add('drop');
   setTimeout(() => el.classList.remove('drop'), 600);
   YS[w].t = Date.now() + 3500; S.dropAt = Date.now();
@@ -2725,7 +2785,7 @@ document.addEventListener('keydown', e => {
   if (ref && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendCmt(ref); }
 }, true);
 document.addEventListener('change', e => { if (S.lsheet && e.target.id === 'l-open') { S.lsheet.openAt = e.target.value; render(); } });
-document.addEventListener('input', e => { if (e.target.id === 'ans') S.draft = e.target.value; if (S.lsheet && e.target.id === 'l-text') { S.lsheet.text = e.target.value; growTA(e.target); } if (S.lsheet && e.target.id === 'l-title') S.lsheet.title = e.target.value; if (S.lsheet && e.target.id === 'l-open') S.lsheet.openAt = e.target.value; if (e.target.id === 'm-place') { if (S.msheet) S.msheet.place = e.target.value; const sel = ($('#m-geo') || {}).value || ''; const l = $('#m-geo-l'); if (l && !sel) l.textContent = geoLabel(geoFind(e.target.value), sel); } });
+document.addEventListener('input', e => { if (e.target.id === 'ans') S.draft = e.target.value; if (e.target.id === 'ans-past') S.pdraft = e.target.value; if (S.lsheet && e.target.id === 'l-text') { S.lsheet.text = e.target.value; growTA(e.target); } if (S.lsheet && e.target.id === 'l-title') S.lsheet.title = e.target.value; if (S.lsheet && e.target.id === 'l-open') S.lsheet.openAt = e.target.value; if (e.target.id === 'm-place') { if (S.msheet) S.msheet.place = e.target.value; const sel = ($('#m-geo') || {}).value || ''; const l = $('#m-geo-l'); if (l && !sel) l.textContent = geoLabel(geoFind(e.target.value), sel); } });
 document.addEventListener('scroll', e => { if (e.target && e.target.id === 'rct') rcSync(); }, true);
 document.addEventListener('change', e => { if (e.target.id === 'm-file') { const f = [...e.target.files]; e.target.value = ''; uploadMem(f); return; } if (e.target.id === 'm-geo') { const sel = e.target.value, pl = $('#m-place'); if (S.msheet) S.msheet.geo = sel; const l = $('#m-geo-l'); if (l) l.textContent = geoLabel(sel && sel !== '-' ? geoByName(sel) : geoFind(pl ? pl.value : ''), sel); return; } if (e.target.id === 'di-always') { S.diAlways = e.target.checked; ls.set('ud-di', S.diAlways ? '1' : '0'); tick(); return; } if (e.target.id === 'file') { const f = [...e.target.files]; e.target.value = ''; upload(f); } });
 document.addEventListener('keydown', e => {

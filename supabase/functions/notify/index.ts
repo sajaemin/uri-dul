@@ -29,9 +29,10 @@ Deno.serve(async (req) => {
     case 'answers': {
       if (!isInsert) break;
       const { data: otherAns } = await admin.from('docs').select('id').eq('couple_id', r.couple_id).eq('coll', 'answers').eq('id', `${d.date}_${other}`).maybeSingle();
+      const late = d.date < todayKST(), q = late ? `지난 질문(${String(d.q || '').slice(0, 40)})` : '오늘의 질문';
       msg = otherAns
-        ? { title: '둘 다 답했어요!', body: `${n}님의 답이 열렸어요. 지금 확인해 보세요`, tag: `ans-${d.date}`, url: './#q' }
-        : { title: `${n}님이 오늘의 질문에 답했어요`, body: '나도 답하면 서로의 답이 열려요', tag: `ans-${d.date}`, url: './#q' };
+        ? { title: '둘 다 답했어요!', body: `${late ? `${q}에 ` : ''}${n}님의 답이 열렸어요. 지금 확인해 보세요`, tag: `ans-${d.date}`, url: './#q' }
+        : { title: `${n}님이 ${q}에 답했어요`, body: '나도 답하면 서로의 답이 열려요', tag: `ans-${d.date}`, url: './#q' };
       break;
     }
     case 'photos':
