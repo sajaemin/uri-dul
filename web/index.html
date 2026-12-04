@@ -669,12 +669,12 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 @media(prefers-reduced-motion:reduce){.hpop{animation:none;opacity:1}}
 
 /* the yard */
-.yard{position:relative;isolation:isolate;width:100%;height:clamp(200px,58vw,240px);overflow:hidden;--sky1:#ffd3e3;--sky2:#fff0f5;--g1:#bfe8c9;--g2:#aadfb9;--ge:#86c99c;--gf:#d6f1de;--fence:#fff;background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 17%,var(--gf) 17%);user-select:none;-webkit-user-select:none}
-.yard.th-sakura{--sky1:#ffe0ee;--sky2:#fff6fa;--g1:#ffd3e2;--g2:#ffc2d6;--ge:#efa3bd;--gf:#ffe8f0}
-.yard.th-beach{--sky1:#bfe4ff;--sky2:#eef8ff;--g1:#ffe7b6;--g2:#ffdda0;--ge:#e9bf7a;--gf:#9fd8f2;--fence:#fff8e8}
-.yard.th-snow{--sky1:#dce8f8;--sky2:#f5f9ff;--g1:#ffffff;--g2:#eef4ff;--ge:#c9d8ee;--gf:#e6effb}
-.yard.th-autumn{--sky1:#ffd9b8;--sky2:#fff3e6;--g1:#f3d9a4;--g2:#ecc98a;--ge:#d6a865;--gf:#f7e6c4}
-.yard.th-candy{--sky1:#e6d9ff;--sky2:#fdf0ff;--g1:#ffd6ec;--g2:#d9f1ff;--ge:#e7b3d6;--gf:#f3e8ff}
+.yard{position:relative;isolation:isolate;width:100%;height:clamp(200px,58vw,240px);overflow:hidden;--sky1:#f5dfe4;--sky2:#fbf4ef;--g1:#d2e6cd;--g2:#c4dcbf;--ge:#a6c4a2;--gf:#e4efdc;--fence:#fff;background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 17%,var(--gf) 17%);user-select:none;-webkit-user-select:none}
+.yard.th-sakura{--sky1:#f5e1e8;--sky2:#fcf5f3;--g1:#f4dde3;--g2:#edd0d8;--ge:#d9b1bd;--gf:#f8eaec}
+.yard.th-beach{--sky1:#d5e7f1;--sky2:#f4f8f8;--g1:#f2e5c8;--g2:#ecdbb4;--ge:#d3bc90;--gf:#c6e0ea;--fence:#fff8e8}
+.yard.th-snow{--sky1:#e2e9f2;--sky2:#f7f9fb;--g1:#fdfdfc;--g2:#eef2f7;--ge:#cdd7e4;--gf:#e9eef5}
+.yard.th-autumn{--sky1:#f3dccb;--sky2:#fbf3ea;--g1:#ebdbb7;--g2:#e3cea1;--ge:#cbae7c;--gf:#f3e7cc}
+.yard.th-candy{--sky1:#e7e0f3;--sky2:#fbf3fa;--g1:#f3dee8;--g2:#dee9f2;--ge:#d8bfd0;--gf:#efe8f5}
 .yard.th-night{--sky1:#2e2f63;--sky2:#5d4f92;--g1:#4f8a77;--g2:#467e6c;--ge:#2c5a4c;--gf:#34525e;--fence:#d9d4ee}
 .yard.big{height:clamp(250px,74vw,300px);border-radius:20px}
 .yplot{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
@@ -749,7 +749,7 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .sbuy:disabled{background:#ead9e0!important;color:#9b7480;box-shadow:none!important;font-size:11.5px}
 .sown{font-size:13px;font-weight:800;color:var(--acc);min-height:34px;display:flex;align-items:center}
 .sth{display:block;width:100%;height:46px;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 50%,var(--g1) 50%)}
-.sth.th-spring{--sky1:#ffd3e3;--sky2:#fff0f5;--g1:#bfe8c9}.sth.th-sakura{--sky1:#ffe0ee;--sky2:#fff6fa;--g1:#ffc2d6}.sth.th-beach{--sky1:#bfe4ff;--sky2:#eef8ff;--g1:#ffe7b6}.sth.th-snow{--sky1:#dce8f8;--sky2:#f5f9ff;--g1:#fff}.sth.th-autumn{--sky1:#ffd9b8;--sky2:#fff3e6;--g1:#f3d9a4}.sth.th-candy{--sky1:#e6d9ff;--sky2:#fdf0ff;--g1:#ffd6ec}.sth.th-night{--sky1:#2e2f63;--sky2:#5d4f92;--g1:#4f8a77}
+.sth.th-spring{--sky1:#f5dfe4;--sky2:#fbf4ef;--g1:#d2e6cd}.sth.th-sakura{--sky1:#f5e1e8;--sky2:#fcf5f3;--g1:#f4dde3}.sth.th-beach{--sky1:#d5e7f1;--sky2:#f4f8f8;--g1:#f2e5c8}.sth.th-snow{--sky1:#e2e9f2;--sky2:#f7f9fb;--g1:#fdfdfc}.sth.th-autumn{--sky1:#f3dccb;--sky2:#fbf3ea;--g1:#ebdbb7}.sth.th-candy{--sky1:#e7e0f3;--sky2:#fbf3fa;--g1:#f3dee8}.sth.th-night{--sky1:#2e2f63;--sky2:#5d4f92;--g1:#4f8a77}
 
 /* today's photo, above the yard */
 .dphoto{display:flex;align-items:center;gap:14px;padding:16px 18px 12px 20px;position:relative}
@@ -2022,7 +2022,7 @@ function vBox() {
   </div></div>`;
 }
 function vShop() {
-  const me = S.who, earned = hearts(me).total, spent = spentBy(me), left = earned - spent, cat = S.shop.cat || 'flower';
+  const me = S.who, earned = hearts(me).total, spent = spentBy(me), left = Math.max(0, earned - spent), cat = S.shop.cat || 'flower';
   const owned = k => yardItems().filter(y => y.k === k).length;
   const fresh = ymd(today()) <= NEW_UNTIL;
   const tabs = [...(fresh ? [['new', '✨ 새로 나옴']] : []), ...SHOP.map(c => [c[0], c[1]]), ['theme', '마당 테마']];

@@ -3,9 +3,9 @@
 (function () {
   const INK = '#4b2f3a';
   const hl = (cx, cy, rx, ry, o = 0.5, r = 0) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}"${r ? ` transform="rotate(${r} ${cx} ${cy})"` : ''}/>`;
-  const eyes = (y, dx = 6, cx = 32, s = 1) => `<ellipse cx="${cx - dx}" cy="${y}" rx="${1.9 * s}" ry="${2.4 * s}" fill="${INK}"/><ellipse cx="${cx + dx}" cy="${y}" rx="${1.9 * s}" ry="${2.4 * s}" fill="${INK}"/><circle cx="${cx - dx + 0.6}" cy="${y - 0.9}" r="${0.6 * s}" fill="#fff"/><circle cx="${cx + dx + 0.6}" cy="${y - 0.9}" r="${0.6 * s}" fill="#fff"/>`;
-  const blush = (y, dx = 11, cx = 32, c = '#ff8fb0') => `<ellipse cx="${cx - dx}" cy="${y}" rx="3.6" ry="2" fill="${c}" opacity=".6"/><ellipse cx="${cx + dx}" cy="${y}" rx="3.6" ry="2" fill="${c}" opacity=".6"/>`;
-  const smile = (y, cx = 32, w = 3) => `<path d="M${cx - w} ${y}q${w} ${w * 0.9} ${w * 2} 0" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const eyes = (y, dx = 6, cx = 32, s = 1) => `<ellipse cx="${cx - dx}" cy="${y}" rx="${1.5 * s}" ry="${1.8 * s}" fill="${INK}"/><ellipse cx="${cx + dx}" cy="${y}" rx="${1.5 * s}" ry="${1.8 * s}" fill="${INK}"/><circle cx="${cx - dx + 0.6}" cy="${y - 0.9}" r="${0.6 * s}" fill="#fff"/><circle cx="${cx + dx + 0.6}" cy="${y - 0.9}" r="${0.6 * s}" fill="#fff"/>`;
+  const blush = (y, dx = 11, cx = 32, c = '#ff8fb0') => `<ellipse cx="${cx - dx}" cy="${y}" rx="3" ry="1.6" fill="${c}" opacity=".42"/><ellipse cx="${cx + dx}" cy="${y}" rx="3" ry="1.6" fill="${c}" opacity=".42"/>`;
+  const smile = (y, cx = 32, w = 3) => `<path d="M${cx - w} ${y}q${w} ${w * 0.9} ${w * 2} 0" stroke="${INK}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
   const face = (y, dx = 6, cx = 32, s = 1) => eyes(y, dx, cx, s) + blush(y + 4.5, dx + 4.5, cx) + smile(y + 3.5, cx, 2.4);
   const feet = (c, y = 58, dx = 8) => `<ellipse cx="${32 - dx}" cy="${y}" rx="5" ry="3.2" fill="${c}"/><ellipse cx="${32 + dx}" cy="${y}" rx="5" ry="3.2" fill="${c}"/>`;
   const mochi = (c, ry = 14, cy = 45, rx = 17) => `<ellipse cx="32" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/>` + hl(25, cy - ry * 0.45, rx * 0.4, ry * 0.25, 0.45);
@@ -182,19 +182,31 @@
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const mix = (c, t, f) => { const a = hex(c), b = hex(t); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
   const SKIP = new Set(['#ffffff', '#fff', INK]);
+  // the finish: a calm, muted pastel palette (less saturated, a touch warmer), flat colour and a thin warm-brown line
+  const toHsl = c => { let [r, g, b] = hex(c).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, sat = 0; if (mx !== mn) { const d = mx - mn; sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, sat, l]; };
+  const fromHsl = (h, sat, l) => { const f = n => { const k = (n + h * 12) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const SOFT = {};
+  const soft = c => {
+    if (SOFT[c]) return SOFT[c];
+    if (c === '#fff' || c === '#ffffff') return (SOFT[c] = '#fffbf6');
+    if (c === INK) return (SOFT[c] = '#5a4444');
+    let [h, sat, l] = toHsl(c);
+    if (l < 0.3) return (SOFT[c] = mix(c, '#5a4444', 0.4));
+    sat *= 0.66; l = l + (1 - l) * 0.1;
+    return (SOFT[c] = mix(fromHsl(h, sat, l), '#f6e3d3', 0.08));
+  };
+  const LINE = '#8d6e68';
   function finish(svg) {
-    const used = new Set();
     let out = svg.replace(/<(ellipse|circle|path|rect)\b([^>]*?)fill="(#[0-9a-f]{6}|#fff)"([^>]*?)(\/?)>/g, (m, tag, a, c, b, sl) => {
       const attrs = a + b, small = tag === 'circle' && parseFloat((attrs.match(/\br="([\d.]+)"/) || [])[1]) < 3;
       if (/\bopacity="/.test(attrs) && !/stroke-opacity/.test(attrs)) return m;
-      if (c === INK) return m;
-      if (c === '#ffffff' || c === '#fff') return /\bstroke=/.test(attrs) || small ? m : `<${tag}${a}fill="${c}"${b} stroke="#e2bccb" stroke-width="1.15" stroke-opacity=".8" stroke-linejoin="round"${sl}>`;
-      used.add(c);
-      const line = /\bstroke=/.test(attrs) || small ? '' : ` stroke="${mix(c, '#5a2b40', 0.32)}" stroke-width="1.15" stroke-opacity=".55" stroke-linejoin="round"`;
-      return `<${tag}${a}fill="url(#G${c.slice(1)})"${b}${line}${sl}>`;
+      if (c === INK || /\bstroke=/.test(attrs) || small) return m;
+      return `<${tag}${a}fill="${c}"${b} stroke="${LINE}" stroke-width=".8" stroke-opacity=".55" stroke-linejoin="round"${sl}>`;
     });
-    const defs = [...used].map(c => `<linearGradient id="G${c.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c, '#ffffff', 0.28)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, '#7a3d55', 0.12)}"/></linearGradient>`).join('');
-    return `<defs>${defs}</defs>${out}`;
+    out = out.replace(/(fill|stroke|stop-color)="(#[0-9a-f]{6}|#fff)"/g, (m, k, c) => k === 'stroke' && c === LINE ? m : `${k}="${soft(c)}"`);
+    // highlights a little quieter
+    out = out.replace(/fill="#fffbf6" opacity="([\d.]+)"/g, (m, o) => `fill="#fffbf6" opacity="${(parseFloat(o) * 0.7).toFixed(2)}"`);
+    return out;
   }
 
   const cache = {};

@@ -59,12 +59,12 @@ if (yardMode) w.url = APP + '#grow';
 // The app's yard seen from slightly above, drawn as one picture. Widgets cannot move,
 // so each refresh puts the two characters somewhere new.
 const YC = {
-  spring: ['#ffd3e3', '#fff0f5', '#bfe8c9', '#aadfb9', '#86c99c', '#d6f1de', '#ffffff'],
-  sakura: ['#ffe0ee', '#fff6fa', '#ffd3e2', '#ffc2d6', '#efa3bd', '#ffe8f0', '#ffffff'],
-  beach: ['#bfe4ff', '#eef8ff', '#ffe7b6', '#ffdda0', '#e9bf7a', '#9fd8f2', '#fff8e8'],
-  snow: ['#dce8f8', '#f5f9ff', '#ffffff', '#eef4ff', '#c9d8ee', '#e6effb', '#ffffff'],
-  autumn: ['#ffd9b8', '#fff3e6', '#f3d9a4', '#ecc98a', '#d6a865', '#f7e6c4', '#ffffff'],
-  candy: ['#e6d9ff', '#fdf0ff', '#ffd6ec', '#d9f1ff', '#e7b3d6', '#f3e8ff', '#ffffff'],
+  spring: ['#f5dfe4', '#fbf4ef', '#d2e6cd', '#c4dcbf', '#a6c4a2', '#e4efdc', '#ffffff'],
+  sakura: ['#f5e1e8', '#fcf5f3', '#f4dde3', '#edd0d8', '#d9b1bd', '#f8eaec', '#ffffff'],
+  beach: ['#d5e7f1', '#f4f8f8', '#f2e5c8', '#ecdbb4', '#d3bc90', '#c6e0ea', '#fff8e8'],
+  snow: ['#e2e9f2', '#f7f9fb', '#fdfdfc', '#eef2f7', '#cdd7e4', '#e9eef5', '#ffffff'],
+  autumn: ['#f3dccb', '#fbf3ea', '#ebdbb7', '#e3cea1', '#cbae7c', '#f3e7cc', '#ffffff'],
+  candy: ['#e7e0f3', '#fbf3fa', '#f3dee8', '#dee9f2', '#d8bfd0', '#efe8f5', '#ffffff'],
   night: ['#2e2f63', '#5d4f92', '#4f8a77', '#467e6c', '#2c5a4c', '#34525e', '#d9d4ee'],
 };
 const YSIZE = { tulip: 34, daisy: 32, sunf: 40, rose: 34, hibis: 32, hyac: 30, blossom: 34, lotus: 36, clover: 32, maple: 32, mush: 34, pot: 34, cactus: 40, bamboo: 58, tree: 72, pine: 68, palm: 74, xmas: 66, lily: 38, cosmos: 38, lavender: 38, succ: 32, bush: 42, berry: 42, bed: 54, apple: 74, cherrytree: 80, ball: 28, bball: 28, yoyo: 30, balloon: 40, dart: 38, skate: 36, pinata: 40, kite: 42, bike: 48, parasol: 58, canoe: 52, slide: 62, tent: 76, carousel: 76, ferris: 88, coaster: 84, hoop: 34, bubbles: 42, sandbox: 54, seesaw: 58, swing: 66, pool: 60, hammock: 66, tramp: 58, candle: 30, books: 34, gift: 34, log: 34, bell: 38, pumpkin: 40, chair: 38, teddy: 36, lantern: 38, basket: 36, post: 42, snowman: 48, bath: 48, sofa: 52, car: 56, camp: 64, fountain: 62, hut: 78, house: 90, castle: 96, ladybug: 26, snail: 30, bee: 28, bfly: 32, frog: 34, chick: 30, hamster: 30, duck: 34, turtle: 34, squirrel: 36, hedgehog: 34, penguin: 36, bunny: 38, fox: 40, dog: 40, cat: 38, panda: 44, unicorn: 46, pig: 38, owl: 36, puppy2: 38, kitten: 38, koala: 40, sheep: 42, otter: 38, raccoon: 40, seal: 44, deer: 46, sparkle: 32, cloud: 52, star: 34, suncloud: 52, shoot: 42, dove: 36, fire: 46, sun: 56, planet: 48, moon: 48, rocket: 46, ufo: 52, rainbow: 76, plane: 32, birds: 46, hballoons: 52, jelly: 42, comet: 48, hotair: 58, airship: 60 }; // the same sizes as the app's shop
