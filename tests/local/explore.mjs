@@ -94,8 +94,11 @@ async function run(label, device, scheme, look) {
   }, [seed, look]);
   const p = await ctx.newPage();
   p.on('pageerror', e => say(label, 'script error: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) say(label, 'console: ' + m.text().slice(0, 160)); });
   p.setDefaultTimeout(4000);
   await p.goto('http://127.0.0.1:8791/');
+  // draw every yard picture once so a broken drawing shows up as a console error
+  await p.waitForFunction(() => window.ART).catch(() => {}); await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px;overflow:hidden'; d.innerHTML = Object.keys(window.ART).map(k => window.artSVG(k, 10)).join(''); document.body.appendChild(d); setTimeout(() => d.remove(), 500); });
   await p.locator('#t-home').waitFor({ state: 'visible' });
   const check = async (where) => {
     const r = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, iw: innerWidth, xss: window.__xss, dlg: window.__dialog,
