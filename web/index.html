@@ -952,6 +952,109 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 @keyframes dpick{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
 @keyframes dpopup{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}20%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-220%)}}
 @media(prefers-reduced-motion:reduce){.ydrop,.ydrop::before,.yspark::before,.yspark::after{animation:none!important}}
+
+/* playing with things */
+.yi.toy{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.yi.toy:active{scale:.96}
+.cr.pl{translate:0 calc(var(--lift,0px) * -1);transition:translate .35s}
+.cr.pl .crn{opacity:0}
+.cr.pl-swing{transform-origin:50% -60%;animation:plswing 1.5s ease-in-out infinite}
+@keyframes plswing{0%,100%{rotate:-26deg}50%{rotate:26deg}}
+.cr.pl-bounce{animation:plbounce .9s cubic-bezier(.3,.6,.5,1) infinite}
+@keyframes plbounce{0%,100%{translate:0 calc(var(--lift) * -1)}50%{translate:0 calc(var(--lift) * -1 - var(--sz) * .85)}}
+.cr.pl-bounce .cbody{animation:plsquash .9s ease-in-out infinite}
+@keyframes plsquash{0%,100%{transform:scale(1.12,.86)}10%,90%{transform:scale(1)}50%{transform:scale(.94,1.06)}}
+.cr.pl-seesaw{animation:plsee 1.8s ease-in-out infinite}
+@keyframes plsee{0%,100%{translate:0 calc(var(--lift) * -1 - var(--sz) * .14)}50%{translate:0 calc(var(--lift) * -1 + var(--sz) * .1)}}
+.cr.pl-slide{animation:plslide 2.5s ease-in infinite}
+@keyframes plslide{0%,22%{translate:calc(var(--sz) * -.28) calc(var(--sz) * -.66);rotate:0deg}30%{rotate:-14deg}70%{translate:calc(var(--sz) * .36) calc(var(--sz) * -.04);rotate:-14deg}78%,100%{translate:calc(var(--sz) * .4) 0;rotate:0deg}}
+.cr.pl-ride,.yi.u-ride{animation:plride 5s ease-in-out infinite}
+.cr.pl-ride{translate:0 calc(var(--lift) * -1)}
+@keyframes plride{0%,100%{translate:0 calc(var(--lift,0px) * -1)}30%{translate:46px calc(var(--lift,0px) * -1)}70%{translate:-46px calc(var(--lift,0px) * -1)}}
+.cr.pl-rock{transform-origin:50% 120%;animation:plrock 1.2s ease-in-out infinite}
+@keyframes plrock{0%,100%{rotate:-10deg}50%{rotate:10deg}}
+.cr.pl-float{animation:plfloat 1.6s ease-in-out infinite}
+@keyframes plfloat{0%,100%{translate:0 calc(var(--lift) * -1)}50%{translate:0 calc(var(--lift) * -1 + 4px)}}
+.cr.pl-float .cbody{clip-path:inset(0 0 22% 0)}
+.cr.pl-hula{animation:plhula .5s ease-in-out infinite}
+@keyframes plhula{0%,100%{rotate:-9deg}50%{rotate:9deg}}
+.cr.pl-dig{animation:plhula .35s ease-in-out infinite;translate:0 calc(var(--lift) * -1)}
+.cr.pl-hide{animation:plhide 3.8s ease-in-out forwards}
+@keyframes plhide{0%{opacity:1;scale:1}15%,70%{opacity:0;scale:.6}85%{opacity:1;scale:1.12}100%{opacity:1;scale:1}}
+.cr.pl-hit,.cr.pl-hug{animation:plhit .7s ease-in-out infinite}
+@keyframes plhit{0%,100%{rotate:0deg}40%{rotate:-12deg;translate:-3px -6px}60%{rotate:8deg}}
+.cr.pl-hug{animation-duration:1.4s}
+.cr.pl-kick{animation:plkick 3.4s ease-in-out}
+@keyframes plkick{0%{translate:0 0}12%{translate:-6px -10px}20%{translate:8px 0}100%{translate:0 0}}
+.cr.pl-bob{animation:plbob 1.2s ease-in-out infinite}
+@keyframes plbob{0%,100%{translate:0 calc(var(--lift) * -1)}50%{translate:0 calc(var(--lift) * -1 - 10px)}}
+.cr.pl-circle{animation:plcircle 6s linear infinite}
+@keyframes plcircle{0%{translate:0 calc(var(--lift) * -1 + var(--sz) * .34)}25%{translate:calc(var(--sz) * -.34) calc(var(--lift) * -1)}50%{translate:0 calc(var(--lift) * -1 - var(--sz) * .34)}75%{translate:calc(var(--sz) * .34) calc(var(--lift) * -1)}100%{translate:0 calc(var(--lift) * -1 + var(--sz) * .34)}}
+.cr.pl-coaster{animation:plcoaster 2.3s ease-in-out infinite}
+@keyframes plcoaster{0%,100%{translate:calc(var(--sz) * -.4) calc(var(--lift) * -.2)}35%{translate:calc(var(--sz) * -.05) calc(var(--lift) * -1.6)}55%{translate:calc(var(--sz) * .12) calc(var(--lift) * -.6)}80%{translate:calc(var(--sz) * .4) calc(var(--lift) * -1.1)}}
+.cr.pl-lie{rotate:-78deg;transform-origin:50% 80%;animation:plfloat 2.4s ease-in-out infinite}
+.cr.pl-sit .cbody{transform:scale(1.04,.94);transform-origin:50% 100%}
+.cr.pl-cross{animation:plcross 3.6s ease-in-out forwards}
+@keyframes plcross{0%{translate:calc(var(--sz) * -.45) 0}50%{translate:0 calc(var(--lift) * -1 - 6px)}100%{translate:calc(var(--sz) * .45) 0}}
+.cr.pl-look{animation:plhit 1.2s ease-in-out 2}
+.yi.using{transition:none}
+.yi.u-sway{transform-origin:50% 0;animation:usway 1.5s ease-in-out infinite}
+@keyframes usway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.yi.u-squash svg{animation:usquash .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes usquash{0%,100%{transform:scale(1.04,.9)}50%{transform:scale(1)}}
+.yi.u-rock svg{animation:urock 1.8s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes urock{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.yi.u-roll{animation:uroll 3.4s ease-in-out}
+@keyframes uroll{0%,10%{translate:0 0;rotate:0deg}45%{translate:140% -8%;rotate:540deg}70%{translate:160% 0;rotate:600deg}100%{translate:0 0;rotate:0deg}}
+.yi.u-fly{animation:ufly 2.2s ease-in-out infinite}
+@keyframes ufly{0%,100%{translate:0 0;rotate:0deg}50%{translate:20% -55%;rotate:8deg}}
+.yi.u-yoyo svg{animation:uyoyo .5s ease-in-out infinite}
+@keyframes uyoyo{0%,100%{transform:translateY(0)}50%{transform:translateY(30%)}}
+.yi.u-hula svg{animation:uhula .5s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes uhula{0%,100%{transform:translateY(-40%) scaleX(1)}50%{transform:translateY(-44%) scaleX(.8)}}
+.yi.u-shake{animation:ushake .35s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes ushake{0%,100%{rotate:0deg}25%{rotate:-6deg}75%{rotate:6deg}}
+.yi.u-bob svg{animation:uyoyo 1.2s ease-in-out infinite}
+.yi.u-ring{transform-origin:50% 0;animation:usway .5s ease-in-out infinite}
+.yi.u-glow{filter:drop-shadow(0 0 10px #fff1b0) drop-shadow(0 0 4px #ffe58a) brightness(1.06)}
+.yi .spin-part{transform-box:fill-box;transform-origin:center}
+.yi.u-spin .spin-part{animation:uspin 3s linear infinite}
+@keyframes uspin{to{transform:rotate(360deg)}}
+.pfx{position:absolute;z-index:140;pointer-events:none;font-size:13px;line-height:1;font-weight:800;animation:pfx 1.4s ease-out forwards}
+@keyframes pfx{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--dx,0px)),-46px) scale(1.1);opacity:0}}
+.fx-drop{color:#8fb4dc;animation-name:pdrop}
+@keyframes pdrop{0%{transform:translate(-50%,0);opacity:0}20%{opacity:1}50%{transform:translate(calc(-50% + var(--dx,0px)),-26px)}100%{transform:translate(calc(-50% + var(--dx,0px) * 1.6),8px);opacity:0}}
+.fx-bub{width:12px;height:12px;border-radius:50%;border:1.5px solid #b9d3f0;background:radial-gradient(circle at 35% 35%,#fff,rgba(230,243,255,.4))}
+.fx-sand{width:5px;height:5px;border-radius:50%;background:#e8c98a;animation-name:pdrop}
+.fx-candy{width:7px;height:7px;border-radius:2px;background:#f3a3b8;animation-name:pdrop}
+.fx-candy:nth-of-type(3n){background:#f4cf6e}.fx-candy:nth-of-type(3n+1){background:#b9d3f0}
+.fx-note{color:#b48ad6;font-size:15px}.fx-heart{color:#f08aa8;font-size:14px}.fx-z{color:#8d7a9e;font-size:14px}.fx-snow{color:#b9d3f0}
+.fx-spark{width:5px;height:5px;border-radius:50%;background:#ffb35c;box-shadow:0 0 6px #ffd27a}
+.fx-ball{width:12px;height:12px;border-radius:50%;background:#f0a46a;box-shadow:inset -2px -2px 0 rgba(0,0,0,.1)}
+.fx-can{width:8px;height:12px;border-radius:2px;background:linear-gradient(#f7b6c8 0 40%,#fff 40% 60%,#f7b6c8 60%)}
+@media(prefers-reduced-motion:reduce){.cr.pl,.yi.using,.yi.using svg,.pfx{animation:none!important}}
+
+.scrolled .di:not(.exp){min-width:0;padding:0 12px 0 6px;height:32px;opacity:.94;transition:all .25s}
+.scrolled .di:not(.exp) .ttl{display:none}
+.qlist .qi svg{display:block}
+.qchest .chest svg{display:block}.qchest.done{display:flex;gap:6px}
+.dropline{display:flex;align-items:center;gap:8px}.dropline svg{flex:none}
+.pbtn .pbi svg{display:block}
+.ghud .gsc{display:flex;align-items:center;gap:4px;min-width:64px}.ghud .gsc svg{display:block}
+.glives{display:flex;gap:2px}.glives span svg{display:block;fill:#ece3e6}.glives span.on svg{fill:#f08aa8}
+.gtm{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:84px}
+.gtm i{display:block;height:7px;width:54px;border-radius:99px;background:linear-gradient(90deg,#f4cf6e,#f08aa8);transition:width .2s linear}
+.gtm::before{content:'';position:absolute;right:26px;width:54px;height:7px;border-radius:99px;background:#f3e6ea;z-index:-1}
+.gtm b{min-width:18px;text-align:right}
+.gico svg{display:block}
+.glegend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;font-size:12.5px;color:#7a6066;font-weight:700}
+.glegend span{display:flex;align-items:center;gap:3px;padding:3px 8px 3px 4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #f0dbe2}
+.glegend svg{display:block}
+.play{background:linear-gradient(180deg,#fffdfb,#fff8f4)}
+.play .qhead b{font-size:15.5px;color:#5a3a44}
+.qlist li{gap:12px}
+.qlist .qi{width:38px;height:38px;border-radius:14px;background:#fbf3f0;box-shadow:inset 0 0 0 1px #f3e4e2}
+.qclaim{background:linear-gradient(180deg,#f6a9bf,#ee8aa8)!important;box-shadow:0 3px 0 #d9718f!important}
 </style>
 </head>
 <body>
@@ -1623,18 +1726,18 @@ async function pickDrop(id, el) {
 
 // ---------- 놀이터: daily quests, the heart-catching game, our collection book ----------
 const QPOOL = [
-  {id: 'ans', i: '💬', t: '오늘의 질문에 답하기', h: 5, ok: (td, w) => !!ans(td, w)},
-  {id: 'mood', i: '🌤️', t: '오늘 기분 남기기', h: 5, ok: (td, w) => !!S.moods[td + '_' + w]},
-  {id: 'photo', i: '📷', t: '사진 한 장 올리기', h: 5, ok: (td, w) => S.photos.some(p => p.from === w && dayOf(p.at) === td)},
-  {id: 'feed', i: '🍙', t: '캐릭터에게 밥 차려 주기', h: 5, ok: (td, w) => S.feeds.some(f => f.by === w && dayOf(f.at) === td)},
-  {id: 'cmt', i: '💭', t: '댓글 하나 남기기', h: 5, ok: (td, w) => S.comments.some(c => c.by === w && dayOf(c.at) === td)},
-  {id: 'game', i: '🎮', t: '하트 줍기 한 판 하기', h: 5, ok: (td, w) => S.games.some(g => g.who === w && g.date === td)},
-  {id: 'game50', i: '🏅', t: '하트 줍기 50점 넘기기', h: 8, ok: (td, w) => S.games.some(g => g.who === w && g.date === td && Number(g.score) >= 50)},
-  {id: 'past', i: '📖', t: '지난 질문 하나 답하기', h: 6, ok: (td, w) => Object.values(S.answers).some(a => a && a.who === w && a.date < td && dayOf(a.editedAt || a.at) === td)},
-  {id: 'buy', i: '🛍️', t: '상점에서 하나 사기', h: 5, ok: (td, w) => S.yard.some(y => y.by === w && dayOf(y.at) === td)},
-  {id: 'bucket', i: '🪣', t: '버킷리스트 하나 담기', h: 5, ok: (td, w) => S.bucket.some(b => b.by === w && dayOf(b.at) === td)},
-  {id: 'event', i: '📅', t: '데이트·일정 하나 잡기', h: 5, ok: (td, w) => S.events.some(e => e.by === w && dayOf(e.at) === td)},
-  {id: 'letter', i: '💌', t: '편지 한 통 쓰기', h: 8, ok: (td, w) => S.letters.some(l => l.from === w && dayOf(l.at) === td)},
+  {id: 'ans', ic: 'ic_chat', i: '💬', t: '오늘의 질문에 답하기', h: 5, ok: (td, w) => !!ans(td, w)},
+  {id: 'mood', ic: 'ic_sun', i: '🌤️', t: '오늘 기분 남기기', h: 5, ok: (td, w) => !!S.moods[td + '_' + w]},
+  {id: 'photo', ic: 'ic_cam', i: '📷', t: '사진 한 장 올리기', h: 5, ok: (td, w) => S.photos.some(p => p.from === w && dayOf(p.at) === td)},
+  {id: 'feed', ic: 'food_rice', i: '🍙', t: '캐릭터에게 밥 차려 주기', h: 5, ok: (td, w) => S.feeds.some(f => f.by === w && dayOf(f.at) === td)},
+  {id: 'cmt', ic: 'ic_heart', i: '💭', t: '댓글 하나 남기기', h: 5, ok: (td, w) => S.comments.some(c => c.by === w && dayOf(c.at) === td)},
+  {id: 'game', ic: 'ic_game', i: '🎮', t: '하트 줍기 한 판 하기', h: 5, ok: (td, w) => S.games.some(g => g.who === w && g.date === td)},
+  {id: 'game50', ic: 'ic_medal', i: '🏅', t: '하트 줍기 50점 넘기기', h: 8, ok: (td, w) => S.games.some(g => g.who === w && g.date === td && Number(g.score) >= 50)},
+  {id: 'past', ic: 'ic_book', i: '📖', t: '지난 질문 하나 답하기', h: 6, ok: (td, w) => Object.values(S.answers).some(a => a && a.who === w && a.date < td && dayOf(a.editedAt || a.at) === td)},
+  {id: 'buy', ic: 'ic_bag', i: '🛍️', t: '상점에서 하나 사기', h: 5, ok: (td, w) => S.yard.some(y => y.by === w && dayOf(y.at) === td)},
+  {id: 'bucket', ic: 'ic_bucket', i: '🪣', t: '버킷리스트 하나 담기', h: 5, ok: (td, w) => S.bucket.some(b => b.by === w && dayOf(b.at) === td)},
+  {id: 'event', ic: 'ic_cal', i: '📅', t: '데이트·일정 하나 잡기', h: 5, ok: (td, w) => S.events.some(e => e.by === w && dayOf(e.at) === td)},
+  {id: 'letter', ic: 'ic_letter', i: '💌', t: '편지 한 통 쓰기', h: 8, ok: (td, w) => S.letters.some(l => l.from === w && dayOf(l.at) === td)},
 ];
 const QCHEST = 10;
 function todayQuests(td = ymd(today()), w = S.who) {
@@ -1663,15 +1766,15 @@ function vPlay() {
   const chestId = `${td}_${me}_chest`, chestReady = claimed === qs.length && !qGot(chestId);
   const got = gamesToday().reduce((n, g) => n + (Number(g.reward) || 0), 0), dx = dexState();
   const dexReady = DEX_MS.filter(([p]) => dx.pct >= p && !qGot(`dex${p}_${me}`)).length;
-  return `<p class="sh">🎮 놀이터</p><div class="card play">
+  return `<p class="sh">놀이터</p><div class="card play">
   <div class="qhead"><b>오늘의 퀘스트</b><span class="note">${claimed}/${qs.length} 완료 · 다 하면 보물상자</span></div>
   <ul class="qlist">${qs.map(q => { const id = `${td}_${me}_${q.id}`, have = qGot(id), ok = q.ok(td, me);
-    return `<li class="${have ? 'got' : ok ? 'ok' : ''}"><span class="qi" aria-hidden="true">${q.i}</span><span class="qt">${q.t}</span>${have ? `<span class="qgot">${CHECK} 받음</span>` : ok ? `<button class="btn sm qclaim" type="button" data-act="q-claim" data-v="${q.id}">💗 +${q.h} 받기</button>` : `<span class="qh">💗 +${q.h}</span>`}</li>`; }).join('')}</ul>
-  ${qGot(chestId) ? `<p class="qchest done">🎁 오늘의 보물상자를 열었어요 · 내일 또 만나요</p>` : chestReady ? `<button class="qchest ready" type="button" data-act="q-chest"><span class="chest" aria-hidden="true">🎁</span>보물상자 열기 · 💗 +${QCHEST}</button>` : `<p class="qchest"><span class="chest" aria-hidden="true">🎁</span>퀘스트 ${qs.length}개를 다 하면 열려요</p>`}
-  ${(() => { const dn = S.drops.filter(x => x.who === me && x.date === td).length, d = dropNow(), live = d && !dropTaken(d.id); return `<p class="dropline">${live ? `🎁 지금 마당에 <b>${esc(jo(d.name, '이', '가'))}</b> 떨어져 있어요! 눌러서 주워요` : '🎁 마당에는 3시간마다 하트나 꾸미기 선물이 떨어질 수 있어요'}${dn ? ` · 오늘 ${dn}개 주움` : ''}</p>`; })()}
+    return `<li class="${have ? 'got' : ok ? 'ok' : ''}"><span class="qi" aria-hidden="true">${artSVG(q.ic, 26) || q.i}</span><span class="qt">${q.t}</span>${have ? `<span class="qgot">${CHECK} 받음</span>` : ok ? `<button class="btn sm qclaim" type="button" data-act="q-claim" data-v="${q.id}">💗 +${q.h} 받기</button>` : `<span class="qh">💗 +${q.h}</span>`}</li>`; }).join('')}</ul>
+  ${qGot(chestId) ? `<p class="qchest done">${artSVG('ic_chest', 20)} 오늘의 보물상자를 열었어요 · 내일 또 만나요</p>` : chestReady ? `<button class="qchest ready" type="button" data-act="q-chest"><span class="chest" aria-hidden="true">${artSVG('ic_chest', 28)}</span>보물상자 열기 · 💗 +${QCHEST}</button>` : `<p class="qchest"><span class="chest" aria-hidden="true">${artSVG('ic_chest', 26)}</span>퀘스트 ${qs.length}개를 다 하면 열려요</p>`}
+  ${(() => { const dn = S.drops.filter(x => x.who === me && x.date === td).length, d = dropNow(), live = d && !dropTaken(d.id); return `<p class="dropline">${artSVG('ic_gift', 22)}<span>${live ? `지금 마당에 <b>${esc(jo(d.name, '이', '가'))}</b> 떨어져 있어요! 눌러서 주워요` : '마당에는 3시간마다 하트나 꾸미기 선물이 떨어질 수 있어요'}${dn ? ` · 오늘 ${dn}개 주움` : ''}</span></p>`; })()}
   <div class="playrow">
-    <button class="pbtn" type="button" data-act="game-open"><span class="pbi" aria-hidden="true">🎮</span><b>하트 줍기</b><small>내 최고 ${gameBest(me)}점${paired() ? ` · ${esc(nm(other()))} ${gameBest(other())}점` : ''}</small><small>오늘 받은 하트 ${got}/${GAME_DAY_CAP}</small></button>
-    <button class="pbtn" type="button" data-act="dex-open"><span class="pbi" aria-hidden="true">📖</span><b>우리 도감${dexReady ? ' <span class="eb new">보상</span>' : ''}</b><small>${dx.n}/${dx.total} 모음 · ${dx.pct}%</small><span class="pbar"><i style="width:${dx.pct}%"></i></span></button>
+    <button class="pbtn" type="button" data-act="game-open"><span class="pbi" aria-hidden="true">${artSVG('ic_game', 40)}</span><b>하트 줍기</b><small>내 최고 ${gameBest(me)}점${paired() ? ` · ${esc(nm(other()))} ${gameBest(other())}점` : ''}</small><small>오늘 받은 하트 ${got}/${GAME_DAY_CAP}</small></button>
+    <button class="pbtn" type="button" data-act="dex-open"><span class="pbi" aria-hidden="true">${artSVG('ic_dex', 40)}</span><b>우리 도감${dexReady ? ' <span class="eb new">보상</span>' : ''}</b><small>${dx.n}/${dx.total} 모음 · ${dx.pct}%</small><span class="pbar"><i style="width:${dx.pct}%"></i></span></button>
   </div></div>`;
 }
 function vDex() {
@@ -1681,7 +1784,7 @@ function vDex() {
   const nameOf = ([kind, k]) => kind === 'item' ? ITEM[k].name : kind === 'food' ? (MEALS.find(m => m[0] === k) || [])[2] : (THEMES.find(t => t[0] === k) || [])[1];
   const pic = ([kind, k]) => kind === 'item' ? artSVG(k, 46) : kind === 'food' ? artSVG('food_' + k, 46) : `<span class="sth mini th-${k}" style="width:40px;height:40px;margin:3px auto"></span>`;
   return `<div class="sheet-bg" data-act="dex-close-bg"><div class="sheet shop" role="dialog" aria-label="우리 도감">
-  <div class="calh"><h2 style="text-align:left;justify-content:flex-start">📖 우리 도감</h2><button class="btn line" type="button" data-act="dex-close">닫기</button></div>
+  <div class="calh"><h2 style="text-align:left;justify-content:flex-start;gap:6px">${artSVG('ic_dex', 26)}우리 도감</h2><button class="btn line" type="button" data-act="dex-close">닫기</button></div>
   <div class="dexhead"><b>${dx.n} / ${dx.total}</b><span class="note"> 모았어요 (${dx.pct}%)</span><div class="pbar"><i style="width:${dx.pct}%"></i></div></div>
   <div class="dexms">${DEX_MS.map(([p, h]) => { const id = `dex${p}_${me}`, have = qGot(id), ok = dx.pct >= p; return have ? `<span class="dm got">${p}% ${CHECK}</span>` : ok ? `<button class="dm ok" type="button" data-act="dex-claim" data-v="${p}">${p}% 보상 💗+${h}</button>` : `<span class="dm">${p}% · 💗${h}</span>`; }).join('')}</div>
   <div class="chips stabs" role="group" aria-label="종류">${tabs.map(([k, t]) => `<button type="button" class="chip${cat === k ? ' on' : ''}" data-act="dex-cat" data-v="${k}" aria-pressed="${cat === k}">${t} ${list && dx.all.filter(x => x[0] === k && dx.has(x)).length}/${dx.all.filter(x => x[0] === k).length}</button>`).join('')}</div>
@@ -1691,6 +1794,7 @@ function vDex() {
 }
 // the heart-catching game lives in its own layer, so app redraws never touch the running canvas
 const svgImg = svg => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', svg.includes('xmlns=') ? '<svg ' : '<svg xmlns="http://www.w3.org/2000/svg" ')); return i; };
+const LIFE = '<svg viewBox="-10 -9 20 18" width="18" height="16"><path d="M0 7C-7 2-9-1-7-5C-5-8-1-7 0-4C1-7 5-8 7-5C9-1 7 2 0 7Z"/></svg>';
 const G_HEART = c => `<svg viewBox="-10 -9 20 18" width="64" height="64"><path d="M0 7C-7 2-9-1-7-5C-5-8-1-7 0-4C1-7 5-8 7-5C9-1 7 2 0 7Z" fill="${c}" stroke="#8d6e68" stroke-width=".5"/><ellipse cx="-4" cy="-4" rx="1.6" ry="1" fill="#fff" opacity=".6"/></svg>`;
 const G_RAIN = `<svg viewBox="0 0 64 64" width="64" height="64"><path d="M14 40q-10 0-10-8t10-8q0-12 13-12 8 0 11 7 3-3 8-3 10 0 10 10 8 1 8 7t-8 7z" fill="#b8bfcc" stroke="#7d8496" stroke-width="1"/><path d="M20 48l-3 7M32 48l-3 7M44 48l-3 7" stroke="#8fb4dc" stroke-width="3" stroke-linecap="round"/><path d="M24 32q2-2 4 0M36 32q2-2 4 0" stroke="#5a4444" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M28 37q4-2 8 0" stroke="#5a4444" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
 function openGame() {
@@ -1698,7 +1802,7 @@ function openGame() {
   const me = S.who, st = hStage(hearts(me).total);
   const imgs = {me: svgImg(charSVG(me, st, 'happy')), heart: svgImg(G_HEART('#f3a3b8')), gold: svgImg(G_HEART('#f4cf6e')), star: svgImg(artSVG('star', 64)), rain: svgImg(G_RAIN), food: svgImg(artSVG('food_straw', 64))};
   const wrap = document.createElement('div'); wrap.className = 'gwrap';
-  wrap.innerHTML = `<div class="gsheet" role="dialog" aria-label="하트 줍기"><div class="ghud"><span>💗 <b id="g-score">0</b></span><span id="g-lives" aria-label="남은 목숨">❤️❤️❤️</span><span>⏱ <b id="g-time">30</b></span></div>
+  wrap.innerHTML = `<div class="gsheet" role="dialog" aria-label="하트 줍기"><div class="ghud"><span class="gsc">${artSVG('ic_heart', 22)}<b id="g-score">0</b></span><span id="g-lives" class="glives" aria-label="남은 목숨"></span><span class="gtm"><i id="g-bar"></i><b id="g-time">30</b></span></div>
   <div class="gstage"><canvas id="gcv"></canvas><div class="gmsg" id="g-msg"></div></div><button class="btn line" type="button" data-g="close" style="width:100%;margin-top:10px">그만하기</button></div>`;
   document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
   const cv = wrap.querySelector('#gcv'), stage = wrap.querySelector('.gstage'), ctx = cv.getContext('2d'), msg = wrap.querySelector('#g-msg');
@@ -1707,7 +1811,7 @@ function openGame() {
   const P = 64, G = {x: W2 / 2, tx: W2 / 2, score: 0, lives: 3, t: GSECS(), objs: [], fx: [], spawn: 0, run: false, last: 0, combo: 0, shake: 0, raf: 0};
   const KINDS = [['heart', 0.56, 1], ['gold', 0.06, 5], ['star', 0.08, 3], ['food', 0.06, 2], ['rain', 0.24, 0]];
   const pick = () => { let r = Math.random(); for (const k of KINDS) { if ((r -= k[1]) < 0) return k; } return KINDS[0]; };
-  const hud = () => { wrap.querySelector('#g-score').textContent = G.score; wrap.querySelector('#g-time').textContent = Math.ceil(G.t); wrap.querySelector('#g-lives').textContent = '❤️'.repeat(G.lives) + '🤍'.repeat(3 - G.lives); };
+  const hud = () => { wrap.querySelector('#g-score').textContent = G.score; wrap.querySelector('#g-time').textContent = Math.ceil(G.t); wrap.querySelector('#g-lives').innerHTML = [0, 1, 2].map(i => `<span class="${i < G.lives ? 'on' : ''}">${LIFE}</span>`).join(''); wrap.querySelector('#g-bar').style.width = Math.max(0, G.t / GSECS() * 100) + '%'; };
   const draw = () => {
     ctx.save(); if (G.shake > 0) ctx.translate((Math.random() - 0.5) * 8 * G.shake, 0);
     const sky = ctx.createLinearGradient(0, 0, 0, H2); sky.addColorStop(0, '#f5dfe4'); sky.addColorStop(0.75, '#fbf4ef'); sky.addColorStop(0.75, '#d2e6cd'); sky.addColorStop(1, '#c4dcbf');
@@ -1768,7 +1872,7 @@ function openGame() {
   stage.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch' || e.pointerType === 'mouse') aim(e); });
   wrap.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') G.tx = Math.max(P / 2, G.tx - 40); if (e.key === 'ArrowRight') G.tx = Math.min(W2 - P / 2, G.tx + 40); if (e.key === 'Escape') close(); });
   wrap.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; if (g === 'close') close(); else if (g === 'again' || g === 'go') start(); else if (g === 'resume') { msg.hidden = true; G.run = true; G.last = performance.now(); G.raf = requestAnimationFrame(step); } });
-  msg.innerHTML = `<b class="gbig">하트 줍기</b><p>손가락으로 ${esc(nm(me))}를 움직여 떨어지는 하트를 받아요.</p><p class="note">💗 1점 · ⭐ 3점 · 🍓 2점 · 💛 5점 · 먹구름에 맞으면 목숨 −1 · 30초</p><button class="btn" type="button" data-g="go" style="margin-top:8px">시작!</button>`;
+  msg.innerHTML = `<span class="gico">${artSVG('ic_game', 56)}</span><b class="gbig">하트 줍기</b><p>손가락으로 ${esc(nm(me))}를 움직여 떨어지는 하트를 받아요.</p><div class="glegend"><span>${G_HEART('#f3a3b8').replace('width="64" height="64"', 'width="22" height="22"')}1점</span><span>${artSVG('food_straw', 22)}2점</span><span>${artSVG('star', 22)}3점</span><span>${G_HEART('#f4cf6e').replace('width="64" height="64"', 'width="22" height="22"')}5점</span><span>${G_RAIN.replace('width="64" height="64"', 'width="24" height="24"')}목숨 −1</span></div><p class="note">${GSECS()}초 동안 받아요</p><button class="btn" type="button" data-g="go" style="margin-top:8px">시작!</button>`;
   Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(draw);
   hud(); wrap.querySelector('[data-g=go]').focus();
 }
@@ -2095,7 +2199,7 @@ function vTimeline() {
 const IDEA_KINDS = [
   ['in', '실내', ['방탈출','보드게임 카페','만화카페','영화 보기','전시회','미술관','공방에서 커플링 만들기','향수 공방','도자기 공방','볼링','오락실','코인 노래방','찜질방','아쿠아리움','실내 클라이밍','VR 체험','쿠킹 클래스','북카페','LP 바','셀프 사진관','플라워 클래스','원데이 베이킹','뮤지컬·연극','팝업스토어 구경','스크린 야구','당구','네컷 사진 찍기','소품샵 투어']],
   ['out', '야외', ['공원 피크닉','자전거 타기','야경 드라이브','별 보러 가기','일출 보기','가벼운 등산','수목원 산책','동물원','놀이공원','글램핑','바다 보러 가기','호수 산책','전통시장 구경','플리마켓','꽃구경','단풍 구경','당일치기 기차 여행','루프탑 카페','캠핑','낚시카페','골프 연습장','온천 여행','템플스테이','눈썰매장','야구장 직관','불꽃놀이 보기']],
-  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기', ['birdhouse', '🐦', '새집', 15, 46, ''], ['sign', '🪧', '이정표', 15, 46, ''], ['mat', '🧺', '피크닉 돗자리', 18, 58, ''], ['bench', '🪑', '벤치', 20, 50, ''], ['garland', '🎏', '가랜드', 20, 64, 'sway'], ['lamp', '🏮', '가로등', 22, 60, ''], ['teaset', '🫖', '티 테이블', 28, 48, ''], ['cart', '🛒', '꽃수레', 32, 54, ''], ['well', '🪣', '우물', 38, 56, ''], ['pond', '🐟', '연못', 42, 66, ''], ['arch', '💐', '꽃 아치', 48, 78, ''], ['bridge', '🌉', '작은 다리', 48, 72, ''], ['windmill', '🌬️', '풍차', 60, 90, '']]],
+  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기', ['birdhouse', '🐦', '새집', 15, 46, ''], ['sign', '🪧', '이정표', 15, 46, ''], ['mat', '🧺', '피크닉 돗자리', 18, 58, ''], ['bench', '🪑', '벤치', 20, 50, ''], ['garland', '🎏', '가랜드', 20, 64, 'sway'], ['lamp', '🏮', '가로등', 22, 60, ''], ['teaset', '🫖', '티 테이블', 28, 48, ''], ['cart', '🛒', '꽃수레', 32, 54, ''], ['well', '🪣', '우물', 38, 56, ''], ['pond', '🐟', '연못', 42, 66, ''], ['arch', '💐', '꽃 아치', 48, 78, ''], ['bridge', '🌉', '작은 다리', 48, 72, ''], ['windmill', '🌬️', '풍차', 60, 90, ''], ['campfire', '🔥', '모닥불', 20, 48, ''], ['scarecrow', '🎃', '허수아비', 22, 80, ''], ['vending', '🥤', '딸기우유 자판기', 35, 76, ''], ['icecart', '🍦', '아이스크림 수레', 38, 82, ''], ['busstop', '🚏', '버스 정류장', 40, 96, ''], ['gazebo', '⛩️', '정자', 55, 130, ''], ['greenhouse', '🪴', '온실', 60, 126, ''], ['flowershop', '💐', '꽃집', 70, 132, ''], ['cafe', '☕', '카페', 75, 142, ''], ['lighthouse', '🗼', '등대', 70, 160, ''], ['clocktower', '🕰️', '시계탑', 80, 168, '']]],
   ['spec', '특별한 날', ['커플 사진관','호캉스','오마카세','파인다이닝','커플 반지 맞추기','타임캡슐 편지 쓰기','깜짝 선물 교환','처음 만난 곳 다시 가기','커플 여권 사진','열기구 타기','스냅 촬영','1박 2일 여행']],
 ];
 const IDEAS = IDEA_KINDS.flatMap(k => k[2]);
@@ -2175,14 +2279,14 @@ function streak() {
 
 /* ---------- the yard: both characters live here; hearts buy things to put in it ---------- */
 const SHOP = [
-  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 34, 'sway'], ['daisy', '🌼', '데이지', 8, 32, 'sway'], ['sunf', '🌻', '해바라기', 12, 40, 'sway'], ['rose', '🌹', '장미', 12, 34, 'sway'], ['hibis', '🌺', '히비스커스', 12, 32, 'sway'], ['hyac', '🪻', '히아신스', 10, 30, 'sway'], ['blossom', '🌸', '벚꽃', 15, 34, 'sway'], ['lotus', '🪷', '연꽃', 15, 36, ''], ['clover', '🍀', '네잎클로버', 5, 32, ''], ['maple', '🍁', '단풍잎', 8, 32, 'sway'], ['mush', '🍄', '버섯', 8, 34, ''], ['pot', '🪴', '화분', 15, 34, ''], ['cactus', '🌵', '선인장', 15, 40, ''], ['bamboo', '🎋', '대나무', 25, 58, 'sway'], ['tree', '🌳', '나무', 30, 72, 'sway'], ['pine', '🌲', '소나무', 30, 68, ''], ['palm', '🌴', '야자수', 35, 74, 'sway'], ['xmas', '🎄', '트리', 40, 66, ''], ['lily', '💮', '백합', 14, 38, 'sway'], ['cosmos', '🌸', '코스모스', 10, 38, 'sway'], ['lavender', '🪻', '라벤더', 12, 38, 'sway'], ['succ', '🪴', '다육이', 12, 32, ''], ['bush', '🌳', '동글 덤불', 15, 42, ''], ['berry', '🍓', '산딸기 덤불', 18, 42, ''], ['bed', '🌷', '꽃밭', 28, 54, ''], ['apple', '🍎', '사과나무', 45, 74, 'sway'], ['cherrytree', '🌸', '벚나무', 55, 80, 'sway']]],
-  ['play', '놀이', [['ball', '⚽', '축구공', 8, 28, ''], ['bball', '🏀', '농구공', 8, 28, ''], ['yoyo', '🪀', '요요', 6, 30, 'bob'], ['balloon', '🎈', '풍선', 12, 40, 'bob'], ['dart', '🎯', '다트', 12, 38, ''], ['skate', '🛹', '스케이트보드', 18, 36, ''], ['pinata', '🪅', '피냐타', 20, 40, 'sway'], ['kite', '🪁', '연', 25, 42, 'bob'], ['bike', '🚲', '자전거', 30, 48, ''], ['parasol', '⛱️', '파라솔', 35, 58, ''], ['canoe', '🛶', '카누', 40, 52, ''], ['slide', '🛝', '미끄럼틀', 50, 62, ''], ['tent', '🎪', '서커스 텐트', 60, 76, ''], ['carousel', '🎠', '회전목마', 100, 76, 'bob'], ['ferris', '🎡', '관람차', 120, 88, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 84, ''], ['hoop', '⭕', '훌라후프', 8, 34, ''], ['bubbles', '🫧', '비눗방울', 12, 42, 'bob'], ['sandbox', '🏖️', '모래놀이', 25, 54, ''], ['seesaw', '🎢', '시소', 30, 58, ''], ['swing', '🪢', '그네', 35, 66, 'sway'], ['pool', '🛟', '튜브 수영장', 35, 60, ''], ['hammock', '🌴', '해먹', 35, 66, ''], ['tramp', '🤸', '트램펄린', 40, 58, '']]],
-  ['home', '집·소품', [['candle', '🕯️', '촛불', 8, 30, ''], ['books', '📚', '책', 8, 34, ''], ['gift', '🎁', '선물상자', 10, 34, ''], ['log', '🪵', '통나무', 10, 34, ''], ['bell', '🎐', '풍경', 10, 38, 'sway'], ['pumpkin', '🎃', '호박', 10, 40, ''], ['chair', '🪑', '의자', 15, 38, ''], ['teddy', '🧸', '곰인형', 15, 36, ''], ['lantern', '🏮', '등불', 18, 38, 'sway'], ['basket', '🧺', '피크닉 바구니', 20, 36, ''], ['post', '📮', '우체통', 25, 42, ''], ['snowman', '⛄', '눈사람', 25, 48, ''], ['bath', '🛁', '욕조', 30, 48, ''], ['sofa', '🛋️', '소파', 45, 52, ''], ['car', '🚗', '자동차', 50, 56, ''], ['camp', '⛺', '캠핑 텐트', 60, 64, ''], ['fountain', '⛲', '분수', 80, 62, ''], ['hut', '🛖', '오두막', 90, 78, ''], ['house', '🏡', '우리 집', 120, 90, ''], ['castle', '🏰', '작은 성', 150, 96, '']]],
-  ['pet', '친구들', [['ladybug', '🐞', '무당벌레', 5, 26, 'fly'], ['snail', '🐌', '달팽이', 5, 30, 'walk'], ['bee', '🐝', '꿀벌', 8, 28, 'fly'], ['bfly', '🦋', '나비', 15, 32, 'fly'], ['frog', '🐸', '개구리', 15, 34, 'walk'], ['chick', '🐥', '병아리', 25, 30, 'walk'], ['hamster', '🐹', '햄스터', 25, 30, 'walk'], ['duck', '🦆', '오리', 35, 34, 'walk'], ['turtle', '🐢', '거북이', 35, 34, 'walk'], ['squirrel', '🐿️', '다람쥐', 40, 36, 'walk'], ['hedgehog', '🦔', '고슴도치', 40, 34, 'walk'], ['penguin', '🐧', '펭귄', 45, 36, 'walk'], ['bunny', '🐰', '토끼', 50, 38, 'walk'], ['fox', '🦊', '여우', 55, 40, 'walk'], ['dog', '🐶', '강아지', 60, 40, 'walk'], ['cat', '🐱', '고양이', 60, 38, 'walk'], ['panda', '🐼', '판다', 70, 44, 'walk'], ['unicorn', '🦄', '유니콘', 90, 46, 'walk'], ['pig', '🐷', '아기 돼지', 35, 38, 'walk'], ['owl', '🦉', '부엉이', 38, 36, 'walk'], ['puppy2', '🐩', '하얀 강아지', 40, 38, 'walk'], ['kitten', '🐱', '치즈 고양이', 40, 38, 'walk'], ['koala', '🐨', '코알라', 42, 40, 'walk'], ['sheep', '🐑', '양', 42, 42, 'walk'], ['otter', '🦦', '수달', 45, 38, 'walk'], ['raccoon', '🦝', '너구리', 45, 40, 'walk'], ['seal', '🦭', '물범', 48, 44, 'walk'], ['deer', '🦌', '아기 사슴', 55, 46, 'walk']]],
-  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 32, 'twinkle'], ['cloud', '☁️', '구름', 8, 52, 'drift'], ['star', '⭐', '별', 10, 34, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 52, 'drift'], ['shoot', '🌠', '별똥별', 25, 42, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 46, 'twinkle'], ['sun', '☀️', '해', 40, 56, 'spin'], ['planet', '🪐', '토성', 40, 48, 'bob'], ['moon', '🌙', '달', 45, 48, 'bob'], ['rocket', '🚀', '로켓', 50, 46, 'bob'], ['ufo', '🛸', 'UFO', 60, 52, 'drift'], ['rainbow', '🌈', '무지개', 80, 76, ''], ['plane', '✈️', '종이비행기', 8, 32, 'drift'], ['birds', '🐦', '새 떼', 15, 46, 'drift'], ['hballoons', '💕', '하트 풍선', 22, 52, 'bob'], ['jelly', '🪼', '하늘 해파리', 28, 42, 'bob'], ['comet', '☄️', '혜성', 35, 48, 'twinkle'], ['hotair', '🎈', '열기구', 45, 58, 'drift'], ['airship', '🛸', '비행선', 55, 60, 'drift']]],
+  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 30, 'sway'], ['daisy', '🌼', '데이지', 8, 26, 'sway'], ['sunf', '🌻', '해바라기', 12, 54, 'sway'], ['rose', '🌹', '장미', 12, 30, 'sway'], ['hibis', '🌺', '히비스커스', 12, 34, 'sway'], ['hyac', '🪻', '히아신스', 10, 28, 'sway'], ['blossom', '🌸', '벚꽃', 15, 36, 'sway'], ['lotus', '🪷', '연꽃', 15, 32, ''], ['clover', '🍀', '네잎클로버', 5, 24, ''], ['maple', '🍁', '단풍잎', 8, 28, 'sway'], ['mush', '🍄', '버섯', 8, 26, ''], ['pot', '🪴', '화분', 15, 36, ''], ['cactus', '🌵', '선인장', 15, 46, ''], ['bamboo', '🎋', '대나무', 25, 96, 'sway'], ['tree', '🌳', '나무', 30, 120, 'sway'], ['pine', '🌲', '소나무', 30, 130, ''], ['palm', '🌴', '야자수', 35, 130, 'sway'], ['xmas', '🎄', '트리', 40, 112, ''], ['lily', '💮', '백합', 14, 36, 'sway'], ['cosmos', '🌸', '코스모스', 10, 40, 'sway'], ['lavender', '🪻', '라벤더', 12, 36, 'sway'], ['succ', '🪴', '다육이', 12, 28, ''], ['bush', '🌳', '동글 덤불', 15, 48, ''], ['berry', '🍓', '산딸기 덤불', 18, 48, ''], ['bed', '🌷', '꽃밭', 28, 66, ''], ['apple', '🍎', '사과나무', 45, 120, 'sway'], ['cherrytree', '🌸', '벚나무', 55, 132, 'sway'], ['dandelion', '🌼', '민들레', 8, 24, 'sway'], ['grass', '🌿', '풀숲', 8, 30, 'sway'], ['pansy', '🌸', '팬지 화분', 12, 30, ''], ['hydrangea', '💠', '수국', 18, 44, 'sway'], ['bonsai', '🌳', '분재', 22, 34, ''], ['stump', '🪵', '버섯 그루터기', 16, 40, '']]],
+  ['play', '놀이', [['ball', '⚽', '축구공', 8, 24, ''], ['bball', '🏀', '농구공', 8, 26, ''], ['yoyo', '🪀', '요요', 6, 26, 'bob'], ['balloon', '🎈', '풍선', 12, 52, 'bob'], ['dart', '🎯', '다트', 12, 52, ''], ['skate', '🛹', '스케이트보드', 18, 44, ''], ['pinata', '🪅', '피냐타', 20, 48, 'sway'], ['kite', '🪁', '연', 25, 58, 'bob'], ['bike', '🚲', '자전거', 30, 66, ''], ['parasol', '⛱️', '파라솔', 35, 84, ''], ['canoe', '🛶', '카누', 40, 76, ''], ['slide', '🛝', '미끄럼틀', 50, 104, ''], ['tent', '🎪', '서커스 텐트', 60, 98, ''], ['carousel', '🎠', '회전목마', 100, 132, 'bob'], ['ferris', '🎡', '관람차', 120, 166, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 166, ''], ['hoop', '⭕', '훌라후프', 8, 42, ''], ['bubbles', '🫧', '비눗방울', 12, 46, 'bob'], ['sandbox', '🏖️', '모래놀이', 25, 74, ''], ['seesaw', '🎢', '시소', 30, 90, ''], ['swing', '🪢', '그네', 35, 108, 'sway'], ['pool', '🛟', '튜브 수영장', 35, 86, ''], ['hammock', '🌴', '해먹', 35, 104, ''], ['tramp', '🤸', '트램펄린', 40, 86, ''], ['drum', '🥁', '작은 북', 12, 36, ''], ['toypiano', '🎹', '장난감 피아노', 20, 44, ''], ['sled', '🛷', '썰매', 22, 50, ''], ['rockinghorse', '🐴', '흔들목마', 30, 54, ''], ['hoopnet', '🏀', '농구 골대', 35, 96, ''], ['bouncy', '🏰', '에어바운스', 60, 120, '']]],
+  ['home', '집·소품', [['candle', '🕯️', '촛불', 8, 22, ''], ['books', '📚', '책', 8, 30, ''], ['gift', '🎁', '선물상자', 10, 32, ''], ['log', '🪵', '통나무', 10, 46, ''], ['bell', '🎐', '풍경', 10, 42, 'sway'], ['pumpkin', '🎃', '호박', 10, 40, ''], ['chair', '🪑', '의자', 15, 52, ''], ['teddy', '🧸', '곰인형', 15, 38, ''], ['lantern', '🏮', '등불', 18, 40, 'sway'], ['basket', '🧺', '피크닉 바구니', 20, 34, ''], ['post', '📮', '우체통', 25, 60, ''], ['snowman', '⛄', '눈사람', 25, 68, ''], ['bath', '🛁', '욕조', 30, 72, ''], ['sofa', '🛋️', '소파', 45, 80, ''], ['car', '🚗', '자동차', 50, 88, ''], ['camp', '⛺', '캠핑 텐트', 60, 100, ''], ['fountain', '⛲', '분수', 80, 94, ''], ['hut', '🛖', '오두막', 90, 122, ''], ['house', '🏡', '우리 집', 120, 152, ''], ['castle', '🏰', '작은 성', 150, 172, '']]],
+  ['pet', '친구들', [['ladybug', '🐞', '무당벌레', 5, 20, 'fly'], ['snail', '🐌', '달팽이', 5, 22, 'walk'], ['bee', '🐝', '꿀벌', 8, 22, 'fly'], ['bfly', '🦋', '나비', 15, 26, 'fly'], ['frog', '🐸', '개구리', 15, 28, 'walk'], ['chick', '🐥', '병아리', 25, 26, 'walk'], ['hamster', '🐹', '햄스터', 25, 26, 'walk'], ['duck', '🦆', '오리', 35, 34, 'walk'], ['turtle', '🐢', '거북이', 35, 36, 'walk'], ['squirrel', '🐿️', '다람쥐', 40, 34, 'walk'], ['hedgehog', '🦔', '고슴도치', 40, 32, 'walk'], ['penguin', '🐧', '펭귄', 45, 42, 'walk'], ['bunny', '🐰', '토끼', 50, 40, 'walk'], ['fox', '🦊', '여우', 55, 46, 'walk'], ['dog', '🐶', '강아지', 60, 48, 'walk'], ['cat', '🐱', '고양이', 60, 42, 'walk'], ['panda', '🐼', '판다', 70, 64, 'walk'], ['unicorn', '🦄', '유니콘', 90, 66, 'walk'], ['pig', '🐷', '아기 돼지', 35, 46, 'walk'], ['owl', '🦉', '부엉이', 38, 36, 'walk'], ['puppy2', '🐩', '하얀 강아지', 40, 42, 'walk'], ['kitten', '🐱', '치즈 고양이', 40, 40, 'walk'], ['koala', '🐨', '코알라', 42, 46, 'walk'], ['sheep', '🐑', '양', 42, 56, 'walk'], ['otter', '🦦', '수달', 45, 42, 'walk'], ['raccoon', '🦝', '너구리', 45, 46, 'walk'], ['seal', '🦭', '물범', 48, 56, 'walk'], ['deer', '🦌', '아기 사슴', 55, 62, 'walk'], ['parrot', '🦜', '앵무새', 35, 34, 'walk'], ['quokka', '🦘', '쿼카', 42, 40, 'walk'], ['ducklings', '🐥', '오리 가족', 40, 52, 'walk'], ['tiger', '🐯', '아기 호랑이', 50, 52, 'walk'], ['capybara', '🦫', '카피바라', 55, 58, 'walk'], ['dino', '🦖', '아기 공룡', 60, 60, 'walk']]],
+  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 26, 'twinkle'], ['cloud', '☁️', '구름', 8, 66, 'drift'], ['star', '⭐', '별', 10, 32, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 66, 'drift'], ['shoot', '🌠', '별똥별', 25, 52, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 66, 'twinkle'], ['sun', '☀️', '해', 40, 72, 'spin'], ['planet', '🪐', '토성', 40, 62, 'bob'], ['moon', '🌙', '달', 45, 62, 'bob'], ['rocket', '🚀', '로켓', 50, 62, 'bob'], ['ufo', '🛸', 'UFO', 60, 70, 'drift'], ['rainbow', '🌈', '무지개', 80, 112, ''], ['plane', '✈️', '종이비행기', 8, 32, 'drift'], ['birds', '🐦', '새 떼', 15, 52, 'drift'], ['hballoons', '💕', '하트 풍선', 22, 56, 'bob'], ['jelly', '🪼', '하늘 해파리', 28, 46, 'bob'], ['comet', '☄️', '혜성', 35, 62, 'twinkle'], ['hotair', '🎈', '열기구', 45, 78, 'drift'], ['airship', '🛸', '비행선', 55, 86, 'drift'], ['fireflies', '✨', '반딧불이', 15, 48, 'twinkle'], ['moonrabbit', '🐰', '달토끼', 50, 64, 'bob'], ['skywhale', '🐋', '하늘 고래', 65, 96, 'drift']]],
 ];
 const THEMES = [['spring', '봄 들판', 0], ['sakura', '벚꽃 동산', 80], ['autumn', '가을 단풍', 80], ['beach', '바닷가', 100], ['snow', '눈 오는 겨울', 100], ['candy', '솜사탕 나라', 120], ['night', '밤하늘', 120]];
-const NEW_ITEMS = new Set(["lily", "cosmos", "lavender", "succ", "bush", "berry", "bed", "apple", "cherrytree", "hoop", "bubbles", "sandbox", "seesaw", "swing", "pool", "hammock", "tramp", "birdhouse", "sign", "mat", "bench", "garland", "lamp", "teaset", "cart", "well", "pond", "arch", "bridge", "windmill", "pig", "owl", "puppy2", "kitten", "koala", "sheep", "otter", "raccoon", "seal", "deer", "plane", "birds", "hballoons", "jelly", "comet", "hotair", "airship"]), NEW_UNTIL = '2026-12-31';
+const NEW_ITEMS = new Set(["dandelion", "grass", "pansy", "hydrangea", "bonsai", "stump", "drum", "toypiano", "sled", "rockinghorse", "hoopnet", "bouncy", "campfire", "scarecrow", "vending", "icecart", "busstop", "gazebo", "greenhouse", "flowershop", "cafe", "lighthouse", "clocktower", "parrot", "quokka", "ducklings", "tiger", "capybara", "dino", "fireflies", "moonrabbit", "skywhale"]), NEW_UNTIL = '2027-01-10';
 const ITEM = {}; SHOP.forEach(([cat, , list]) => list.forEach(([k, e, name, price, size, anim]) => { ITEM[k] = {k, e, name, price, size, anim, cat}; }));
 const feedsSince = () => { const t = growSince(); return S.feeds.filter(f => (Number(f.at) || 0) >= t); };
 const spentBy = w => yardItems().filter(y => y.by === w).reduce((n, y) => n + (Number(y.price) || 0), 0) + feedsSince().filter(f => f.by === w).reduce((n, f) => n + (Number(f.price) || 0), 0);
@@ -2250,10 +2354,10 @@ function vYard(big) {
   ${items.map(y => { const it = ITEM[y.k], sp = spotOf(y, th), x0 = Math.min(96, Math.max(4, Number(sp.x) || 50)), raw = Math.min(97, Math.max(4, Number(sp.y) || 80)), y0 = it.cat === 'sky' ? Math.min(raw, 15) : Math.max(raw, 24);
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;
     const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? .8 : ydepth(yy)), pic = artSVG(y.k, '1em');
-    return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
+    return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : !(S.yedit && big) ? ' toy' : ''}${USE[y.id] && Date.now() < USE[y.id].until ? ' using ' + USE[y.id].cls : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : !(S.yedit && big) ? ` data-act="play-it" data-v="${esc(y.id)}" role="button" aria-label="${esc(it.name)} 가지고 놀기"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
   ${vDrop(big)}
   ${pendingFoods().filter(f => who.includes(f.to)).map(f => { const step = FS[f.id] || 0, sz = 46 * (big ? 1 : .85) * ydepth(f.y), dish = artSVG('food_' + f.k, '1em', 'fdish'); return `<span class="yfood b${step}${Date.now() - f.at < 2500 ? ' fnew' : ''}" data-fid="${esc(f.id)}" style="left:${Number(f.x)}%;top:${Number(f.y)}%;z-index:${Math.round(f.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="${esc(f.name || '밥')}">${artSVG('plate', '1em', 'fplate')}${dish || `<span class="femo">${esc(f.e || '🍙')}</span>`}</span>`; }).join('')}
-  ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + 3};--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
+  ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}${p.play && Date.now() >= p.play.start && Date.now() < p.play.until ? ' pl pl-' + p.play.P.m : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + (p.play ? 4 : 3)};${p.play ? `--lift:${((p.play.P.lift || 0) * p.play.size).toFixed(1)}px;--sz:${p.play.size.toFixed(1)}px;` : ''}--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
   </div>`;
 }
 function vYardTools() {
@@ -2280,7 +2384,7 @@ function vBox() {
   const list = mine.filter(y => cat === 'all' || ITEM[y.k].cat === cat), out = list.filter(y => spotOf(y, th)).length;
   const owned = THEMES.filter(([t]) => ownsTheme(t));
   return `<div class="sheet-bg" data-act="box-close-bg"><div class="sheet shop" role="dialog" aria-label="보관함">
-  <div class="calh"><h2 style="text-align:left;justify-content:flex-start">📦 보관함</h2><button class="btn line" type="button" data-act="box-close">닫기</button></div>
+  <div class="calh"><h2 style="text-align:left;justify-content:flex-start;gap:6px">${artSVG('ic_chest', 26)}보관함</h2><button class="btn line" type="button" data-act="box-close">닫기</button></div>
   ${owned.length > 1 ? `<p class="f" style="margin:4px 0 4px">어느 마당을 꾸밀까요?</p><div class="chips stabs" role="group" aria-label="마당 테마">${owned.map(([t, name]) => `<button type="button" class="chip${th === t ? ' on' : ''}" data-act="theme-use" data-v="${t}" aria-pressed="${th === t}"><span class="sth mini th-${t}" aria-hidden="true"></span>${name}</button>`).join('')}</div>` : ''}
   ${(() => { if (mine.some(y => spotOf(y, th))) return ''; const from = owned.map(([t, n]) => [t, n, mine.filter(y => spotOf(y, t)).length]).filter(x => x[0] !== th && x[2]).sort((a, b) => b[2] - a[2])[0]; return from ? `<button class="btn line" type="button" data-act="box-copy" data-v="${from[0]}" style="width:100%;margin:4px 0 8px">${esc(from[1])} 마당 그대로 가져오기 (${from[2]}개)</button>` : ''; })()}
   <p class="note" style="margin:6px 0 10px">지금 <b>${esc(thName)}</b> 마당에 ${mine.filter(y => spotOf(y, th)).length}개 나와 있어요. 꺼내기와 넣기는 이 테마에만 적용되고, 다른 테마 마당은 그대로예요.</p>
@@ -2307,7 +2411,7 @@ function vShop() {
 }
 // animal friends wander around near where they were put
 const PS = {};
-const PET_SAY = {dog: '멍?! 🐾', cat: '냐앙?!', bunny: '깡총?!', chick: '삐약삐약!', duck: '꽥?!', squirrel: '도토리 떨어져!', turtle: '천천히…', bfly: '팔랑팔랑~', ladybug: '앗 높다!', snail: '집이 흔들려…', bee: '붕붕?!', frog: '개굴?!', hamster: '찍찍!', hedgehog: '따끔할지도!', penguin: '뒤뚱?!', fox: '캥?!', panda: '대나무 줘!', unicorn: '하늘을 나는 기분!', koala: '나무 어딨어?', otter: '꺄르륵!', sheep: '메에~', pig: '꿀꿀?!', deer: '어디 가요?', owl: '부엉?!', seal: '아우아우!', raccoon: '너굴?!', puppy2: '왈왈!', kitten: '냥냥!'};
+const PET_SAY = {capybara: '평온…', quokka: '헤헤헤!', tiger: '어흥?!', dino: '크앙!', parrot: '안녕! 안녕!', ducklings: '꽥꽥꽥!', dog: '멍?! 🐾', cat: '냐앙?!', bunny: '깡총?!', chick: '삐약삐약!', duck: '꽥?!', squirrel: '도토리 떨어져!', turtle: '천천히…', bfly: '팔랑팔랑~', ladybug: '앗 높다!', snail: '집이 흔들려…', bee: '붕붕?!', frog: '개굴?!', hamster: '찍찍!', hedgehog: '따끔할지도!', penguin: '뒤뚱?!', fox: '캥?!', panda: '대나무 줘!', unicorn: '하늘을 나는 기분!', koala: '나무 어딨어?', otter: '꺄르륵!', sheep: '메에~', pig: '꿀꿀?!', deer: '어디 가요?', owl: '부엉?!', seal: '아우아우!', raccoon: '너굴?!', puppy2: '왈왈!', kitten: '냥냥!'};
 const FACE_L = {squirrel: 1}, PET_SPEED = {snail: .3, turtle: .45, ladybug: .6, hedgehog: .7, bfly: 1.4, bee: 1.3};
 function petState(id, x, y) {
   const p = PS[id];
@@ -2373,6 +2477,88 @@ function eatTick(el, w, st, f, now) {
   W.feedEat(f.id);
   if (f.by === S.who) { const l = charLetters().find(x => x.w === f.to && x.at === f.at); if (l) setTimeout(() => { toast(`💌 꼬마 ${nm(l.w)}가 ${nm(S.who)}님에게 편지를 보냈어요!`); render(); }, 1700); else setTimeout(render, 900); } else setTimeout(render, 900);
 }
+// ---------- playing with the things in the yard ----------
+// Tap a thing: your character walks over and uses it. m = what the character does, it = what the thing does,
+// lift = how high the character sits (share of the thing's size), dx = where it stands beside it (share of size).
+const PLAYS = {
+  swing: {m: 'swing', it: 'u-sway', lift: .3, t: 5200, say: '슝~ 하늘까지!'},
+  slide: {m: 'slide', t: 5000, say: '야호~!'},
+  tramp: {m: 'bounce', it: 'u-squash', lift: .26, t: 4800, say: '퐁! 퐁! 퐁!'},
+  bouncy: {m: 'bounce', it: 'u-squash', lift: .2, t: 4800, say: '말랑말랑~'},
+  seesaw: {m: 'seesaw', it: 'u-rock', lift: .2, dx: -.28, t: 5000, say: '올라간다~'},
+  ball: {m: 'kick', it: 'u-roll', dx: -.95, t: 3400, say: '뻥!'}, bball: {m: 'kick', it: 'u-roll', dx: -.95, t: 3400, say: '슛!'},
+  bike: {m: 'ride', it: 'u-ride', lift: .32, t: 5200, say: '따릉따릉~'}, skate: {m: 'ride', it: 'u-ride', lift: .2, t: 4800, say: '쌩~'},
+  car: {m: 'ride', it: 'u-ride', lift: .26, t: 5200, say: '부릉부릉!'}, canoe: {m: 'ride', it: 'u-ride', lift: .16, t: 5200, say: '노 젓기~'},
+  sled: {m: 'ride', it: 'u-ride', lift: .16, t: 4800, say: '씽씽~'}, rockinghorse: {m: 'rock', it: 'u-rock', lift: .34, t: 4800, say: '이랴~!'},
+  pool: {m: 'float', lift: .1, t: 5200, fx: 'splash', say: '첨벙첨벙!'},
+  bubbles: {m: 'stand', dx: -.6, t: 4600, fx: 'bubble', say: '비눗방울~'},
+  kite: {m: 'stand', it: 'u-fly', dx: -.6, t: 4600, say: '높이 날아라!'}, balloon: {m: 'stand', it: 'u-fly', dx: -.55, t: 4200, say: '둥실둥실~'},
+  yoyo: {m: 'stand', it: 'u-yoyo', dx: -.7, t: 3600, say: '휙휙!'}, hoop: {m: 'hula', it: 'u-hula', t: 4400, say: '빙글빙글~'},
+  sandbox: {m: 'dig', lift: .12, t: 4800, fx: 'sand', say: '모래성 만들기!'},
+  tent: {m: 'hide', t: 3800, say: '까꿍!'}, camp: {m: 'hide', t: 3800, say: '까꿍!'}, hut: {m: 'hide', t: 3800, say: '다녀왔습니다!'},
+  house: {m: 'hide', t: 3800, say: '우리 집 최고!'}, castle: {m: 'hide', t: 3800, say: '공주님 납시오~'}, greenhouse: {m: 'hide', t: 3800, say: '따뜻하다~'},
+  cafe: {m: 'hide', t: 4000, fx: 'heart', say: '라떼 두 잔이요!'}, flowershop: {m: 'hide', t: 4000, fx: 'heart', say: '꽃 한 송이 주세요!'},
+  pinata: {m: 'hit', it: 'u-shake', dx: -.6, t: 3600, fx: 'candy', say: '얍!'}, dart: {m: 'hit', it: 'u-shake', dx: -.75, t: 3000, say: '명중!'},
+  drum: {m: 'hit', it: 'u-shake', dx: -.7, t: 3600, fx: 'note', say: '둥둥!'}, toypiano: {m: 'stand', it: 'u-shake', dx: -.6, t: 4000, fx: 'note', say: '도레미~'},
+  hoopnet: {m: 'hit', dx: -.5, t: 3600, fx: 'ball', say: '골인!'},
+  carousel: {m: 'bob', it: 'u-bob', lift: .25, t: 6000, fx: 'note', say: '빙글빙글~'},
+  ferris: {m: 'circle', it: 'u-spin', lift: .55, t: 7000, say: '우와 높다!'}, coaster: {m: 'coaster', lift: .4, t: 4600, say: '꺄아아~!'},
+  windmill: {m: 'stand', it: 'u-spin', dx: -.45, t: 4600, say: '바람이 분다~'},
+  hammock: {m: 'lie', it: 'u-sway', lift: .34, t: 6000, fx: 'zzz', say: '쿨쿨…'},
+  bench: {m: 'sit', lift: .2, t: 5000, say: '편하다~'}, chair: {m: 'sit', lift: .3, t: 5000, say: '휴~'}, sofa: {m: 'sit', lift: .22, t: 5000, say: '폭신폭신!'},
+  mat: {m: 'sit', lift: .04, t: 5000, fx: 'heart', say: '피크닉 최고!'}, log: {m: 'sit', lift: .3, t: 4600, say: '잠깐 쉬어 갈까?'},
+  gazebo: {m: 'sit', lift: .06, t: 5000, say: '바람 시원하다~'}, parasol: {m: 'sit', t: 4600, say: '그늘 좋아~'},
+  teaset: {m: 'sit', dx: -.5, t: 5000, fx: 'heart', say: '차 한잔할래?'}, campfire: {m: 'sit', dx: -.6, t: 5000, fx: 'spark', say: '따뜻해~'},
+  books: {m: 'sit', dx: -.6, t: 4600, say: '책 읽는 중…'}, teddy: {m: 'hug', dx: -.45, t: 4000, fx: 'heart', say: '포근해~'},
+  gift: {m: 'hit', it: 'u-shake', dx: -.6, t: 3200, fx: 'heart', say: '뭐가 들었을까?'},
+  bell: {m: 'stand', it: 'u-ring', dx: -.55, t: 3800, fx: 'note', say: '딸랑딸랑~'}, clocktower: {m: 'stand', it: 'u-ring', dx: -.4, t: 3800, fx: 'note', say: '땡땡~'},
+  fountain: {m: 'stand', dx: -.55, t: 4200, fx: 'splash', say: '시원해!'}, pond: {m: 'stand', dx: -.45, t: 4200, fx: 'splash', say: '물고기다!'},
+  bath: {m: 'float', lift: .2, t: 5000, fx: 'bubble', say: '뽀득뽀득~'}, well: {m: 'stand', dx: -.55, t: 3800, fx: 'splash', say: '영차영차!'},
+  lamp: {m: 'stand', it: 'u-glow', dx: -.4, t: 3800, say: '반짝!'}, lantern: {m: 'stand', it: 'u-glow', dx: -.55, t: 3800, say: '반짝반짝~'},
+  candle: {m: 'stand', it: 'u-glow', dx: -.8, t: 3800, say: '소원 빌자!'}, lighthouse: {m: 'stand', it: 'u-glow', dx: -.35, t: 4200, say: '등대 불빛~'},
+  bridge: {m: 'cross', lift: .3, t: 4200, say: '영차영차~'}, arch: {m: 'cross', t: 3600, fx: 'heart', say: '꽃길만 걷자!'}, garland: {m: 'cross', t: 3600, say: '파티다!'},
+  vending: {m: 'hit', it: 'u-shake', dx: -.55, t: 3400, fx: 'can', say: '딸기우유 당첨!'}, icecart: {m: 'stand', dx: -.55, t: 4000, fx: 'heart', say: '딸기맛 하나요!'},
+  busstop: {m: 'sit', lift: .08, dx: -.1, t: 4600, say: '버스 언제 와?'}, scarecrow: {m: 'hit', dx: -.55, t: 3200, say: '안녕 허수아비!'},
+  snowman: {m: 'hug', dx: -.5, t: 4000, fx: 'snow', say: '눈사람 친구!'}, sign: {m: 'stand', dx: -.5, t: 3200, say: '우리 집은 이쪽!'},
+};
+const LOOK = ['우와~', '이거 좋다!', '신기해!', '예쁘다~', '우리 거야!'];
+const USE = {}; // item id -> {cls, until}
+function playWith(id) {
+  if (S.yedit) return;
+  const y = S.yard.find(x => x.id === id), it = y && ITEM[y.k], sp = y && spotOf(y); if (!it || !sp) return;
+  const yardEl = document.querySelector(`.yard [data-yid="${CSS.escape(id)}"]`)?.closest('.yard'); if (!yardEl) return;
+  const w = yardEl.querySelector(`.cr[data-w="${S.who}"]`) ? S.who : (yardEl.querySelector('.cr') || {dataset: {}}).dataset.w; if (!w) return;
+  const st = YS[w], el = yardEl.querySelector(`.cr[data-w="${w}"]`), now = Date.now();
+  if (st.play && now < st.play.until) return;
+  if (st.eat) return toast('지금은 밥 먹는 중이에요');
+  const P = PLAYS[y.k] || {m: 'look', dx: -.55, t: 2400, say: LOOK[Math.floor(Math.random() * LOOK.length)]};
+  const big = yardEl.classList.contains('big'), sky = it.cat === 'sky', yy = sky ? Math.min(sp.y, 15) : sp.y;
+  const size = it.size * (big ? 1 : .85) * (sky ? .8 : ydepth(yy)), W = yardEl.clientWidth || 340;
+  const tx = Math.min(92, Math.max(8, sp.x + (P.dx || 0) * size / W * 100)), ty = sky ? 34 : Math.min(96, yy + 0.6);
+  const dur = Math.min(4, Math.max(0.5, Math.hypot(tx - st.x, (ty - st.y) * 2) / 18));
+  st.f = tx < st.x ? -1 : 1; if (P.dx) st.f = P.dx < 0 ? 1 : -1;
+  st.x = tx; st.y = ty; st.woke = Math.max(st.woke || 0, now + 60e3);
+  st.play = {id, k: y.k, P, size, start: now + dur * 1000, until: now + dur * 1000 + P.t};
+  st.t = st.play.until + 1500;
+  if (el) {
+    el.style.transition = `left ${dur}s linear, top ${dur}s linear, width ${dur}s linear`; el.style.left = tx + '%'; el.style.top = ty + '%'; el.style.zIndex = Math.round(ty) + 4;
+    el.style.setProperty('--f', st.f); el.style.setProperty('--s', ydepth(ty).toFixed(3)); el.classList.add('walk'); clearTimeout(el._w); el._w = setTimeout(() => el.classList.remove('walk'), dur * 1000);
+  }
+  setTimeout(() => {
+    if (!st.play || st.play.id !== id) return;
+    if (P.it) USE[id] = {cls: P.it, until: st.play.until};
+    render();
+    const ce = document.querySelector(`.yard .cr[data-w="${w}"]`); if (ce) crBubble(ce, P.say, 1800);
+    if (P.fx) { const iv = setInterval(() => { if (!st.play || Date.now() > st.play.until) return clearInterval(iv); const ye = document.querySelector(`.yard [data-yid="${CSS.escape(id)}"]`); if (ye) playFx(ye.closest('.yard'), P.fx, sp.x, (sky ? yy : yy) - size / (ye.closest('.yard').clientHeight || 300) * 100 * 0.55); }, 420); }
+  }, dur * 1000);
+  setTimeout(() => { if (st.play && st.play.id === id) { st.play = null; delete USE[id]; render(); } }, dur * 1000 + P.t + 30);
+}
+const FXC = {splash: ['💧', 'fx-drop'], bubble: ['', 'fx-bub'], sand: ['', 'fx-sand'], candy: ['', 'fx-candy'], note: ['♪', 'fx-note'], heart: ['♥', 'fx-heart'], zzz: ['z', 'fx-z'], spark: ['', 'fx-spark'], snow: ['❄', 'fx-snow'], ball: ['', 'fx-ball'], can: ['', 'fx-can']};
+function playFx(yard, kind, x, y) {
+  if (!yard) return; const [t, c] = FXC[kind] || FXC.heart;
+  for (let i = 0; i < (kind === 'candy' || kind === 'sand' ? 4 : 2); i++) { const e = yfx(yard, 'pfx ' + c, x + (Math.random() - .5) * 12, y + (Math.random() - .5) * 6, t, 1400); if (e) e.style.setProperty('--dx', ((Math.random() - .5) * 40).toFixed(0) + 'px'); }
+}
+
 function dropWatch() {
   const d = dropNow(), id = d && !dropTaken(d.id) ? d.id : null;
   if (S.dropCur === undefined) { S.dropCur = id; return; }
@@ -2388,6 +2574,7 @@ function yardTick() {
   for (const el of els) {
     const w = el.dataset.w, st = YS[w], o = YS[w === 'me' ? 'partner' : 'me'];
     if (el.closest('.edit') || el.classList.contains('held')) continue;
+    if (st.play && now < st.play.until + 300) continue;
     const food = foodFor(w);
     if (food && ((st.eat && st.eat.id === food.id && st.eat.phase !== 'wake') || fullness(w) < EAT_BELOW)) { eatTick(el, w, st, food, now); continue; }
     if (st.eat) { st.eat = null; el.classList.remove('eat'); }
@@ -2629,6 +2816,7 @@ function heartWatch() {
   document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
   if (hStage(t) > hStage(prev)) setTimeout(() => { burst(30); toast(`레벨업! '${STN[hStage(t)]}' 단계가 됐어요 🎉`); }, 900);
 }
+window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', window.scrollY > 120); }, {passive: true});
 function render() {
   markPhotosSeen();
   $('.app').dataset.look = S.look;
@@ -2838,6 +3026,7 @@ document.addEventListener('click', async e => {
     el.appendChild(bub); setTimeout(() => bub.remove(), 1500); YS[v].t = Date.now() + 1600;
   }
   else if (act === 'feed-open' && S.real && !paired()) { toast(`${nm(other())}님이 연결되면 밥을 줄 수 있어요`); }
+  else if (act === 'play-it') playWith(v);
   else if (act === 'drop-pick') { b.classList.add('picked'); await pickDrop(v, b); }
   else if (act === 'q-claim') {
     const td = ymd(today()), q = todayQuests().find(x => x.id === v); if (!q || !q.ok(td, S.who)) return;
