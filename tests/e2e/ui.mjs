@@ -113,8 +113,12 @@ try {
   await step('A uploads a photo, B sees it as new and opens it', async () => {
     await tab(A, 'ph');
     const png = await A.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#ff6f98'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.font = '40px sans-serif'; g.fillText('우리 둘', 90, 135); return c.toDataURL('image/png').split(',')[1]; });
-    await A.setInputFiles('#file', { name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    // and a big photo (like one from the camera): it shows up from a light copy, the original goes up after it
+    const big = await A.evaluate(async () => { const c = document.createElement('canvas'); c.width = 3200; c.height = 2400; const g = c.getContext('2d'); const im = g.createImageData(3200, 2400); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = Math.random() * 255; im.data[i + 1] = 120 + Math.random() * 100; im.data[i + 2] = 160; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', 0.95).split(',')[1]; });
+    await A.setInputFiles('#file', [{ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, { name: 'big.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(big, 'base64') }]);
     await A.locator('[data-act=seg][data-v=out]').click();
+    await A.locator('.grid:not(.upq) .tile').nth(1).waitFor({ timeout: 40000 });
+    await A.locator('.origq').waitFor({ state: 'detached', timeout: 90000 });
     await A.locator('.grid:not(.upq) .tile').first().waitFor({ timeout: 30000 });
     await A.locator('.upq').waitFor({ state: 'detached' });
     await tab(B, 'ph');
@@ -301,8 +305,8 @@ try {
 
   await step('A deletes the photo', async () => {
     await tab(A, 'ph'); await A.locator('[data-act=seg][data-v=out]').click();
-    await A.locator('.tile').first().click(); await A.click('[data-act=del]'); await A.click('[data-act=del-yes]');
-    await A.locator('.tile').waitFor({ state: 'detached' });
+    for (let n = 0; n < 2; n++) { await A.locator('.grid .tile').first().click(); await A.click('[data-act=del]'); await A.click('[data-act=del-yes]'); await A.waitForTimeout(800); }
+    await A.locator('.grid .tile').first().waitFor({ state: 'detached' });
     await tab(B, 'home'); await B.locator('.dphoto').waitFor({ state: 'detached' });
     await A.waitForTimeout(6000); // the file itself is removed a few seconds after the record
   });

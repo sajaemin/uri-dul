@@ -1233,7 +1233,7 @@ const W = {
   addPhoto: d => guard(async () => { const {id, ...body} = d; if (db) await db.collection('photos').doc(id).set(body); else { S.photos = [d, ...S.photos]; render(); } }),
   seen: (w, d) => guard(async () => { S.seen = {...S.seen, [w]: {...(S.seen[w] || {}), ...d}}; if (db) await db.doc('seen/' + w).set({...(S.seen[w] || {})}); }),
   savedBy: (id, w) => guard(async () => { if (db) await db.doc('photos/' + id).update({savedBy: {[w]: true}}); else { S.photos = S.photos.map(p => p.id === id ? {...p, savedBy: {...(p.savedBy || {}), [w]: true}} : p); render(); } }),
-  delPhoto: p => guard(async () => { if (db) await db.doc('photos/' + p.id).delete(); else { S.photos = S.photos.filter(x => x.id !== p.id); render(); } if (assets && p.assetId) { const ids = [p.assetId, p.thumbId].filter(Boolean); setTimeout(() => { for (const id of ids) assets.delete(id).catch(() => {}); }, 5000); } }), // the file goes a little after the record, so the other phone stops showing it first
+  delPhoto: p => guard(async () => { if (db) await db.doc('photos/' + p.id).delete(); else { S.photos = S.photos.filter(x => x.id !== p.id); render(); } if (assets && p.assetId) { const ids = [p.assetId, p.thumbId, p.origId].filter(Boolean); setTimeout(() => { for (const id of ids) assets.delete(id).catch(() => {}); }, 5000); } }), // the file goes a little after the record, so the other phone stops showing it first
   event: (id, d) => guard(async () => { if (db) await db.doc('events/' + id).set(d); else { S.events = [...S.events.filter(x => x.id !== id), {...d, id}]; render(); } }),
   delEvent: id => guard(async () => { if (db) await db.doc('events/' + id).delete(); else { S.events = S.events.filter(x => x.id !== id); render(); } }),
   mem: (id, d) => guard(async () => { if (db) await db.doc('memories/' + id).set(d); else { S.memories = [...S.memories.filter(x => x.id !== id), {...d, id}]; render(); } }),
@@ -2004,6 +2004,7 @@ function vPh() {
   <input type="file" id="file" accept="image/*" multiple hidden></div>
   <div class="seg" role="group" aria-label="사진 종류"><button type="button" data-act="seg" data-v="in" aria-pressed="${S.phTab === 'in'}">받은 사진 ${rin.length}${nc ? ` · 새 ${nc}` : ''}</button><button type="button" data-act="seg" data-v="out" aria-pressed="${S.phTab === 'out'}">보낸 사진 ${rout.length}</button></div>
   ${S.phTab === 'in' && nu ? `<button class="btn wide" type="button" data-act="save-all" style="margin-bottom:12px">저장 안 한 사진 ${nu}장 모두 저장</button>` : ''}
+  ${S.phTab === 'out' && S.origLeft ? `<p class="note origq">원본 화질 사진 올리는 중 · ${S.origLeft}장 남았어요. 다 올라갈 때까지 앱을 닫지 말아 주세요</p>` : ''}
   ${S.phTab === 'out' && (S.upq || []).length ? `<div class="grid upq">${S.upq.map(u => `<div class="tile up-${u.st}"><img src="${esc(u.prev)}" alt="" decoding="async"><span class="upl">${u.st === 'up' ? '올리는 중…' : '기다리는 중'}</span></div>`).join('')}</div>` : ''}
   ${list.length ? tiles(list, S.phTab) : (S.upq || []).length ? '' : `<div class="empty">${emptyArt()}${S.phTab === 'in' ? `${esc(nm(other()))}님이 올린 사진이 아직 없어요.${S.real ? `<br>${esc(nm(other()))}님이 사진을 올리면 여기 모이고 알림이 가요.` : `<br>테스트하려면 오른쪽 위에서 '${esc(nm(other()))}'로 바꿔 사진을 올려 보세요.`}` : '아직 올린 사진이 없어요.'}</div>`}
   ${!dl && S.loaded ? '<p class="note" style="margin-top:12px">이 화면에서는 저장 버튼이 막혀 있어요. 사진을 열고 길게 눌러 저장할 수 있어요.</p>' : ''}</div>`;
@@ -2784,8 +2785,8 @@ function vRecapCard() {
   return `<p class="sh">${Y} 결산</p><div class="card rcard"><div><b>${Y} 우리 결산이 준비됐어요</b><p class="note" style="margin-top:2px">올해 함께한 날 ${R.days}일 · 데이트 ${R.past}번 · 둘 다 답한 질문 ${R.both}개</p></div><div class="row"><button class="btn ink" type="button" data-act="rc-open" style="flex:1">카드로 넘겨 보기</button></div></div>`;
 }
 async function putBlob(f) {
-  const {main, thumb} = await preparePhoto(f);
-  if (assets) { const [r, t] = await Promise.all([assets.upload(main), assets.upload(thumb).catch(() => null)]); return {assetId: r.id, url: r.url || '', type: r.contentType || main.type || 'image/jpeg', ...(t ? {thumbId: t.id, thumb: t.url || ''} : {})}; }
+  const {main, thumb, orig} = await preparePhoto(f);
+  if (assets) { const [r, t, o] = await Promise.all([assets.upload(main), assets.upload(thumb).catch(() => null), orig ? assets.upload(orig).catch(() => null) : null]); return {assetId: r.id, url: r.url || '', type: r.contentType || main.type || 'image/jpeg', ...(t ? {thumbId: t.id, thumb: t.url || ''} : {}), ...(o ? {origId: o.id, orig: o.url || ''} : {})}; }
   return {assetId: null, url: URL.createObjectURL(main), thumb: URL.createObjectURL(thumb), type: main.type || 'image/jpeg'};
 }
 async function uploadMem(files) {
@@ -2885,12 +2886,27 @@ const PH_MAX = 2560, PH_KEEP = 1.6e6, TH_MAX = 640;
 async function preparePhoto(f) {
   const d = await decodeImg(f);
   try {
-    const keep = (/^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= PH_KEEP && Math.max(d.w, d.h) <= PH_MAX) || (f.type === 'image/gif' && f.size < 8e6);
-    const [main, thumb] = await Promise.all([keep ? f : drawJpeg(d, PH_MAX, 0.86), drawJpeg(d, TH_MAX, 0.8)]);
-    return {main, thumb};
+    const small = (/^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= PH_KEEP && Math.max(d.w, d.h) <= PH_MAX) || (f.type === 'image/gif' && f.size < 8e6);
+    const [main, thumb] = await Promise.all([small ? f : drawJpeg(d, PH_MAX, 0.86), drawJpeg(d, TH_MAX, 0.8)]);
+    return {main, thumb, orig: small ? null : f}; // orig: the untouched file, kept for saving at full quality
   } finally { d.done(); }
 }
 async function toJpeg(f, max = PH_MAX) { const d = await decodeImg(f); try { return await drawJpeg(d, max, 0.86); } finally { d.done(); } }
+// originals go up after the light copies, one at a time, so new photos appear quickly and nothing waits on big files
+const OQ = []; let oqBusy = false;
+function origQueue(id, f) { OQ.push({id, f}); S.origLeft = OQ.length + (oqBusy ? 1 : 0); render(); origRun(); }
+async function origRun() {
+  if (oqBusy) return; oqBusy = true;
+  while (OQ.length) {
+    const {id, f} = OQ.shift(); S.origLeft = OQ.length + 1; render();
+    try {
+      if (assets) { const r = await assets.upload(f); if (db) await db.doc('photos/' + id).update({orig: r.url || '', origId: r.id, origType: r.contentType || f.type || 'image/jpeg', origPending: false}); }
+      else S.photos = S.photos.map(p => p.id === id ? {...p, orig: URL.createObjectURL(f), origPending: false} : p);
+    } catch (e) { if (db) db.doc('photos/' + id).update({origPending: false}).catch(() => {}); toast('원본 화질 사진 하나를 올리지 못했어요. 보기용 사진으로 저장돼요'); }
+  }
+  oqBusy = false; S.origLeft = 0; render();
+}
+window.addEventListener('beforeunload', e => { if (oqBusy || OQ.length) { e.preventDefault(); e.returnValue = ''; } });
 async function upload(files) {
   if (!files.length) return;
   const note = (($('#pnote') || {}).value || '').trim().slice(0, 60);
@@ -2900,14 +2916,15 @@ async function upload(files) {
   const one = async u => {
     u.st = 'up'; render();
     try {
-      const {main, thumb} = await preparePhoto(u.f);
+      const {main, thumb, orig} = await preparePhoto(u.f);
       const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       let assetId = null, url = '', thumbId = null, turl = '', type = main.type || 'image/jpeg';
       if (assets) {
         const [r, t] = await Promise.all([assets.upload(main), assets.upload(thumb).catch(() => null)]);
         assetId = r.id; url = r.url || ''; type = r.contentType || type; if (t) { thumbId = t.id; turl = t.url || ''; }
       } else { url = URL.createObjectURL(main); turl = URL.createObjectURL(thumb); }
-      if (await W.addPhoto({id, assetId, url, thumbId, thumb: turl, type, from: S.who, note, at: Date.now(), savedBy: {}})) ok++; else fail++;
+      const extra = orig ? {origPending: true, origType: orig.type || 'image/jpeg'} : {};
+      if (await W.addPhoto({id, assetId, url, thumbId, thumb: turl, type, ...extra, from: S.who, note, at: Date.now(), savedBy: {}})) { ok++; if (orig) origQueue(id, orig); } else fail++;
     } catch (e) { fail++; }
     S.upq = S.upq.filter(x => x !== u); URL.revokeObjectURL(u.prev); render();
   };
@@ -2920,9 +2937,10 @@ const extOf = t => ({'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif
 async function savePhoto(p) {
   if (!dl) { toast('사진을 길게 눌러 저장해 주세요'); return false; }
   try {
-    let blob = RB.get(p.id);
-    if (!blob) { if (S.real) { await blobOf(p); toast('준비됐어요. 한 번 더 눌러 주세요'); return false; } const r = await fetch(src(p)); if (!r.ok) throw {code: 'fetch'}; blob = await r.blob(); }
-    await dl.save({filename: `photo_${ymd(new Date(p.at)).replace(/-/g, '')}_${p.id.slice(-5)}.${extOf(p.type)}`, data: blob});
+    if (p.origPending && !p.orig && Date.now() - (Number(p.at) || 0) < 15 * 60e3) { toast('원본 화질 사진이 아직 올라가는 중이에요. 조금 뒤에 다시 눌러 주세요'); return false; }
+    let blob = RB.get(saveKey(p));
+    if (!blob) { if (S.real) { await blobOf(p); toast('준비됐어요. 한 번 더 눌러 주세요'); return false; } const r = await fetch(origSrc(p)); if (!r.ok) throw {code: 'fetch'}; blob = await r.blob(); }
+    await dl.save({filename: `photo_${ymd(new Date(p.at)).replace(/-/g, '')}_${p.id.slice(-5)}.${extOf(p.origType || p.type)}`, data: blob});
     if (unsaved(p)) await W.savedBy(p.id, S.who);
     return true;
   } catch (e) {
@@ -2968,9 +2986,9 @@ document.addEventListener('click', async e => {
   else if (act === 'save-one') { const p = S.photos.find(x => x.id === S.viewer); if (p && await savePhoto(p)) toast('저장했어요'); }
   else if (act === 'mark') { const p = S.photos.find(x => x.id === S.viewer); if (p) await W.savedBy(p.id, S.who); }
   else if (act === 'save-all' && S.real && dl && dl.saveMany) {
-    const list = received().filter(unsaved), blobs = list.map(p => RB.get(p.id));
-    if (blobs.some(x => !x)) { b.disabled = true; try { await Promise.all(list.map(blobOf)); toast('준비됐어요. 한 번 더 눌러 주세요'); } catch (e) { toast('사진을 불러오지 못했어요'); } b.disabled = false; return; }
-    try { await dl.saveMany(list.map((p, k) => ({filename: `photo_${ymd(new Date(p.at)).replace(/-/g, '')}_${p.id.slice(-5)}.${extOf(p.type)}`, data: blobs[k]}))); for (const p of list) await W.savedBy(p.id, S.who); burst(12); toast(`${list.length}장 저장했어요`); }
+    const list = received().filter(unsaved), blobs = list.map(p => RB.get(saveKey(p)));
+    if (blobs.some(x => !x)) { b.disabled = true; const t0 = b.textContent; let n = 0; try { for (const p of list) { await blobOf(p); b.textContent = `원본 준비 중 ${++n} / ${list.length}`; } toast('준비됐어요. 한 번 더 눌러 주세요'); } catch (e) { toast('사진을 불러오지 못했어요'); } b.textContent = t0; b.disabled = false; return; }
+    try { await dl.saveMany(list.map((p, k) => ({filename: `photo_${ymd(new Date(p.at)).replace(/-/g, '')}_${p.id.slice(-5)}.${extOf(p.origType || p.type)}`, data: blobs[k]}))); for (const p of list) await W.savedBy(p.id, S.who); burst(12); toast(`${list.length}장 저장했어요`); }
     catch (e) { toast(e && e.code === 'declined' ? '저장을 취소했어요' : '한 번 더 눌러 주세요'); }
   }
   else if (act === 'save-all') { const list = received().filter(unsaved); let n = 0; for (const p of list) { if (!(await savePhoto(p))) break; n++; } if (n) toast(`${n}장 저장했어요`); }
@@ -3559,22 +3577,29 @@ document.addEventListener('load', e => { const t = e.target; if (t && t.classLis
 // older photos have no small copy yet: make one in the background, one photo at a time, while the app is open
 let bfBusy = false; const bfFail = new Set();
 async function backfillThumbs() {
-  if (bfBusy || !S.real || !assets || !db || document.hidden) return;
+  if (bfBusy || !S.real || !assets || !db || document.hidden || OQ.length || oqBusy) return;
   const p = S.photos.find(x => !x.thumb && x.url && x.assetId && !bfFail.has(x.id) && (x.from === S.who || Date.now() - (Number(x.at) || 0) > 864e5));
   if (!p) return;
   bfBusy = true;
   try {
     const r = await fetch(p.url); if (!r.ok) throw new Error('fetch');
-    const d = await decodeImg(await r.blob()); let t; try { t = await drawJpeg(d, TH_MAX, 0.8); } finally { d.done(); }
-    const up = await assets.upload(t);
-    await db.doc('photos/' + p.id).update({thumb: up.url || '', thumbId: up.id});
+    const blob = await r.blob(), d = await decodeImg(blob);
+    let t, v = null;
+    try { t = await drawJpeg(d, TH_MAX, 0.8); if (blob.size > PH_KEEP || Math.max(d.w, d.h) > PH_MAX) v = await drawJpeg(d, PH_MAX, 0.86); } finally { d.done(); }
+    const [ut, uv] = await Promise.all([assets.upload(t), v ? assets.upload(v) : null]);
+    const upd = {thumb: ut.url || '', thumbId: ut.id};
+    if (uv && !p.orig) Object.assign(upd, {orig: p.url, origId: p.assetId, origType: p.type || 'image/jpeg', url: uv.url || '', assetId: uv.id, type: 'image/jpeg'});
+    await db.doc('photos/' + p.id).update(upd);
   } catch (e) { bfFail.add(p.id); }
   finally { bfBusy = false; }
 }
 setInterval(backfillThumbs, 5000);
+const origSrc = p => S.real ? (p.orig || p.url || '') : (p.origId ? '/_blob/' + encodeURIComponent(p.origId) : src(p));
+const saveKey = p => p.id + '|' + (p.orig ? 'o' : 'd');
 function blobOf(p) {
-  if (!BC.has(p.id)) BC.set(p.id, fetch(src(p)).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); }).then(b => { RB.set(p.id, b); return b; }).catch(e => { BC.delete(p.id); throw e; }));
-  return BC.get(p.id);
+  const k = saveKey(p);
+  if (!BC.has(k)) BC.set(k, fetch(origSrc(p)).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); }).then(b => { RB.set(k, b); return b; }).catch(e => { BC.delete(k); throw e; }));
+  return BC.get(k);
 }
 let pfTimer = 0, pfBusy = false;
 function prefetchPhotos() {
@@ -3587,7 +3612,7 @@ function prefetchPhotos() {
   clearTimeout(pfTimer);
   pfTimer = setTimeout(async () => {
     pfBusy = true;
-    try { for (const p of received().filter(unsaved).slice(0, 8)) { if (S.tab !== 'ph') break; await blobOf(p).catch(() => {}); } } finally { pfBusy = false; }
+    try { for (const p of received().filter(unsaved).slice(0, 4)) { if (S.tab !== 'ph') break; await blobOf(p).catch(() => {}); } } finally { pfBusy = false; }
   }, 1800);
 }
 
