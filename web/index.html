@@ -1724,7 +1724,7 @@ const dropPic = d => DROP_ART[d.kind] || artSVG(d.kind === 'gift' ? 'gift' : d.k
 function vDrop(big) {
   const d = dropNow(); if (!d || dropTaken(d.id) || (S.yedit && big)) return '';
   const sz = (big ? 46 : 38) * ydepth(d.y);
-  return `<button type="button" class="ydrop k-${d.kind}${S.dropSeen === d.id ? '' : ' fresh'}" data-act="drop-pick" data-v="${d.id}" style="left:${d.x}%;top:${d.y}%;z-index:${Math.round(d.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="마당에 떨어진 ${esc(d.name)} 줍기">${dropPic(d)}<span class="yspark" aria-hidden="true"></span></button>`;
+  return `<button type="button" class="ydrop k-${d.kind}${S.dropSeen === d.id ? '' : ' fresh'}" data-act="drop-pick" data-v="${d.id}" style="left:${d.x}%;top:${d.y}%;z-index:130;font-size:${sz.toFixed(1)}px" aria-label="마당에 떨어진 ${esc(d.name)} 줍기">${dropPic(d)}<span class="yspark" aria-hidden="true"></span></button>`;
 }
 async function pickDrop(id, el) {
   const d = dropNow(); if (!d || d.id !== id) { toast('앗, 사라졌어요'); render(); return; }
