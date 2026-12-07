@@ -263,7 +263,7 @@ try {
   await step('a surprise falls into the yard; whoever taps first takes it', async () => {
     for (const P of [A, B]) { await P.evaluate(() => { window.__dropAlways = 't'; window.__dropKind = 'gift'; }); await tab(P, 'home'); await tab(P, 'grow'); }
     await A.locator('.yard.big .ydrop').waitFor(); await B.locator('.yard.big .ydrop').waitFor();
-    await A.locator('.yard.big .ydrop').click({ force: true });
+    await A.locator('.yard.big .ydrop').dispatchEvent('click');
     await B.locator('.yard.big .ydrop').waitFor({ state: 'detached', timeout: 15000 });
     await A.click('[data-act=box-open]'); await A.locator('.sitem', { hasText: '보관 중' }).first().waitFor(); await A.keyboard.press('Escape');
     for (const P of [A, B]) await P.evaluate(() => { window.__dropAlways = 0; window.__dropKind = ''; });
