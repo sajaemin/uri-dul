@@ -1055,6 +1055,19 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .qlist li{gap:12px}
 .qlist .qi{width:38px;height:38px;border-radius:14px;background:#fbf3f0;box-shadow:inset 0 0 0 1px #f3e4e2}
 .qclaim{background:linear-gradient(180deg,#f6a9bf,#ee8aa8)!important;box-shadow:0 3px 0 #d9718f!important}
+
+/* photos: small copy first, full photo fades in */
+.ov .pic{position:relative}
+.ov .pic .lo{position:absolute;max-width:calc(100% - 0px);max-height:calc(100% - 20px);filter:blur(1px)}
+.ov .pic .hi{position:relative;transition:opacity .25s}
+.ov .pic .lo + .hi{opacity:0}
+.ov .pic .lo + .hi.ok{opacity:1}
+.upq{margin-bottom:8px}
+.upq .tile{position:relative;overflow:hidden}
+.upq .tile img{opacity:.55;filter:saturate(.7)}
+.upq .upl{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.9);font-size:11px;font-weight:700;color:#8a5a6a}
+.upq .up-up::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:upsh 1.2s linear infinite}
+@keyframes upsh{from{background-position:120% 0}to{background-position:-120% 0}}
 </style>
 </head>
 <body>
@@ -1117,6 +1130,8 @@ function qOf(ds) {
 }
 const ans = (ds, w) => S.answers[ds + '_' + w];
 const src = p => S.real ? (p.url || '') : (p.assetId ? '/_blob/' + encodeURIComponent(p.assetId) : p.url);
+// the small copy (about 640px) for grids, strips and thumbnails; older photos without one fall back to the full photo
+const tsrc = p => S.real ? (p.thumb || p.url || '') : (p.thumbId ? '/_blob/' + encodeURIComponent(p.thumbId) : src(p));
 const received = () => S.photos.filter(p => p.from === other());
 const sent = () => S.photos.filter(p => p.from === S.who);
 // NEW = a photo I haven't looked at yet (opening 사진함 counts); saving is tracked on its own
@@ -1218,7 +1233,7 @@ const W = {
   addPhoto: d => guard(async () => { const {id, ...body} = d; if (db) await db.collection('photos').doc(id).set(body); else { S.photos = [d, ...S.photos]; render(); } }),
   seen: (w, d) => guard(async () => { S.seen = {...S.seen, [w]: {...(S.seen[w] || {}), ...d}}; if (db) await db.doc('seen/' + w).set({...(S.seen[w] || {})}); }),
   savedBy: (id, w) => guard(async () => { if (db) await db.doc('photos/' + id).update({savedBy: {[w]: true}}); else { S.photos = S.photos.map(p => p.id === id ? {...p, savedBy: {...(p.savedBy || {}), [w]: true}} : p); render(); } }),
-  delPhoto: p => guard(async () => { if (db) await db.doc('photos/' + p.id).delete(); else { S.photos = S.photos.filter(x => x.id !== p.id); render(); } if (assets && p.assetId) { const id = p.assetId; setTimeout(() => { assets.delete(id).catch(() => {}); }, 5000); } }), // the file goes a little after the record, so the other phone stops showing it first
+  delPhoto: p => guard(async () => { if (db) await db.doc('photos/' + p.id).delete(); else { S.photos = S.photos.filter(x => x.id !== p.id); render(); } if (assets && p.assetId) { const ids = [p.assetId, p.thumbId].filter(Boolean); setTimeout(() => { for (const id of ids) assets.delete(id).catch(() => {}); }, 5000); } }), // the file goes a little after the record, so the other phone stops showing it first
   event: (id, d) => guard(async () => { if (db) await db.doc('events/' + id).set(d); else { S.events = [...S.events.filter(x => x.id !== id), {...d, id}]; render(); } }),
   delEvent: id => guard(async () => { if (db) await db.doc('events/' + id).delete(); else { S.events = S.events.filter(x => x.id !== id); render(); } }),
   mem: (id, d) => guard(async () => { if (db) await db.doc('memories/' + id).set(d); else { S.memories = [...S.memories.filter(x => x.id !== id), {...d, id}]; render(); } }),
@@ -1331,10 +1346,10 @@ function dayPhoto() {
   const p = pool[(h >>> 0) % pool.length];
   const when = p.memDate || (p.at ? ymd(new Date(p.at)) : '');
   const cap = p.memTitle ? p.memTitle : p.from ? `${nm(p.from)}님이 올린 사진` : '우리 사진';
-  return {u: src(p), cap, when, n: pool.length, key: p.assetId || p.url};
+  return {u: tsrc(p), cap, when, n: pool.length, key: p.assetId || p.url};
 }
 function pastPhoto(skip) {
-  for (const [label, ds] of lookbacks()) { const x = dayStuff(ds).phs.find(p => (p.assetId || p.url) !== skip); if (x) return {u: src(x), label}; }
+  for (const [label, ds] of lookbacks()) { const x = dayStuff(ds).phs.find(p => (p.assetId || p.url) !== skip); if (x) return {u: tsrc(x), label}; }
   return null;
 }
 function vDayPhoto() {
@@ -1450,7 +1465,7 @@ function vHome() {
   <div class="row"><button class="btn" type="button" data-act="tab" data-v="q">${mine ? '답 보러 가기' : '답하러 가기'}</button>${!theirs && paired() ? `<button class="btn ghost" type="button" data-act="poke">콕 찌르기</button>` : ''}</div></div>
   <p class="sh">다가오는 일정</p>${vPlans()}
   <p class="sh">사진함</p><div class="card"><h2>${nc ? `새 사진 ${nc}장` : '새 사진 없음'} <small>${esc(nm(other()))}님이 올린 사진</small></h2>
-  ${rec.length ? `<div class="thumbs">${rec.map(p => `<img src="${esc(src(p))}" alt="" loading="lazy">`).join('')}</div>` : `<p class="note">아직 받은 사진이 없어요.</p>`}
+  ${rec.length ? `<div class="thumbs">${rec.map(p => `<img src="${esc(tsrc(p))}" alt="" loading="lazy" decoding="async">`).join('')}</div>` : `<p class="note">아직 받은 사진이 없어요.</p>`}
   <div class="row"><button class="btn ghost" type="button" data-act="tab" data-v="ph">${nc ? '받으러 가기' : '사진함 열기'}</button></div></div>
   <p class="sh">다가오는 기념일</p><div class="card"><ul class="list">${av.map(a => `<li><span><b>${esc(a.label)}</b> <span class="date">${dotd(ymd(a.d))}</span></span><span class="dd">${dlab(a.d) === '오늘' ? 'D-DAY' : dlab(a.d)}</span></li>`).join('')}</ul></div></div>`;
 }
@@ -1590,7 +1605,7 @@ function vOnThisDay() {
     const dn = diff(parse(S.couple.start), parse(h.ds)) + 1, m = h.mems[0];
     return `<div class="card otd"><div class="otd-h"><span class="otd-tag">${h.label}</span><span class="note">${dotd(h.ds)} (${WD[parse(h.ds).getDay()]})${dn > 0 ? ` · ${dn.toLocaleString('ko-KR')}일째` : ''}</span></div>
     ${m ? `<p class="otd-t">${esc(m.title)}${m.place ? ` <span class="note">· ${esc(m.place)}</span>` : ''}</p>${m.text ? `<p class="otd-x">“${esc(m.text)}”</p>` : ''}` : ''}
-    ${h.phs.length ? `<div class="otd-ph">${h.phs.slice(0, 4).map((p, i) => `<span class="otd-pi" style="--r:${[-4, 3, -2, 5][i]}deg"><img src="${esc(src(p))}" alt="" loading="lazy"></span>`).join('')}${h.phs.length > 4 ? `<span class="otd-more">+${h.phs.length - 4}</span>` : ''}</div>` : ''}
+    ${h.phs.length ? `<div class="otd-ph">${h.phs.slice(0, 4).map((p, i) => `<span class="otd-pi" style="--r:${[-4, 3, -2, 5][i]}deg"><img src="${esc(tsrc(p))}" alt="" loading="lazy" decoding="async"></span>`).join('')}${h.phs.length > 4 ? `<span class="otd-more">+${h.phs.length - 4}</span>` : ''}</div>` : ''}
     ${h.qa ? `<p class="note" style="margin-top:10px">그날의 질문 · ${esc(h.qa.q)}</p><div class="bub me">${esc(nm('me'))}: ${esc(h.qa.a.text)}</div><div class="bub">${esc(nm('partner'))}: ${esc(h.qa.b.text)}</div>` : ''}
     ${m ? `<div class="row"><button class="btn ghost" type="button" data-act="mem-edit" data-v="${esc(m.id)}">추억 열어 보기</button></div>` : ''}</div>`;
   };
@@ -1978,7 +1993,7 @@ function vQuestion() {
 function tiles(list, kind) {
   return `<div class="grid">${list.map(p => {
     const b = kind === 'in' ? (isNew(p) && !S.phOpened.has(p.id) ? '<span class="tb">NEW</span>' : unsaved(p) ? '' : '<span class="tb ok">저장함</span>') : (p.savedBy && p.savedBy[other()] ? '<span class="tb ok">받아감</span>' : '<span class="tb">대기</span>');
-    return `<button class="tile" type="button" data-act="open" data-v="${esc(p.id)}" data-k="${kind}" aria-label="${when(p.at)} 사진 열기"><img src="${esc(src(p))}" alt="" loading="lazy" decoding="async">${b}${cmtsOf('photos/' + p.id).length ? `<span class="tcm">💬${cmtsOf('photos/' + p.id).length}</span>` : ''}</button>`;
+    return `<button class="tile" type="button" data-act="open" data-v="${esc(p.id)}" data-k="${kind}" aria-label="${when(p.at)} 사진 열기"><img src="${esc(tsrc(p))}" alt="" loading="lazy" decoding="async">${b}${cmtsOf('photos/' + p.id).length ? `<span class="tcm">💬${cmtsOf('photos/' + p.id).length}</span>` : ''}</button>`;
   }).join('')}</div>`;
 }
 function vPh() {
@@ -1989,7 +2004,8 @@ function vPh() {
   <input type="file" id="file" accept="image/*" multiple hidden></div>
   <div class="seg" role="group" aria-label="사진 종류"><button type="button" data-act="seg" data-v="in" aria-pressed="${S.phTab === 'in'}">받은 사진 ${rin.length}${nc ? ` · 새 ${nc}` : ''}</button><button type="button" data-act="seg" data-v="out" aria-pressed="${S.phTab === 'out'}">보낸 사진 ${rout.length}</button></div>
   ${S.phTab === 'in' && nu ? `<button class="btn wide" type="button" data-act="save-all" style="margin-bottom:12px">저장 안 한 사진 ${nu}장 모두 저장</button>` : ''}
-  ${list.length ? tiles(list, S.phTab) : `<div class="empty">${emptyArt()}${S.phTab === 'in' ? `${esc(nm(other()))}님이 올린 사진이 아직 없어요.${S.real ? `<br>${esc(nm(other()))}님이 사진을 올리면 여기 모이고 알림이 가요.` : `<br>테스트하려면 오른쪽 위에서 '${esc(nm(other()))}'로 바꿔 사진을 올려 보세요.`}` : '아직 올린 사진이 없어요.'}</div>`}
+  ${S.phTab === 'out' && (S.upq || []).length ? `<div class="grid upq">${S.upq.map(u => `<div class="tile up-${u.st}"><img src="${esc(u.prev)}" alt="" decoding="async"><span class="upl">${u.st === 'up' ? '올리는 중…' : '기다리는 중'}</span></div>`).join('')}</div>` : ''}
+  ${list.length ? tiles(list, S.phTab) : (S.upq || []).length ? '' : `<div class="empty">${emptyArt()}${S.phTab === 'in' ? `${esc(nm(other()))}님이 올린 사진이 아직 없어요.${S.real ? `<br>${esc(nm(other()))}님이 사진을 올리면 여기 모이고 알림이 가요.` : `<br>테스트하려면 오른쪽 위에서 '${esc(nm(other()))}'로 바꿔 사진을 올려 보세요.`}` : '아직 올린 사진이 없어요.'}</div>`}
   ${!dl && S.loaded ? '<p class="note" style="margin-top:12px">이 화면에서는 저장 버튼이 막혀 있어요. 사진을 열고 길게 눌러 저장할 수 있어요.</p>' : ''}</div>`;
 }
 function vUs() {
@@ -2171,7 +2187,7 @@ function vRegulars() {
 }
 function memCard(m) {
   const ph = m.photos || [], g = memGeo(m), dn = S.couple ? diff(parse(S.couple.start), parse(m.date)) + 1 : 0;
-  return `<article class="mem">${ph.length ? `<div class="mstrip">${ph.map(p => `<img src="${esc(src(p))}" alt="" loading="lazy">`).join('')}</div>${ph.length > 1 ? `<span class="mcount">${ph.length}장 · 옆으로 넘겨 보기</span>` : ''}` : `<div class="mph" style="--h:${hue(m.title + m.date)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 0 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>${esc(m.place || m.title)}</span></div>`}
+  return `<article class="mem">${ph.length ? `<div class="mstrip">${ph.map(p => `<img src="${esc(tsrc(p))}" alt="" loading="lazy" decoding="async">`).join('')}</div>${ph.length > 1 ? `<span class="mcount">${ph.length}장 · 옆으로 넘겨 보기</span>` : ''}` : `<div class="mph" style="--h:${hue(m.title + m.date)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 0 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>${esc(m.place || m.title)}</span></div>`}
   <div class="mbody"><div class="mt"><b>${esc(m.title)}</b><button class="ib sm" type="button" data-act="mem-edit" data-v="${esc(m.id)}">수정</button></div>
   <p class="note">${dotd(m.date)} (${WD[parse(m.date).getDay()]})${dn > 0 ? ` · ${dn.toLocaleString('ko-KR')}일째` : ''}${m.place ? ` · ${esc(m.place)}` : ''}${g && g.lat ? '' : (m.place && !g ? '' : '')}</p>
   ${m.text ? `<p class="mtext">${esc(m.text)}</p>` : ''}<p class="note" style="margin-top:6px">${esc(nm(m.by))} 기록</p>${rateRow(m)}${cmtToggle('memories/' + m.id)}</div></article>`;
@@ -2259,7 +2275,7 @@ function vMemSheet() {
   <label class="f" for="m-geo">지도 위치</label><select id="m-geo"><option value=""${sel === '' ? ' selected' : ''}>자동 (장소 이름으로 찾기)</option>${opts}<option value="-"${sel === '-' ? ' selected' : ''}>지도에 넣지 않기</option></select>
   <label class="f" for="m-text">한 줄 기록</label><textarea id="m-text" maxlength="500" style="min-height:84px" placeholder="오늘 제일 좋았던 순간은?">${esc(m.text || '')}</textarea>
   <label class="f">사진 ${ph.length}장</label>
-  ${ph.length ? `<div class="mpl">${ph.map((p, i) => `<span class="mpi"><img src="${esc(src(p))}" alt=""><button type="button" data-act="m-ph-del" data-v="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div>` : ''}
+  ${ph.length ? `<div class="mpl">${ph.map((p, i) => `<span class="mpi"><img src="${esc(tsrc(p))}" alt="" decoding="async"><button type="button" data-act="m-ph-del" data-v="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div>` : ''}
   ${S.busy ? `<p class="note">${esc(S.busy)}</p>` : `<div class="row" style="margin-top:8px"><label class="btn ghost" for="m-file" tabindex="0">사진 올리기</label><input type="file" id="m-file" accept="image/*" multiple hidden>${S.photos.length ? `<button class="btn line" type="button" data-act="m-pick">${m.pick ? '고르기 닫기' : '사진함에서 고르기'}</button>` : ''}</div>`}
   ${m.pick ? `<div class="grid" style="margin-top:10px">${S.photos.map(p => `<button type="button" class="tile${picked(p) ? ' picked' : ''}" data-act="m-pick-ph" data-v="${esc(p.id)}" aria-pressed="${picked(p)}"><img src="${esc(src(p))}" alt="" loading="lazy">${picked(p) ? `<span class="tb">${CHECK}</span>` : ''}</button>`).join('')}</div>` : ''}
   ${S.msheetDel ? `<p class="note" style="margin-top:14px;color:var(--ink)">이 추억을 지울까요? ${esc(nm(other()))}님 화면에서도 사라져요.</p><div class="row"><button class="btn" type="button" data-act="mem-del-yes">지우기</button><button class="btn ghost" type="button" data-act="mem-del-no">취소</button></div>`
@@ -2768,16 +2784,15 @@ function vRecapCard() {
   return `<p class="sh">${Y} 결산</p><div class="card rcard"><div><b>${Y} 우리 결산이 준비됐어요</b><p class="note" style="margin-top:2px">올해 함께한 날 ${R.days}일 · 데이트 ${R.past}번 · 둘 다 답한 질문 ${R.both}개</p></div><div class="row"><button class="btn ink" type="button" data-act="rc-open" style="flex:1">카드로 넘겨 보기</button></div></div>`;
 }
 async function putBlob(f) {
-  const blob = (/^image\/(jpeg|png|webp|gif)$/.test(f.type) && f.size < 19e6) ? f : await toJpeg(f);
-  if (assets) { const r = await assets.upload(blob); return {assetId: r.id, url: r.url || '', type: r.contentType || blob.type || 'image/jpeg'}; }
-  return {assetId: null, url: URL.createObjectURL(blob), type: blob.type || 'image/jpeg'};
+  const {main, thumb} = await preparePhoto(f);
+  if (assets) { const [r, t] = await Promise.all([assets.upload(main), assets.upload(thumb).catch(() => null)]); return {assetId: r.id, url: r.url || '', type: r.contentType || main.type || 'image/jpeg', ...(t ? {thumbId: t.id, thumb: t.url || ''} : {})}; }
+  return {assetId: null, url: URL.createObjectURL(main), thumb: URL.createObjectURL(thumb), type: main.type || 'image/jpeg'};
 }
 async function uploadMem(files) {
   if (!files.length || !S.msheet) return;
-  for (let i = 0; i < files.length; i++) {
-    S.busy = `사진 올리는 중 ${i + 1} / ${files.length}`; render();
-    try { const p = await putBlob(files[i]); if (S.msheet) S.msheet.photos = [...(S.msheet.photos || []), p]; } catch (e) { toast('올리지 못한 사진이 있어요'); }
-  }
+  let done = 0; const n = files.length, queue = [...files];
+  S.busy = `사진 올리는 중 0 / ${n}`; render();
+  await Promise.all([0, 1].map(async () => { while (queue.length) { const f = queue.shift(); try { const p = await putBlob(f); if (S.msheet) S.msheet.photos = [...(S.msheet.photos || []), p]; } catch (e) { toast('올리지 못한 사진이 있어요'); } S.busy = `사진 올리는 중 ${++done} / ${n}`; render(); } }));
   S.busy = ''; render();
 }
 
@@ -2792,7 +2807,7 @@ function vViewer() {
   const p = list[i], mine = p.from === S.who;
   const status = mine ? (p.savedBy && p.savedBy[other()] ? `${esc(nm(other()))}님이 저장했어요` : `${esc(nm(other()))}님이 아직 안 받았어요`) : (unsaved(p) ? '아직 저장 안 함' : '저장함');
   return `<div class="ov" role="dialog" aria-label="사진 보기"><div class="bar"><button type="button" data-act="close" aria-label="닫기">닫기</button><span style="margin-left:auto;opacity:.8">${i + 1} / ${list.length}</span><button type="button" data-act="set-cover">위젯 배경으로</button></div>
-  <div class="pic"><img src="${esc(src(p))}" alt="${when(p.at)}에 ${esc(nm(p.from))}님이 올린 사진"></div>
+  <div class="pic">${p.thumb || p.thumbId ? `<img class="lo" src="${esc(tsrc(p))}" alt="" aria-hidden="true">` : ''}<img class="hi${HI.has(src(p)) ? ' ok' : ''}" src="${esc(src(p))}" alt="${when(p.at)}에 ${esc(nm(p.from))}님이 올린 사진" decoding="async" onload="this.classList.add('ok');HI.add(this.getAttribute('src'))"></div>
   <p class="meta">${esc(nm(p.from))} · ${when(p.at)} · ${status}${p.note ? `<br>“${esc(p.note)}”` : ''}</p>
   ${S.confirmDel ? '' : cmtThread('photos/' + p.id, true)}
   ${S.confirmDel ? `<p class="meta">이 사진을 지울까요? ${esc(nm(other()))}님도 더 이상 볼 수 없어요.</p><div class="row" style="margin:0"><button class="btn" type="button" data-act="del-yes">지우기</button><button class="btn ghost" type="button" data-act="del-no">취소</button></div>`
@@ -2850,33 +2865,55 @@ function render() {
 }
 
 /* ---------- photos ---------- */
-async function toJpeg(f, max = 4096) {
-  const u = URL.createObjectURL(f);
-  try {
-    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; });
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('변환 실패')), 'image/jpeg', 0.9));
-  } finally { URL.revokeObjectURL(u); }
+// decode once (createImageBitmap is fast and turns the photo the right way up), then draw at the size we want
+async function decodeImg(f) {
+  try { const b = await createImageBitmap(f, {imageOrientation: 'from-image'}); return {w: b.width, h: b.height, el: b, done: () => b.close && b.close()}; }
+  catch (e) {
+    const u = URL.createObjectURL(f);
+    const im = await new Promise((res, rej) => { const x = new Image(); x.onload = () => res(x); x.onerror = rej; x.src = u; });
+    return {w: im.naturalWidth, h: im.naturalHeight, el: im, done: () => URL.revokeObjectURL(u)};
+  }
 }
+function drawJpeg(d, max, q) {
+  const k = Math.min(1, max / Math.max(d.w, d.h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(d.w * k)); c.height = Math.max(1, Math.round(d.h * k));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(d.el, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('변환 실패')), 'image/jpeg', q));
+}
+const PH_MAX = 2560, PH_KEEP = 1.6e6, TH_MAX = 640;
+// the photo to upload (big ones made smaller, about 0.5–1.2MB) and its small copy for lists
+async function preparePhoto(f) {
+  const d = await decodeImg(f);
+  try {
+    const keep = (/^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= PH_KEEP && Math.max(d.w, d.h) <= PH_MAX) || (f.type === 'image/gif' && f.size < 8e6);
+    const [main, thumb] = await Promise.all([keep ? f : drawJpeg(d, PH_MAX, 0.86), drawJpeg(d, TH_MAX, 0.8)]);
+    return {main, thumb};
+  } finally { d.done(); }
+}
+async function toJpeg(f, max = PH_MAX) { const d = await decodeImg(f); try { return await drawJpeg(d, max, 0.86); } finally { d.done(); } }
 async function upload(files) {
   if (!files.length) return;
   const note = (($('#pnote') || {}).value || '').trim().slice(0, 60);
-  let ok = 0;
-  for (let i = 0; i < files.length; i++) {
-    S.busy = `올리는 중 ${i + 1} / ${files.length}`; render();
+  const list = [...files].map((f, i) => ({f, key: 'u' + Date.now().toString(36) + i, prev: URL.createObjectURL(f), st: 'wait'}));
+  S.upq = [...(S.upq || []), ...list]; S.phTab = 'out'; S.clearNote = true; render();
+  let ok = 0, fail = 0;
+  const one = async u => {
+    u.st = 'up'; render();
     try {
-      const f = files[i];
-      const blob = (/^image\/(jpeg|png|webp|gif)$/.test(f.type) && f.size < 19e6) ? f : await toJpeg(f);
+      const {main, thumb} = await preparePhoto(u.f);
       const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      let assetId = null, url = '', type = blob.type || 'image/jpeg';
-      if (assets) { const r = await assets.upload(blob); assetId = r.id; url = r.url || ''; type = r.contentType || type; }
-      else url = URL.createObjectURL(blob);
-      if (await W.addPhoto({id, assetId, url, type, from: S.who, note, at: Date.now(), savedBy: {}})) ok++;
-    } catch (e) { toast('올리지 못한 사진이 있어요'); }
-  }
-  S.busy = ''; S.phTab = 'out'; if (ok) S.clearNote = true; render();
+      let assetId = null, url = '', thumbId = null, turl = '', type = main.type || 'image/jpeg';
+      if (assets) {
+        const [r, t] = await Promise.all([assets.upload(main), assets.upload(thumb).catch(() => null)]);
+        assetId = r.id; url = r.url || ''; type = r.contentType || type; if (t) { thumbId = t.id; turl = t.url || ''; }
+      } else { url = URL.createObjectURL(main); turl = URL.createObjectURL(thumb); }
+      if (await W.addPhoto({id, assetId, url, thumbId, thumb: turl, type, from: S.who, note, at: Date.now(), savedBy: {}})) ok++; else fail++;
+    } catch (e) { fail++; }
+    S.upq = S.upq.filter(x => x !== u); URL.revokeObjectURL(u.prev); render();
+  };
+  // two at a time: faster than one by one, gentle on a phone connection
+  const queue = list.slice(); await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()); }));
+  if (fail) toast(`올리지 못한 사진이 ${fail}장 있어요. 다시 올려 주세요`);
   if (ok) toast(`${ok}장 올렸어요. ${nm(other())}님이 시간 날 때 저장할 수 있어요`);
 }
 const extOf = t => ({'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'})[t] || 'jpg';
@@ -3159,7 +3196,7 @@ document.addEventListener('click', async e => {
   else if (act === 'push-off') { disablePush(); }
   else if (act === 'push-hide') { ls.set('ud-push-hide', '1'); render(); }
   else if (act === 'push-test') { try { await db.doc('pings/test').set({at: Date.now(), by: S.who}); toast('잠시 뒤 이 폰에 알림이 와요'); } catch (e) { toast('보내지 못했어요'); } }
-  else if (act === 'set-cover') { const p = S.photos.find(x => x.id === S.viewer); if (p && S.couple && await W.couple({...S.couple, cover: {assetId: p.assetId || null, url: p.url || ''}})) { S.viewer = null; render(); toast('위젯 배경으로 골랐어요'); } }
+  else if (act === 'set-cover') { const p = S.photos.find(x => x.id === S.viewer); if (p && S.couple && await W.couple({...S.couple, cover: {assetId: p.assetId || null, url: p.url || '', ...(p.thumb ? {thumb: p.thumb} : {})}})) { S.viewer = null; render(); toast('위젯 배경으로 골랐어요'); } }
   else if (act === 'clear-cover') { if (S.couple) { const c = {...S.couple}; delete c.cover; if (await W.couple(c)) toast('배경 사진을 뺐어요'); } }
   else if (act === 'di-toggle') { S.diExp = !S.diExp; tick(); clearTimeout(diTimer); if (S.diExp) diTimer = setTimeout(() => { if (S.diExp) { S.diExp = false; tick(); } }, 8000); }
   else if (act === 'di-open') { S.diExp = true; tick(); clearTimeout(diTimer); diTimer = setTimeout(() => { if (S.diExp) { S.diExp = false; tick(); } }, 8000); window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
@@ -3517,14 +3554,40 @@ async function gateDo(fn, okMsg) {
 }
 /* blob cache so the share sheet opens inside the tap */
 const BC = new Map(), RB = new Map();
+const HI = new Set(); // full photos already shown once
+// older photos have no small copy yet: make one in the background, one photo at a time, while the app is open
+let bfBusy = false; const bfFail = new Set();
+async function backfillThumbs() {
+  if (bfBusy || !S.real || !assets || !db || document.hidden) return;
+  const p = S.photos.find(x => !x.thumb && x.url && x.assetId && !bfFail.has(x.id) && (x.from === S.who || Date.now() - (Number(x.at) || 0) > 864e5));
+  if (!p) return;
+  bfBusy = true;
+  try {
+    const r = await fetch(p.url); if (!r.ok) throw new Error('fetch');
+    const d = await decodeImg(await r.blob()); let t; try { t = await drawJpeg(d, TH_MAX, 0.8); } finally { d.done(); }
+    const up = await assets.upload(t);
+    await db.doc('photos/' + p.id).update({thumb: up.url || '', thumbId: up.id});
+  } catch (e) { bfFail.add(p.id); }
+  finally { bfBusy = false; }
+}
+setInterval(backfillThumbs, 5000);
 function blobOf(p) {
   if (!BC.has(p.id)) BC.set(p.id, fetch(src(p)).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); }).then(b => { RB.set(p.id, b); return b; }).catch(e => { BC.delete(p.id); throw e; }));
   return BC.get(p.id);
 }
+let pfTimer = 0, pfBusy = false;
 function prefetchPhotos() {
-  if (!S.real || !dl) return;
-  if (S.viewer) { const p = S.photos.find(x => x.id === S.viewer); if (p) blobOf(p).catch(() => {}); }
-  if (S.tab === 'ph') received().filter(unsaved).slice(0, 30).forEach(p => blobOf(p).catch(() => {}));
+  if (S.viewer) {
+    const list = S.vlist === 'in' ? received() : sent(), k = list.findIndex(x => x.id === S.viewer);
+    for (const q of [list[k + 1], list[k - 1]]) if (q) { const im = new Image(); im.decoding = 'async'; im.src = src(q); }
+    const p = S.photos.find(x => x.id === S.viewer); if (p && S.real && dl) blobOf(p).catch(() => {});
+  }
+  if (!S.real || !dl || S.tab !== 'ph' || pfBusy) return;
+  clearTimeout(pfTimer);
+  pfTimer = setTimeout(async () => {
+    pfBusy = true;
+    try { for (const p of received().filter(unsaved).slice(0, 8)) { if (S.tab !== 'ph') break; await blobOf(p).catch(() => {}); } } finally { pfBusy = false; }
+  }, 1800);
 }
 
 async function boot() {

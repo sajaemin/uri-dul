@@ -115,11 +115,15 @@ try {
     const png = await A.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#ff6f98'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.font = '40px sans-serif'; g.fillText('우리 둘', 90, 135); return c.toDataURL('image/png').split(',')[1]; });
     await A.setInputFiles('#file', { name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
     await A.locator('[data-act=seg][data-v=out]').click();
-    await A.locator('.tile').first().waitFor();
+    await A.locator('.grid:not(.upq) .tile').first().waitFor({ timeout: 30000 });
+    await A.locator('.upq').waitFor({ state: 'detached' });
     await tab(B, 'ph');
     await B.locator('.tile .tb', { hasText: 'NEW' }).first().waitFor();
     await B.locator('.tile').first().click();
-    await B.waitForFunction(() => { const i = document.querySelector('.ov .pic img'); return i && i.complete && i.naturalWidth > 0; });
+    await B.waitForFunction(() => { const i = document.querySelector('.ov .pic img.hi'); return i && i.complete && i.naturalWidth > 0; });
+    // the grid shows the small copy, the viewer the full photo
+    const [small, full] = await B.evaluate(() => [document.querySelector('.grid .tile img').getAttribute('src'), document.querySelector('.ov .pic img.hi').getAttribute('src')]);
+    if (!small || small === full) throw new Error('no small copy was made');
     await shot(B, '05-B-photo');
     await B.click('[data-act=close]');
   });

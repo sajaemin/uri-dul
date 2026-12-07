@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
   // how far along to the next 100-day mark
   const nextHundred = Math.ceil(dayNo / 100) * 100 || 100;
   const progress = { label: `${nextHundred.toLocaleString('ko-KR')}일`, left: nextHundred - dayNo, pct: Math.round(((dayNo - (nextHundred - 100)) / 100) * 100) / 100 };
-  const cover = typeof main.cover?.url === 'string' && main.cover.url.startsWith('https://') ? main.cover.url : null;
+  const cv = typeof main.cover?.thumb === 'string' && main.cover.thumb.startsWith('https://') ? main.cover.thumb : main.cover?.url; // the small copy loads much faster in the widget
+  const cover = typeof cv === 'string' && cv.startsWith('https://') ? cv : null;
 
   // the yard: things bought since the two connected, the theme, and each character's stage (kept up to date by the app)
   const since = c.partner && c.partner_joined_at ? Date.parse(c.partner_joined_at) : null;

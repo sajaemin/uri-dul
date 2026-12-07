@@ -4,8 +4,18 @@ const CACHE = 'ud-app';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+// photos (signed links that never change) come from the phone's own copy after the first time
+const PHOTOS = 'ud-photos-v1', PHOTO_KEEP = 500;
+async function photo(req) {
+  const c = await caches.open(PHOTOS), hit = await c.match(req.url);
+  if (hit) return hit;
+  const res = await fetch(req.url, {mode: 'cors', credentials: 'omit'});
+  if (res.ok) { await c.put(req.url, res.clone()).catch(() => {}); c.keys().then(ks => { for (let i = 0; i < ks.length - PHOTO_KEEP; i++) c.delete(ks[i]); }).catch(() => {}); }
+  return res;
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.method === 'GET' && req.url.includes('/storage/v1/object/sign/photos/')) { e.respondWith(photo(req).catch(() => fetch(req))); return; }
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith((async () => {
     try {

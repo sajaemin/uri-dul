@@ -151,7 +151,7 @@
       upload: async blob => {
         const type = blob.type || 'image/jpeg';
         const path = `${cid}/${rid()}.${extOf(type)}`;
-        const up = await sb.storage.from('photos').upload(path, blob, {contentType: type, upsert: false});
+        const up = await sb.storage.from('photos').upload(path, blob, {contentType: type, upsert: false, cacheControl: '31536000'}); // files never change: let phones keep them
         if (up.error) throw err(up.error, /exceed|size/i.test(up.error.message) ? 'quota_exceeded' : 'unavailable');
         const s = await sb.storage.from('photos').createSignedUrl(path, 315360000);
         if (s.error) throw err(s.error);
