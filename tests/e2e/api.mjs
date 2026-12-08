@@ -121,6 +121,12 @@ try {
   const wr = await fetch(`${URL0}/functions/v1/widget?t=${wt}`);
   const wj = wr.ok ? await wr.json() : {};
   ok(wj.ready && wj.me === '테스트B' && wj.partner === '테스트A' && wj.days > 600, `the widget summary works without signing in (${wr.status}, ${wj.days} days)`);
+  // the widget's '새 사진' counts photos B has not looked at yet, not photos B has not saved
+  await doc(A, 'photos', 'wph1', { from: 'me', at: Date.now(), url: 'https://example.com/x.jpg', savedBy: {} });
+  const n1 = (await (await fetch(`${URL0}/functions/v1/widget?t=${wt}`)).json()).newPhotos;
+  await doc(B, 'seen', 'partner', { photosAt: Date.now() + 1000 });
+  const n2 = (await (await fetch(`${URL0}/functions/v1/widget?t=${wt}`)).json()).newPhotos;
+  ok(n1 >= 1 && n2 === 0, `the widget's new photos clear once B has looked (${n1} then ${n2})`);
   ok((await fetch(`${URL0}/functions/v1/widget?t=AAAAAAAAAAAAAAAAAAAAAAAA`)).status === 404, 'an unknown widget key gets nothing');
   const wt2 = (await rpc(B, 'widget_token', { p_reset: true })).data;
   ok(wt2 !== wt && (await fetch(`${URL0}/functions/v1/widget?t=${wt}`)).status === 404, 'resetting the widget key stops the old one');

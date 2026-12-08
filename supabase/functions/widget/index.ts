@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const other: Role = role === 'me' ? 'partner' : 'me';
   const today = todayKST();
 
-  const { data: rows } = await admin.from('docs').select('coll, id, data').eq('couple_id', c.id).in('coll', ['couple', 'events', 'moods', 'answers', 'letters', 'photos', 'yard', 'yardcfg', 'stages']);
+  const { data: rows } = await admin.from('docs').select('coll, id, data').eq('couple_id', c.id).in('coll', ['couple', 'events', 'moods', 'answers', 'letters', 'photos', 'yard', 'yardcfg', 'stages', 'seen']);
   const docs = rows ?? [];
   const main = docs.find((d) => d.coll === 'couple' && d.id === 'main')?.data as any;
   if (!main?.start) return json({ ready: false, message: '앱에서 우리 정보를 먼저 넣어 주세요' });
@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
 
   const mood = (r: Role) => { const m = docs.find((d) => d.coll === 'moods' && d.id === `${today}_${r}`)?.data as any; const mo = m && MOODS[m.m]; return mo ? { emoji: mo[0], label: mo[1], note: m.note || '' } : null; };
   const answered = (r: Role) => docs.some((d) => d.coll === 'answers' && d.id === `${today}_${r}`);
-  const newPhotos = docs.filter((d) => d.coll === 'photos' && (d.data as any).from === other && !((d.data as any).savedBy || {})[role]).length;
+  // same rule as the app: new = from the other person, not saved yet, and newer than the last time I looked at 사진함
+  const seenAt = Number((docs.find((d) => d.coll === 'seen' && d.id === role)?.data as any)?.photosAt) || 0;
+  const newPhotos = docs.filter((d) => d.coll === 'photos' && (d.data as any).from === other && !((d.data as any).savedBy || {})[role] && (Number((d.data as any).at) || 0) > seenAt).length;
   const letters = docs.filter((d) => d.coll === 'letters' && (d.data as any).from === other);
   const unread = letters.filter((d) => (d.data as any).openAt <= today && !(d.data as any).readAt).length;
   const sealed: string[] = []; // letters not open yet stay a secret until their day
