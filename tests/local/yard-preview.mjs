@@ -21,6 +21,7 @@ let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
 const docs = {
   'couple/main': { autoAnniv: true, me: { name: '재민', birthday: '1997-05-21' }, partner: { name: '은지', birthday: '1998-11-28' }, start: '2025-03-14' },
 };
+if (process.env.THEME) { docs['yardcfg/main'] = { theme: process.env.THEME }; docs['yard/theme'] = { k: 'th_' + process.env.THEME, e: '🌸', name: 'theme', price: 0, cat: 'theme', by: 'me', at: 1 }; }
 keys.forEach((k, i) => { docs[`yard/t${i}`] = { k, e: '🌷', name: k, price: 1, cat: '', placed: true, x: Math.round(8 + rnd() * 84), y: Math.round(26 + rnd() * 70), by: 'me', at: 1764000000000 + i }; });
 const b = await chromium.launch();
 const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });

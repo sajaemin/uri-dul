@@ -82,6 +82,7 @@ function toHTML(node, css, acc, parentDir = 'column') {
 async function render(family, dark, data, param) {
   const h = harness(dark, data, family, param, duoPng, coverPng);
   const code = src.replace('__WIDGET_URL__', 'https://x/functions/v1/widget?t=K').replace('__APP_URL__', 'https://app/');
+  if (process.env.HOUR) { const hh = +process.env.HOUR; Date.prototype.getUTCHours = function () { return (hh + 15) % 24; }; }
   const fn = new Function(...Object.keys(h.env), 'DUO', 'COVER', `return (async () => {${code}})()`);
   await fn(...Object.values(h.env), duoPng, coverPng);
   const w = h.get(), [W, H] = SIZES[family], acc = family.startsWith('accessory');

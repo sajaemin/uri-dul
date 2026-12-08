@@ -1086,9 +1086,7 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .yard.tod-night .ysky::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1px,transparent 1.5px),radial-gradient(circle,#fffbe0 .8px,transparent 1.2px);background-size:31px 17px,19px 23px;background-position:0 0,9px 6px;opacity:.8;animation:twk 3.5s ease-in-out infinite alternate}
 @keyframes twk{to{opacity:.45}}
 .yard.tod-night .ydeco .ycl{opacity:.18}
-.yard.tod-night .yplot{filter:brightness(.72) saturate(.85) hue-rotate(-8deg)}
-.yard.tod-night .yi:not(.nglow):not(.sky){filter:brightness(.86) saturate(.9)}
-.yard.tod-eve .yplot{filter:sepia(.12) saturate(1.05)}
+.yard.tod-night .yi:not(.nglow):not(.sky){filter:brightness(.92)}
 .yi.nglow::before{content:'';position:absolute;left:-40%;right:-40%;top:-30%;bottom:-20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.55),rgba(255,236,170,0));z-index:-1;animation:dglow 2.6s ease-in-out infinite;pointer-events:none}
 .yi.nglow svg{filter:drop-shadow(0 0 6px #ffe9a8) brightness(1.06)}
 .yflies{position:absolute;inset:20% 0 0;z-index:110;pointer-events:none}
@@ -1104,6 +1102,22 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 @keyframes flap{to{transform:scaleY(.4)}}
 @media(prefers-reduced-motion:reduce){.yflies i,.ybirds i,.yi.nglow::before,.yard.tod-night .ysky::after{animation:none!important}}
 .yfood.held{filter:drop-shadow(0 12px 8px rgba(90,43,64,.28));transition:none;scale:1.12}
+
+/* night: each theme's lawn in deep, saturated moonlit colours (not a grey wash) */
+.yard.tod-night{--g1:#5f9a78;--g2:#558e6e;--ge:#3a6853;--gf:#3d5c66;--fence:#e3def3}
+.yard.th-sakura.tod-night{--g1:#9c6c8c;--g2:#916283;--ge:#6a4463;--gf:#4a4768}
+.yard.th-autumn.tod-night{--g1:#a58a5c;--g2:#9a7f52;--ge:#6d5838;--gf:#4d4a5f}
+.yard.th-beach.tod-night{--g1:#b9a57c;--g2:#ad9970;--ge:#806d4d;--gf:#3d5a74}
+.yard.th-snow.tod-night{--g1:#c3cee6;--g2:#b6c2dd;--ge:#8a98bb;--gf:#6676a1}
+.yard.th-candy.tod-night{--g1:#a387ba;--g2:#977bae;--ge:#6c5489;--gf:#4e4a79}
+.yard.th-night.tod-night{--g1:#4f8a77;--g2:#467e6c;--ge:#2c5a4c;--gf:#34525e}
+.yard.tod-night .yplot .ysoil{fill:#5b4c5e}
+.yard.tod-night .yplot .ystone{fill:#eeeaf6;stroke:#b9b2cf;opacity:.72}
+.yard.tod-night .yplot .yhill1{fill:#3f5a70;opacity:.8}.yard.tod-night .yplot .yhill2{fill:var(--g2);opacity:.9}
+.yard.tod-night .yplot .ytrees{fill:#2f4a5c;opacity:.8}
+.yard.tod-night .yplot .ytuft{opacity:.7}
+.ymoon{position:absolute;left:0;right:0;top:14%;bottom:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 62% 52% at 50% 60%,rgba(255,248,220,.16),rgba(255,248,220,0) 70%)}
+.yeve{position:absolute;left:0;right:0;top:14%;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,160,120,.22),rgba(255,190,150,.1));mix-blend-mode:multiply}
 </style>
 </head>
 <body>
@@ -2436,7 +2450,7 @@ function vYard(big) {
   const who = ['me', 'partner'].filter(w => w === S.who || paired());
   const HH = 'M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z';
   return `<div class="yard th-${th} tod-${tod}${big ? ' big' : ''}${S.yedit && big ? ' edit' : ''}" aria-label="우리 마당"><span class="ysky" aria-hidden="true"></span>${tod === 'night' ? '<span class="yflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : tod === 'day' ? '<span class="ybirds" aria-hidden="true"><i></i><i></i></span>' : ''}
-  <svg class="ydeco" viewBox="0 0 360 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="ycl" fill="#fff"><ellipse cx="58" cy="26" rx="26" ry="9"/><ellipse cx="76" cy="20" rx="16" ry="11"/><ellipse cx="300" cy="22" rx="24" ry="8"/><ellipse cx="316" cy="17" rx="13" ry="9"/></g><g class="floaty" fill="#ff9fbb"><path transform="translate(150 14) scale(.5)" d="${HH}"/><path transform="translate(226 22) scale(.36)" d="${HH}" opacity=".75"/></g></svg>${yplotSVG()}
+  <svg class="ydeco" viewBox="0 0 360 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="ycl" fill="#fff"><ellipse cx="58" cy="26" rx="26" ry="9"/><ellipse cx="76" cy="20" rx="16" ry="11"/><ellipse cx="300" cy="22" rx="24" ry="8"/><ellipse cx="316" cy="17" rx="13" ry="9"/></g><g class="floaty" fill="#ff9fbb"><path transform="translate(150 14) scale(.5)" d="${HH}"/><path transform="translate(226 22) scale(.36)" d="${HH}" opacity=".75"/></g></svg>${yplotSVG()}${tod === 'night' ? '<span class="ymoon" aria-hidden="true"></span>' : tod === 'eve' ? '<span class="yeve" aria-hidden="true"></span>' : ''}
   ${Math.min(sa, sb) >= 7 ? '<span class="yrain" aria-hidden="true"></span>' : ''}${th === 'snow' ? '<span class="ysnow" aria-hidden="true"></span>' : th === 'night' ? '<span class="ystars" aria-hidden="true"></span>' : th === 'sakura' ? '<span class="ypetal" aria-hidden="true"></span>' : th === 'autumn' ? '<span class="ypetal yleaf" aria-hidden="true"></span>' : ''}
   ${items.map(y => { const it = ITEM[y.k], sp = spotOf(y, th), x0 = Math.min(96, Math.max(4, Number(sp.x) || 50)), raw = Math.min(97, Math.max(4, Number(sp.y) || 80)), y0 = it.cat === 'sky' ? Math.min(raw, 15) : Math.max(raw, 24);
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;

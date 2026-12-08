@@ -67,6 +67,15 @@ const YC = {
   candy: ['#e7e0f3', '#fbf3fa', '#f3dee8', '#dee9f2', '#d8bfd0', '#efe8f5', '#ffffff'],
   night: ['#2e2f63', '#5d4f92', '#4f8a77', '#467e6c', '#2c5a4c', '#34525e', '#d9d4ee'],
 };
+// after dark each lawn keeps its own colour, just deeper (same as the app), instead of a grey wash
+const YN = {
+  spring: ['#5f9a78', '#558e6e', '#3a6853', '#3d5c66', '#e3def3'],
+  sakura: ['#9c6c8c', '#916283', '#6a4463', '#4a4768', '#e3def3'],
+  autumn: ['#a58a5c', '#9a7f52', '#6d5838', '#4d4a5f', '#e3def3'],
+  beach: ['#b9a57c', '#ad9970', '#806d4d', '#3d5a74', '#e3def3'],
+  snow: ['#c3cee6', '#b6c2dd', '#8a98bb', '#6676a1', '#e3def3'],
+  candy: ['#a387ba', '#977bae', '#6c5489', '#4e4a79', '#e3def3'],
+};
 const SKYK = 0.62; // sky things are far away: drawn smaller
 const YSIZE = { tulip: 30, daisy: 26, sunf: 54, rose: 30, hibis: 34, hyac: 28, blossom: 36, lotus: 32, clover: 24, maple: 28, mush: 26, pot: 36, cactus: 46, bamboo: 84, tree: 100, pine: 110, palm: 110, xmas: 96, lily: 36, cosmos: 40, lavender: 36, succ: 28, bush: 48, berry: 48, bed: 66, apple: 100, cherrytree: 110, dandelion: 24, grass: 30, pansy: 30, hydrangea: 44, bonsai: 34, stump: 40, ball: 24, bball: 26, yoyo: 26, dart: 52, skate: 44, pinata: 48, bike: 66, parasol: 76, canoe: 76, slide: 90, tent: 86, carousel: 106, ferris: 126, coaster: 122, hoop: 42, bubbles: 46, sandbox: 74, seesaw: 90, swing: 92, pool: 86, hammock: 90, tramp: 86, drum: 36, toypiano: 44, sled: 50, rockinghorse: 54, hoopnet: 96, bouncy: 98, candle: 22, books: 30, gift: 32, log: 46, bell: 42, pumpkin: 40, chair: 52, teddy: 38, lantern: 40, basket: 34, post: 60, snowman: 68, bath: 72, sofa: 72, car: 78, camp: 88, fountain: 84, hut: 100, house: 118, castle: 128, birdhouse: 66, sign: 62, mat: 84, bench: 74, garland: 86, lamp: 86, teaset: 62, cart: 74, well: 78, pond: 90, arch: 98, bridge: 98, windmill: 122, campfire: 48, scarecrow: 80, vending: 76, icecart: 82, busstop: 86, gazebo: 102, greenhouse: 100, flowershop: 104, cafe: 110, lighthouse: 118, clocktower: 122, ladybug: 20, snail: 22, bee: 22, bfly: 26, frog: 28, chick: 26, hamster: 26, duck: 34, turtle: 36, squirrel: 34, hedgehog: 32, penguin: 42, bunny: 40, fox: 46, dog: 48, cat: 42, panda: 64, unicorn: 66, pig: 46, owl: 36, puppy2: 42, kitten: 40, koala: 46, sheep: 56, otter: 42, raccoon: 46, seal: 56, deer: 62, parrot: 34, quokka: 40, ducklings: 52, tiger: 52, capybara: 58, dino: 60, sparkle: 26, cloud: 66, star: 32, suncloud: 66, shoot: 52, dove: 36, fire: 66, sun: 72, planet: 62, moon: 62, rocket: 62, ufo: 70, rainbow: 96, plane: 32, birds: 52, hballoons: 56, jelly: 46, comet: 62, hotair: 78, airship: 86, fireflies: 48, moonrabbit: 64, skywhale: 96, kite: 58, balloon: 52 }; // the same sizes as the app's shop
 const CSIZE = { flower: 28, play: 36, home: 34, pet: 30, sky: 30 };
@@ -75,7 +84,7 @@ async function drawYard(Y, W, H) {
   // Mirrors the app's yard: same sky band, rainbow, clouds, plot shape, stripes, fence, sizes and depth.
   // evening and night like the app: after 7pm the sky turns dark and starry
   const hr = (new Date().getUTCHours() + 9) % 24, night = Y.theme === 'night' || hr >= 19 || hr < 5;
-  const k = 3, dc = new DrawContext(), c0 = YC[Y.theme] || YC.spring, c = night && Y.theme !== 'night' ? [YC.night[0], YC.night[1], ...c0.slice(2)] : c0;
+  const k = 3, dc = new DrawContext(), c0 = YC[Y.theme] || YC.spring, c = night && Y.theme !== 'night' ? [YC.night[0], YC.night[1], ...(YN[Y.theme] || YN.spring)] : c0;
   dc.size = new Size(W * k, H * k); dc.opaque = true; dc.respectScreenScale = false;
   const PX = x => x / 360 * W * k, PY = y => y / 260 * H * k, P = (x, y) => new Point(PX(x), PY(y));
   const u = Math.max(0.62, W / 330); // the app's yard is about 330pt wide; sizes follow width like it does
@@ -130,7 +139,7 @@ async function drawYard(Y, W, H) {
   for (let x = 52; x <= 308; x += 13) dc.fillRect(new Rect(PX(x - 2), PY(x % 39 === 0 ? 20 : 22), PX(4), PY(x % 39 === 0 ? 20 : 18)));
   dc.fillRect(new Rect(PX(48), PY(26), PX(264), PY(3))); dc.fillRect(new Rect(PX(48), PY(33), PX(264), PY(3)));
   ['#f3b6c4', '#ffffff', '#f4d79a', '#d6c4f0'].forEach((col, j) => { dc.setFillColor(new Color(col)); for (let i = j; i < 26; i += 4) dc.fillEllipse(new Rect(PX(54 + i * 10 + (i % 2) * 3 - 1.6), PY(41 - 1.6), PX(3.2), PY(3.2))); });
-  if (night) { dc.setFillColor(new Color('#1e2550', Y.theme === 'night' ? 0.12 : 0.26)); dc.fillRect(new Rect(0, band, W * k, H * k)); }
+  if (night) { dc.setFillColor(new Color('#1e2550', 0.08)); dc.fillRect(new Rect(0, band, W * k, H * k)); }
 
   // a moment in the yard: widgets cannot move, so each refresh shows the two of them doing something
   // animal friends have wandered somewhere new each time the widget refreshes
