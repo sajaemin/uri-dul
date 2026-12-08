@@ -73,7 +73,9 @@ const CSIZE = { flower: 28, play: 36, home: 34, pet: 30, sky: 30 };
 function hexMix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 async function drawYard(Y, W, H) {
   // Mirrors the app's yard: same sky band, rainbow, clouds, plot shape, stripes, fence, sizes and depth.
-  const k = 3, dc = new DrawContext(), c = YC[Y.theme] || YC.spring, night = Y.theme === 'night';
+  // evening and night like the app: after 7pm the sky turns dark and starry
+  const hr = (new Date().getUTCHours() + 9) % 24, night = Y.theme === 'night' || hr >= 19 || hr < 5;
+  const k = 3, dc = new DrawContext(), c0 = YC[Y.theme] || YC.spring, c = night && Y.theme !== 'night' ? [YC.night[0], YC.night[1], ...c0.slice(2)] : c0;
   dc.size = new Size(W * k, H * k); dc.opaque = true; dc.respectScreenScale = false;
   const PX = x => x / 360 * W * k, PY = y => y / 260 * H * k, P = (x, y) => new Point(PX(x), PY(y));
   const u = Math.max(0.62, W / 330); // the app's yard is about 330pt wide; sizes follow width like it does
@@ -118,10 +120,17 @@ async function drawYard(Y, W, H) {
     const pth = new Path(); pth.addLines(poly.map(([x, y]) => P(x, y))); pth.closeSubpath(); dc.addPath(pth); dc.fillPath();
   }
   const shine = new Path(); shine.move(P(40, 232)); shine.addQuadCurve(P(320, 232), P(180, 262)); dc.addPath(shine); dc.setStrokeColor(new Color('#ffffff', 0.25)); dc.setLineWidth(PY(3)); dc.strokePath();
+  // stepping stones up the middle, as in the app
+  for (const [x, y, rx, ry] of [[180, 241, 17, 5.6], [190, 222, 15, 5], [179, 204, 13.6, 4.6], [188, 188, 12.4, 4.2], [180, 173, 11.2, 3.8], [187, 160, 10.2, 3.4], [181, 148, 9.2, 3.1], [186, 137, 8.4, 2.8]]) {
+    dc.setFillColor(new Color('#000000', 0.06)); dc.fillEllipse(new Rect(PX(x - rx), PY(y - ry + 1.4), PX(2 * rx), PY(2 * ry)));
+    dc.setFillColor(new Color('#fffaf3', 0.82)); dc.fillEllipse(new Rect(PX(x - rx), PY(y - ry), PX(2 * rx), PY(2 * ry)));
+  }
   // picket fence along the back
   dc.setFillColor(new Color(c[6], 0.95));
   for (let x = 52; x <= 308; x += 13) dc.fillRect(new Rect(PX(x - 2), PY(x % 39 === 0 ? 20 : 22), PX(4), PY(x % 39 === 0 ? 20 : 18)));
   dc.fillRect(new Rect(PX(48), PY(26), PX(264), PY(3))); dc.fillRect(new Rect(PX(48), PY(33), PX(264), PY(3)));
+  ['#f3b6c4', '#ffffff', '#f4d79a', '#d6c4f0'].forEach((col, j) => { dc.setFillColor(new Color(col)); for (let i = j; i < 26; i += 4) dc.fillEllipse(new Rect(PX(54 + i * 10 + (i % 2) * 3 - 1.6), PY(41 - 1.6), PX(3.2), PY(3.2))); });
+  if (night) { dc.setFillColor(new Color('#1e2550', Y.theme === 'night' ? 0.12 : 0.26)); dc.fillRect(new Rect(0, band, W * k, H * k)); }
 
   // a moment in the yard: widgets cannot move, so each refresh shows the two of them doing something
   // animal friends have wandered somewhere new each time the widget refreshes

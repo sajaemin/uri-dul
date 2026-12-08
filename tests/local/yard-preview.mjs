@@ -24,6 +24,7 @@ const docs = {
 keys.forEach((k, i) => { docs[`yard/t${i}`] = { k, e: '🌷', name: k, price: 1, cat: '', placed: true, x: Math.round(8 + rnd() * 84), y: Math.round(26 + rnd() * 70), by: 'me', at: 1764000000000 + i }; });
 const b = await chromium.launch();
 const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+if (process.env.HOUR) await ctx.addInitScript(h => { const real = Date.now.bind(Date); const now = real(), d = new Date(now + 9 * 3600e3); d.setUTCHours(+h, 10, 0, 0); const off = d.getTime() - 9 * 3600e3 - now; Date.now = () => real() + off; }, process.env.HOUR);
 await ctx.addInitScript(s => { Object.defineProperty(navigator, 'standalone', { get: () => true }); localStorage.setItem('mock-udb', JSON.stringify({ docs: s, info: { couple_id: 'c1', code: 'K7QM2D', role: 'me', rc: 'RCAB12CD', partner_joined: true } })); localStorage.setItem('ud-tab', 'grow'); }, docs);
 const p = await ctx.newPage(); p.on('pageerror', e => console.log('error', e.message));
 await p.goto('http://127.0.0.1:8792/#grow'); await p.waitForTimeout(1500);
@@ -31,6 +32,7 @@ const yard = p.locator('.yard.big');
 const shotY = async f => { await p.evaluate(() => { const y = document.querySelector('.yard.big'); window.scrollTo(0, y.getBoundingClientRect().top + window.scrollY - 120); }); await p.waitForTimeout(300); await yard.screenshot({ path: path.join(out, f) }); };
 await shotY('before.png'); //({ path: path.join(out, 'before.png') });
 await p.click('[data-act=yedit]'); await p.click('[data-act=y-tidy]'); await p.click('.yedit-bar [data-act=yedit]').catch(() => p.click('[data-act=yedit]')); await p.waitForTimeout(1200);
+console.log('sun shown', await p.locator('.yard.big .yi[title="해"]').count(), 'edit?', await p.locator('.yard.edit').count(), 'tod', await p.evaluate(() => document.querySelector('.yard.big').className));
 await shotY('after.png');
 await b.close(); srv.close();
 console.log('wrote', out);

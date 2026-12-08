@@ -842,7 +842,7 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .ytools .btn{padding-left:8px;padding-right:8px}
 
 /* food on the lawn and eating */
-.yfood{position:absolute;width:1em;height:1em;transform:translate(-50%,-88%);pointer-events:none;filter:drop-shadow(0 2px 1.5px rgba(60,40,50,.18))}
+.yfood{position:absolute;width:1em;height:1em;transform:translate(-50%,-88%);pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 2px 1.5px rgba(60,40,50,.18))}
 .yfood svg,.yfood .femo{position:absolute;left:0;top:0;width:1em;height:1em}
 .yfood .femo{font-size:.62em;width:auto;height:auto;left:50%;top:18%;transform:translateX(-50%)}
 .yfood .fdish{transform:translateY(-16%) scale(.8);transform-origin:50% 92%;transition:transform .25s}
@@ -1068,6 +1068,42 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .upq .upl{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.9);font-size:11px;font-weight:700;color:#8a5a6a}
 .upq .up-up::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:upsh 1.2s linear infinite}
 @keyframes upsh{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* the yard scene */
+.yplot .yhill1{fill:var(--g2);opacity:.55}
+.yplot .yhill2{fill:var(--g1);opacity:.85}
+.yplot .ytrees{fill:var(--ge);opacity:.55}
+.yplot .ysoil{fill:#d9bfa3}
+.yard.th-snow .yplot .ysoil{fill:#cfd8e6}.yard.th-beach .yplot .ysoil{fill:#e3cfa4}.yard.th-candy .yplot .ysoil{fill:#e7cfe0}.yard.th-night .yplot .ysoil{fill:#3d4766}
+.yplot .ytuft{stroke:var(--ge);stroke-width:1.1;stroke-linecap:round;fill:none;opacity:.55}
+.yplot .ystone{fill:#fffaf3;stroke:#e6d9cc;stroke-width:.6;opacity:.82}
+.yard.th-beach .yplot .ystone{fill:#fff;opacity:.6}.yard.th-snow .yplot .ystone{fill:#e8eef6}
+.yplot .yfence path,.yplot .yfence rect{stroke:#d9cbc6;stroke-width:.5}
+.ysky{position:absolute;left:0;right:0;top:0;height:19%;z-index:0;pointer-events:none;transition:background 1s}
+.yard.tod-dawn .ysky{background:linear-gradient(180deg,#f9d9c9cc,#fbe9e0aa 70%,transparent)}
+.yard.tod-eve .ysky{background:linear-gradient(180deg,#e8b9cdcc,#f6cdb2b3 65%,transparent)}
+.yard.tod-night .ysky{background:linear-gradient(180deg,#2f3366,#5a4f8e 75%,#6a5f9a)}
+.yard.tod-night .ysky::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1px,transparent 1.5px),radial-gradient(circle,#fffbe0 .8px,transparent 1.2px);background-size:31px 17px,19px 23px;background-position:0 0,9px 6px;opacity:.8;animation:twk 3.5s ease-in-out infinite alternate}
+@keyframes twk{to{opacity:.45}}
+.yard.tod-night .ydeco .ycl{opacity:.18}
+.yard.tod-night .yplot{filter:brightness(.72) saturate(.85) hue-rotate(-8deg)}
+.yard.tod-night .yi:not(.nglow):not(.sky){filter:brightness(.86) saturate(.9)}
+.yard.tod-eve .yplot{filter:sepia(.12) saturate(1.05)}
+.yi.nglow::before{content:'';position:absolute;left:-40%;right:-40%;top:-30%;bottom:-20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.55),rgba(255,236,170,0));z-index:-1;animation:dglow 2.6s ease-in-out infinite;pointer-events:none}
+.yi.nglow svg{filter:drop-shadow(0 0 6px #ffe9a8) brightness(1.06)}
+.yflies{position:absolute;inset:20% 0 0;z-index:110;pointer-events:none}
+.yflies i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6a8;box-shadow:0 0 8px 3px rgba(255,240,150,.7);animation:fly1 7s ease-in-out infinite}
+.yflies i:nth-child(1){left:14%;top:30%}.yflies i:nth-child(2){left:78%;top:22%;animation-delay:-2s;animation-duration:9s}.yflies i:nth-child(3){left:40%;top:60%;animation-delay:-4s}.yflies i:nth-child(4){left:88%;top:70%;animation-delay:-1s;animation-duration:8s}.yflies i:nth-child(5){left:24%;top:78%;animation-delay:-5s;animation-duration:10s}.yflies i:nth-child(6){left:62%;top:40%;animation-delay:-3s}
+@keyframes fly1{0%,100%{transform:translate(0,0);opacity:.2}25%{opacity:1}50%{transform:translate(18px,-14px);opacity:.5}75%{transform:translate(-10px,-24px);opacity:1}}
+.ybirds{position:absolute;left:0;right:0;top:2%;height:14%;z-index:0;pointer-events:none;overflow:hidden}
+.ybirds i{position:absolute;left:-10%;top:30%;width:12px;height:6px;animation:birdgo 22s linear infinite}
+.ybirds i::before,.ybirds i::after{content:'';position:absolute;top:0;width:7px;height:6px;border-top:1.6px solid #a08a92;border-radius:50% 50% 0 0;animation:flap .5s ease-in-out infinite alternate}
+.ybirds i::before{left:0;transform-origin:100% 100%}.ybirds i::after{right:0;transform-origin:0 100%}
+.ybirds i:nth-child(2){top:60%;animation-delay:-1.4s;transform:scale(.75)}
+@keyframes birdgo{0%{left:-8%}45%,100%{left:108%}}
+@keyframes flap{to{transform:scaleY(.4)}}
+@media(prefers-reduced-motion:reduce){.yflies i,.ybirds i,.yi.nglow::before,.yard.tod-night .ysky::after{animation:none!important}}
+.yfood.held{filter:drop-shadow(0 12px 8px rgba(90,43,64,.28));transition:none;scale:1.12}
 </style>
 </head>
 <body>
@@ -1247,6 +1283,7 @@ const W = {
   yard: (id, d) => guard(async () => { if (db) await db.doc('yard/' + id).set(d); else { S.yard = [...S.yard.filter(x => x.id !== id), {...d, id}]; render(); } }),
   yardUpd: (id, d) => guard(async () => { S.yard = S.yard.map(x => x.id === id ? {...x, ...d} : x); render(); if (db) await db.doc('yard/' + id).update(d); }),
   ycfg: d => guard(async () => { S.ycfg = d; render(); if (db) await db.doc('yardcfg/main').set(d); }),
+  feedMove: (id, x, y) => guard(async () => { S.feeds = S.feeds.map(f => f.id === id ? {...f, x, y} : f); render(); if (db) await db.doc('feeds/' + id).update({x, y}); }),
   feedEat: id => guard(async () => { S.feeds = S.feeds.map(f => f.id === id ? {...f, eaten: true, eatenAt: Date.now()} : f); if (db) await db.doc('feeds/' + id).update({eaten: true, eatenAt: Date.now()}); }),
   feedIt: (id, d) => guard(async () => { S.feeds = [...S.feeds, {...d, id}]; render(); if (db) await db.doc('feeds/' + id).set(d); }),
   drop: (id, d) => guard(async () => { S.drops = [...S.drops.filter(x => x.id !== id), {...d, id}]; if (db) await db.doc('drops/' + id).set(d); }),
@@ -2358,26 +2395,53 @@ function skyShows(k) {
   const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(), night = yTheme() === 'night' || h >= 19 || h < 6;
   return NIGHT_SKY.has(k) ? night : DAY_SKY.has(k) ? !night : true;
 }
+// the yard scene: hills and a row of trees behind the fence, a lawn with soft light, mowing stripes, grass tufts,
+// little flowers and a stepping-stone path, a picket fence with flowers at its foot, and the soil edge of the plot
 function yplotSVG() {
   const id = 'ys' + (++yplotN), P = 'M46 50Q42 38 58 38H302Q318 38 314 50L351 230Q355 250 334 250H26Q5 250 9 230Z';
-  const posts = []; for (let x = 52; x <= 308; x += 13) posts.push(`<rect x="${x - 2}" y="${x % 39 === 0 ? 20 : 22}" width="4" height="${x % 39 === 0 ? 20 : 18}" rx="2"/>`);
-  return `<svg class="yplot" viewBox="0 0 360 260" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="15" height="30" style="fill:var(--g2)"/></pattern></defs>
-  <path d="${P}" transform="translate(0 9)" style="fill:var(--ge)"/><path d="${P}" style="fill:var(--g1)"/><path d="${P}" fill="url(#${id})" opacity=".55"/>
-  <path d="M40 232Q180 262 320 232" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
-  <g style="fill:var(--fence)" opacity=".95">${posts.join('')}<rect x="48" y="26" width="264" height="3" rx="1.5"/><rect x="48" y="33" width="264" height="3" rx="1.5"/></g></svg>`;
+  let pick = ''; for (let x = 50; x <= 310; x += 11) pick += `<path d="M${x - 2.6} 40V${x % 33 === 6 ? 19 : 22}l2.6-3 2.6 3V40z"/>`;
+  const rnd = n => { let h = 2166136261; for (const c of String(n)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 1000) / 1000; };
+  let tufts = '', dots = '';
+  for (let i = 0; i < 34; i++) {
+    const y = 56 + rnd('y' + i) * 186, sp = 0.15 + (y - 50) / 200 * 0.85, x = 180 + (rnd('x' + i) - 0.5) * (270 + (y - 50) * 0.42), k = 0.6 + (y - 50) / 200 * 0.7;
+    if (Math.abs(x - 180) < 26 && y > 120) continue;
+    tufts += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(-2.4 * k).toFixed(1)} ${(-5 * k).toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}l0 ${(-6.4 * k).toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}l${(2.4 * k).toFixed(1)} ${(-5 * k).toFixed(1)}"/>`;
+    if (i % 3 === 0) dots += `<circle cx="${(x + 7 * k).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="${(1.3 * k).toFixed(1)}" fill="${['#fff', '#ffd0dc', '#fff1b8'][i % 9 / 3 | 0]}"/>`;
+  }
+  const stones = [[180, 241, 17, 5.6], [190, 222, 15, 5], [179, 204, 13.6, 4.6], [188, 188, 12.4, 4.2], [180, 173, 11.2, 3.8], [187, 160, 10.2, 3.4], [181, 148, 9.2, 3.1], [186, 137, 8.4, 2.8]]
+    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y + 1.4}" rx="${rx}" ry="${ry}" fill="#000" opacity=".06"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" class="ystone"/>`).join('');
+  const blooms = Array.from({length: 26}, (_, i) => { const x = 54 + i * 10 + (i % 2) * 3; return `<circle cx="${x}" cy="${41 + (i % 3) * 0.6}" r="${1.5 + (i % 2) * 0.5}" fill="${['#f3b6c4', '#fff', '#f4d79a', '#d6c4f0'][i % 4]}"/>`; }).join('');
+  return `<svg class="yplot" viewBox="0 0 360 260" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <pattern id="${id}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><rect width="22" height="44" style="fill:var(--g2)"/></pattern>
+    <radialGradient id="${id}l" cx="50%" cy="58%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></radialGradient>
+    <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset=".12" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}c"><path d="${P}"/></clipPath></defs>
+  <path d="M0 46Q36 24 84 33T178 29T272 32T360 25V62H0Z" class="yhill1"/><path d="M0 52Q50 36 110 44T220 40T360 42V64H0Z" class="yhill2"/>
+  <g class="ytrees">${[[18, 36, 9], [36, 33, 12], [330, 30, 11], [347, 35, 8], [304, 34, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/><rect x="${x - 1.4}" y="${y + r - 3}" width="2.8" height="7" rx="1"/>`).join('')}</g>
+  <path d="${P}" transform="translate(0 15)" class="ysoil"/><path d="${P}" transform="translate(0 8)" style="fill:var(--ge)"/>
+  <path d="${P}" style="fill:var(--g1)"/>
+  <g clip-path="url(#${id}c)"><rect width="360" height="260" fill="url(#${id})" opacity=".42"/><rect width="360" height="260" fill="url(#${id}l)"/><rect width="360" height="260" fill="url(#${id}h)"/>
+    <g class="ytuft">${tufts}</g>${dots}${stones}</g>
+  <path d="M40 232Q180 262 320 232" stroke="#fff" stroke-opacity=".28" stroke-width="3" fill="none"/>
+  <path d="M50 42.5H310" stroke="#000" stroke-opacity=".07" stroke-width="5"/>
+  <g style="fill:var(--fence)" class="yfence">${pick}<rect x="46" y="25" width="268" height="3.2" rx="1.6"/><rect x="46" y="33" width="268" height="3.2" rx="1.6"/></g>
+  <g>${blooms}</g></svg>`;
 }
+function todNow() { const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return yTheme() === 'night' ? 'night' : h >= 19 || h < 5 ? 'night' : h < 8 ? 'dawn' : h >= 17 ? 'eve' : 'day'; }
+const GLOW_AT_NIGHT = new Set(['lamp', 'lantern', 'candle', 'campfire', 'lighthouse', 'fireflies', 'cafe', 'house', 'hut', 'castle', 'flowershop', 'clocktower', 'busstop', 'vending', 'greenhouse', 'tent', 'camp']);
 function vYard(big) {
+  const tod = todNow();
   const th = yTheme(), sa = heartStage('me'), sb = heartStage('partner');
   const items = yardItems().filter(y => ITEM[y.k] && spotOf(y, th) && (S.yedit && big || ITEM[y.k].cat !== 'sky' || skyShows(y.k)));
   const who = ['me', 'partner'].filter(w => w === S.who || paired());
   const HH = 'M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z';
-  return `<div class="yard th-${th}${big ? ' big' : ''}${S.yedit && big ? ' edit' : ''}" aria-label="우리 마당">
+  return `<div class="yard th-${th} tod-${tod}${big ? ' big' : ''}${S.yedit && big ? ' edit' : ''}" aria-label="우리 마당"><span class="ysky" aria-hidden="true"></span>${tod === 'night' ? '<span class="yflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : tod === 'day' ? '<span class="ybirds" aria-hidden="true"><i></i><i></i></span>' : ''}
   <svg class="ydeco" viewBox="0 0 360 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="ycl" fill="#fff"><ellipse cx="58" cy="26" rx="26" ry="9"/><ellipse cx="76" cy="20" rx="16" ry="11"/><ellipse cx="300" cy="22" rx="24" ry="8"/><ellipse cx="316" cy="17" rx="13" ry="9"/></g><g class="floaty" fill="#ff9fbb"><path transform="translate(150 14) scale(.5)" d="${HH}"/><path transform="translate(226 22) scale(.36)" d="${HH}" opacity=".75"/></g></svg>${yplotSVG()}
   ${Math.min(sa, sb) >= 7 ? '<span class="yrain" aria-hidden="true"></span>' : ''}${th === 'snow' ? '<span class="ysnow" aria-hidden="true"></span>' : th === 'night' ? '<span class="ystars" aria-hidden="true"></span>' : th === 'sakura' ? '<span class="ypetal" aria-hidden="true"></span>' : th === 'autumn' ? '<span class="ypetal yleaf" aria-hidden="true"></span>' : ''}
   ${items.map(y => { const it = ITEM[y.k], sp = spotOf(y, th), x0 = Math.min(96, Math.max(4, Number(sp.x) || 50)), raw = Math.min(97, Math.max(4, Number(sp.y) || 80)), y0 = it.cat === 'sky' ? Math.min(raw, 15) : Math.max(raw, 24);
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;
     const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? SKYK : ydepth(yy)), pic = artSVG(y.k, '1em');
-    return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : !(S.yedit && big) ? ' toy' : ''}${USE[y.id] && Date.now() < USE[y.id].until ? ' using ' + USE[y.id].cls : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : !(S.yedit && big) ? ` data-act="play-it" data-v="${esc(y.id)}" role="button" aria-label="${esc(it.name)} 가지고 놀기"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
+    return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : !(S.yedit && big) ? ' toy' : ''}${USE[y.id] && Date.now() < USE[y.id].until ? ' using ' + USE[y.id].cls : ''}${tod === 'night' && GLOW_AT_NIGHT.has(y.k) ? ' nglow' : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : !(S.yedit && big) ? ` data-act="play-it" data-v="${esc(y.id)}" role="button" aria-label="${esc(it.name)} 가지고 놀기"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
   ${vDrop(big)}
   ${pendingFoods().filter(f => who.includes(f.to)).map(f => { const step = FS[f.id] || 0, sz = 46 * (big ? 1 : .85) * ydepth(f.y), dish = artSVG('food_' + f.k, '1em', 'fdish'); return `<span class="yfood b${step}${Date.now() - f.at < 2500 ? ' fnew' : ''}" data-fid="${esc(f.id)}" style="left:${Number(f.x)}%;top:${Number(f.y)}%;z-index:${Math.round(f.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="${esc(f.name || '밥')}">${artSVG('plate', '1em', 'fplate')}${dish || `<span class="femo">${esc(f.e || '🍙')}</span>`}</span>`; }).join('')}
   ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}${p.play && Date.now() >= p.play.start && Date.now() < p.play.until ? ' pl pl-' + p.play.P.m : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + (p.play ? 4 : 3)};${p.play ? `--lift:${((p.play.P.lift || 0) * p.play.size).toFixed(1)}px;--sz:${p.play.size.toFixed(1)}px;` : ''}--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
@@ -3325,15 +3389,16 @@ function growTA(t) { t.style.height = 'auto'; t.style.height = Math.max(192, t.s
 // hold a character for a moment to pick it up; drag; let go to put it down
 let cdrag = null;
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest && e.target.closest('.yard:not(.edit) .cr, .yard:not(.edit) .yi.roam'); if (!el) return;
-  const yard = el.closest('.yard'), pet = el.classList.contains('yi') ? el.dataset.yid : null;
-  cdrag = {el, w: el.dataset.w, pet, big: yard.classList.contains('big'), x0: e.clientX, y0: e.clientY, held: false, pid: e.pointerId, box: yard.getBoundingClientRect()};
+  const el = e.target.closest && e.target.closest('.yard:not(.edit) .cr, .yard:not(.edit) .yi.roam, .yard:not(.edit) .yfood:not(.gone)'); if (!el) return;
+  const yard = el.closest('.yard'), pet = el.classList.contains('yi') ? el.dataset.yid : null, food = el.classList.contains('yfood') ? el.dataset.fid : null;
+  if (food && Object.values(YS).some(st => st.eat && st.eat.id === food && st.eat.phase === 'eat')) return; // already being eaten
+  cdrag = {el, w: el.dataset.w, pet, food, big: yard.classList.contains('big'), x0: e.clientX, y0: e.clientY, held: false, pid: e.pointerId, box: yard.getBoundingClientRect()};
   cdrag.timer = setTimeout(() => {
     if (!cdrag) return; cdrag.held = true;
     try { el.setPointerCapture(cdrag.pid); } catch (_) {}
     el.style.transition = 'none'; el.classList.remove('walk', 'hop'); el.classList.add('held');
     const it = cdrag.pet ? ITEM[(S.yard.find(y => y.id === cdrag.pet) || {}).k] : null;
-    const bub = document.createElement('span'); bub.className = 'crb'; bub.textContent = it ? (PET_SAY[it.k] || '앗 높다!') : '어디 가? 😳'; el.appendChild(bub); setTimeout(() => bub.remove(), 1200);
+    if (!cdrag.food) { const bub = document.createElement('span'); bub.className = 'crb'; bub.textContent = it ? (PET_SAY[it.k] || '앗 높다!') : '어디 가? 😳'; el.appendChild(bub); setTimeout(() => bub.remove(), 1200); }
     if (navigator.vibrate) navigator.vibrate(12);
   }, 380);
 });
@@ -3342,6 +3407,10 @@ document.addEventListener('pointermove', e => {
   if (!cdrag.held) { if (Math.hypot(e.clientX - cdrag.x0, e.clientY - cdrag.y0) > 8) { clearTimeout(cdrag.timer); cdrag = null; } return; }
   e.preventDefault();
   const b = cdrag.box, x = Math.min(90, Math.max(10, (e.clientX - b.left) / b.width * 100)), y = Math.min(92, Math.max(30, (e.clientY - b.top) / b.height * 100 + 6));
+  if (cdrag.food) {
+    const el = cdrag.el; el.style.left = x + '%'; el.style.top = y + '%'; el.style.zIndex = 150; el.style.fontSize = (46 * (cdrag.big ? 1 : .85) * ydepth(y)).toFixed(1) + 'px'; cdrag.fx = x; cdrag.fy = y;
+    return;
+  }
   if (cdrag.pet) {
     const p = PS[cdrag.pet]; if (!p) return;
     const sky = ITEM[(S.yard.find(y => y.id === cdrag.pet) || {}).k] || {};
@@ -3356,8 +3425,13 @@ document.addEventListener('pointermove', e => {
 const cdragEnd = () => {
   if (!cdrag) return;
   clearTimeout(cdrag.timer);
-  const {held, el, w, pet} = cdrag; cdrag = null;
+  const {held, el, w, pet, food, fx, fy} = cdrag; cdrag = null;
   if (!held) return;
+  if (food) {
+    el.classList.remove('held'); S.dropAt = Date.now();
+    if (fx != null) { const nx = Math.round(Math.min(92, Math.max(8, fx))), ny = Math.round(Math.min(94, Math.max(30, fy))); for (const st of Object.values(YS)) if (st.eat && st.eat.id === food) st.eat = null; W.feedMove(food, nx, ny); }
+    return;
+  }
   if (pet) { el.classList.remove('held'); el.style.zIndex = Math.round((PS[pet] || {}).y || 60) + 2; void el.offsetWidth; el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 600); if (PS[pet]) PS[pet].t = Date.now() + 3500; S.dropAt = Date.now(); return; }
   el.classList.remove('held'); el.style.zIndex = Math.round(YS[w].y) + 3; void el.offsetWidth; el.classList.add('drop');
   setTimeout(() => el.classList.remove('drop'), 600);
