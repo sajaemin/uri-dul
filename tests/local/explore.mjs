@@ -5,6 +5,7 @@ import { chromium, devices } from 'playwright';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { dataProblems } from './data-check.mjs';
 
 const root = path.resolve(new URL('../../web', import.meta.url).pathname);
 const mock = fs.readFileSync(new URL('./mock-backend.js', import.meta.url));
@@ -82,6 +83,7 @@ const seed = { info: { couple_id: 'c1', code: 'K7QM2D', role: 'me', rc: 'RCAB12C
 const SKIP = new Set(['game-open', 'reload', 'tab', 'who', 'invite-share', 'rc-share', 'push-on', 'push-off', 'push-test', 'gate-browser', 'copy-url']);
 const b = await chromium.launch();
 const problems = [];
+for (const m of dataProblems()) problems.push('[lists] ' + m);
 const say = (k, m) => { problems.push(`[${k}] ${m}`); if (process.env.LOUD) console.error('PROBLEM', k, m); };
 
 async function run(label, device, scheme, look) {

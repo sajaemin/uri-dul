@@ -2216,7 +2216,7 @@ function vTimeline() {
 const IDEA_KINDS = [
   ['in', '실내', ['방탈출','보드게임 카페','만화카페','영화 보기','전시회','미술관','공방에서 커플링 만들기','향수 공방','도자기 공방','볼링','오락실','코인 노래방','찜질방','아쿠아리움','실내 클라이밍','VR 체험','쿠킹 클래스','북카페','LP 바','셀프 사진관','플라워 클래스','원데이 베이킹','뮤지컬·연극','팝업스토어 구경','스크린 야구','당구','네컷 사진 찍기','소품샵 투어']],
   ['out', '야외', ['공원 피크닉','자전거 타기','야경 드라이브','별 보러 가기','일출 보기','가벼운 등산','수목원 산책','동물원','놀이공원','글램핑','바다 보러 가기','호수 산책','전통시장 구경','플리마켓','꽃구경','단풍 구경','당일치기 기차 여행','루프탑 카페','캠핑','낚시카페','골프 연습장','온천 여행','템플스테이','눈썰매장','야구장 직관','불꽃놀이 보기']],
-  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기', ['birdhouse', '🐦', '새집', 15, 46, ''], ['sign', '🪧', '이정표', 15, 46, ''], ['mat', '🧺', '피크닉 돗자리', 18, 58, ''], ['bench', '🪑', '벤치', 20, 50, ''], ['garland', '🎏', '가랜드', 20, 64, 'sway'], ['lamp', '🏮', '가로등', 22, 60, ''], ['teaset', '🫖', '티 테이블', 28, 48, ''], ['cart', '🛒', '꽃수레', 32, 54, ''], ['well', '🪣', '우물', 38, 56, ''], ['pond', '🐟', '연못', 42, 66, ''], ['arch', '💐', '꽃 아치', 48, 78, ''], ['bridge', '🌉', '작은 다리', 48, 72, ''], ['windmill', '🌬️', '풍차', 60, 90, ''], ['campfire', '🔥', '모닥불', 20, 48, ''], ['scarecrow', '🎃', '허수아비', 22, 80, ''], ['vending', '🥤', '딸기우유 자판기', 35, 76, ''], ['icecart', '🍦', '아이스크림 수레', 38, 82, ''], ['busstop', '🚏', '버스 정류장', 40, 96, ''], ['gazebo', '⛩️', '정자', 55, 130, ''], ['greenhouse', '🪴', '온실', 60, 126, ''], ['flowershop', '💐', '꽃집', 70, 132, ''], ['cafe', '☕', '카페', 75, 142, ''], ['lighthouse', '🗼', '등대', 70, 160, ''], ['clocktower', '🕰️', '시계탑', 80, 168, '']]],
+  ['home', '집에서', ['같이 요리하기','영화 정주행','홈카페 놀이','퍼즐 맞추기','같이 홈트','서로 머리 해주기','손편지 쓰기','사진 정리하기','레고 조립','게임 대결','와인과 치즈','거실 캠핑','홈 스파 데이','서로 초상화 그리기','플레이리스트 만들기','배달 맛집 탐방','보드게임','드라마 몰아보기','같이 낮잠','베이킹','마스크팩 데이','추억 사진 보기']],
   ['spec', '특별한 날', ['커플 사진관','호캉스','오마카세','파인다이닝','커플 반지 맞추기','타임캡슐 편지 쓰기','깜짝 선물 교환','처음 만난 곳 다시 가기','커플 여권 사진','열기구 타기','스냅 촬영','1박 2일 여행']],
 ];
 const IDEAS = IDEA_KINDS.flatMap(k => k[2]);
@@ -2296,11 +2296,11 @@ function streak() {
 
 /* ---------- the yard: both characters live here; hearts buy things to put in it ---------- */
 const SHOP = [
-  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 30, 'sway'], ['daisy', '🌼', '데이지', 8, 26, 'sway'], ['sunf', '🌻', '해바라기', 12, 54, 'sway'], ['rose', '🌹', '장미', 12, 30, 'sway'], ['hibis', '🌺', '히비스커스', 12, 34, 'sway'], ['hyac', '🪻', '히아신스', 10, 28, 'sway'], ['blossom', '🌸', '벚꽃', 15, 36, 'sway'], ['lotus', '🪷', '연꽃', 15, 32, ''], ['clover', '🍀', '네잎클로버', 5, 24, ''], ['maple', '🍁', '단풍잎', 8, 28, 'sway'], ['mush', '🍄', '버섯', 8, 26, ''], ['pot', '🪴', '화분', 15, 36, ''], ['cactus', '🌵', '선인장', 15, 46, ''], ['bamboo', '🎋', '대나무', 25, 96, 'sway'], ['tree', '🌳', '나무', 30, 120, 'sway'], ['pine', '🌲', '소나무', 30, 130, ''], ['palm', '🌴', '야자수', 35, 130, 'sway'], ['xmas', '🎄', '트리', 40, 112, ''], ['lily', '💮', '백합', 14, 36, 'sway'], ['cosmos', '🌸', '코스모스', 10, 40, 'sway'], ['lavender', '🪻', '라벤더', 12, 36, 'sway'], ['succ', '🪴', '다육이', 12, 28, ''], ['bush', '🌳', '동글 덤불', 15, 48, ''], ['berry', '🍓', '산딸기 덤불', 18, 48, ''], ['bed', '🌷', '꽃밭', 28, 66, ''], ['apple', '🍎', '사과나무', 45, 120, 'sway'], ['cherrytree', '🌸', '벚나무', 55, 132, 'sway'], ['dandelion', '🌼', '민들레', 8, 24, 'sway'], ['grass', '🌿', '풀숲', 8, 30, 'sway'], ['pansy', '🌸', '팬지 화분', 12, 30, ''], ['hydrangea', '💠', '수국', 18, 44, 'sway'], ['bonsai', '🌳', '분재', 22, 34, ''], ['stump', '🪵', '버섯 그루터기', 16, 40, '']]],
-  ['play', '놀이', [['ball', '⚽', '축구공', 8, 24, ''], ['bball', '🏀', '농구공', 8, 26, ''], ['yoyo', '🪀', '요요', 6, 26, 'bob'], ['balloon', '🎈', '풍선', 12, 52, 'bob'], ['dart', '🎯', '다트', 12, 52, ''], ['skate', '🛹', '스케이트보드', 18, 44, ''], ['pinata', '🪅', '피냐타', 20, 48, 'sway'], ['kite', '🪁', '연', 25, 58, 'bob'], ['bike', '🚲', '자전거', 30, 66, ''], ['parasol', '⛱️', '파라솔', 35, 84, ''], ['canoe', '🛶', '카누', 40, 76, ''], ['slide', '🛝', '미끄럼틀', 50, 104, ''], ['tent', '🎪', '서커스 텐트', 60, 98, ''], ['carousel', '🎠', '회전목마', 100, 132, 'bob'], ['ferris', '🎡', '관람차', 120, 166, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 166, ''], ['hoop', '⭕', '훌라후프', 8, 42, ''], ['bubbles', '🫧', '비눗방울', 12, 46, 'bob'], ['sandbox', '🏖️', '모래놀이', 25, 74, ''], ['seesaw', '🎢', '시소', 30, 90, ''], ['swing', '🪢', '그네', 35, 108, 'sway'], ['pool', '🛟', '튜브 수영장', 35, 86, ''], ['hammock', '🌴', '해먹', 35, 104, ''], ['tramp', '🤸', '트램펄린', 40, 86, ''], ['drum', '🥁', '작은 북', 12, 36, ''], ['toypiano', '🎹', '장난감 피아노', 20, 44, ''], ['sled', '🛷', '썰매', 22, 50, ''], ['rockinghorse', '🐴', '흔들목마', 30, 54, ''], ['hoopnet', '🏀', '농구 골대', 35, 96, ''], ['bouncy', '🏰', '에어바운스', 60, 120, '']]],
-  ['home', '집·소품', [['candle', '🕯️', '촛불', 8, 22, ''], ['books', '📚', '책', 8, 30, ''], ['gift', '🎁', '선물상자', 10, 32, ''], ['log', '🪵', '통나무', 10, 46, ''], ['bell', '🎐', '풍경', 10, 42, 'sway'], ['pumpkin', '🎃', '호박', 10, 40, ''], ['chair', '🪑', '의자', 15, 52, ''], ['teddy', '🧸', '곰인형', 15, 38, ''], ['lantern', '🏮', '등불', 18, 40, 'sway'], ['basket', '🧺', '피크닉 바구니', 20, 34, ''], ['post', '📮', '우체통', 25, 60, ''], ['snowman', '⛄', '눈사람', 25, 68, ''], ['bath', '🛁', '욕조', 30, 72, ''], ['sofa', '🛋️', '소파', 45, 80, ''], ['car', '🚗', '자동차', 50, 88, ''], ['camp', '⛺', '캠핑 텐트', 60, 100, ''], ['fountain', '⛲', '분수', 80, 94, ''], ['hut', '🛖', '오두막', 90, 122, ''], ['house', '🏡', '우리 집', 120, 152, ''], ['castle', '🏰', '작은 성', 150, 172, '']]],
+  ['flower', '꽃·나무', [['tulip', '🌷', '튤립', 10, 30, 'sway'], ['daisy', '🌼', '데이지', 8, 26, 'sway'], ['sunf', '🌻', '해바라기', 12, 54, 'sway'], ['rose', '🌹', '장미', 12, 30, 'sway'], ['hibis', '🌺', '히비스커스', 12, 34, 'sway'], ['hyac', '🪻', '히아신스', 10, 28, 'sway'], ['blossom', '🌸', '벚꽃', 15, 36, 'sway'], ['lotus', '🪷', '연꽃', 15, 32, ''], ['clover', '🍀', '네잎클로버', 5, 24, ''], ['maple', '🍁', '단풍잎', 8, 28, 'sway'], ['mush', '🍄', '버섯', 8, 26, ''], ['pot', '🪴', '화분', 15, 36, ''], ['cactus', '🌵', '선인장', 15, 46, ''], ['bamboo', '🎋', '대나무', 25, 84, 'sway'], ['tree', '🌳', '나무', 30, 100, 'sway'], ['pine', '🌲', '소나무', 30, 110, ''], ['palm', '🌴', '야자수', 35, 110, 'sway'], ['xmas', '🎄', '트리', 40, 96, ''], ['lily', '💮', '백합', 14, 36, 'sway'], ['cosmos', '🌸', '코스모스', 10, 40, 'sway'], ['lavender', '🪻', '라벤더', 12, 36, 'sway'], ['succ', '🪴', '다육이', 12, 28, ''], ['bush', '🌳', '동글 덤불', 15, 48, ''], ['berry', '🍓', '산딸기 덤불', 18, 48, ''], ['bed', '🌷', '꽃밭', 28, 66, ''], ['apple', '🍎', '사과나무', 45, 100, 'sway'], ['cherrytree', '🌸', '벚나무', 55, 110, 'sway'], ['dandelion', '🌼', '민들레', 8, 24, 'sway'], ['grass', '🌿', '풀숲', 8, 30, 'sway'], ['pansy', '🌸', '팬지 화분', 12, 30, ''], ['hydrangea', '💠', '수국', 18, 44, 'sway'], ['bonsai', '🌳', '분재', 22, 34, ''], ['stump', '🪵', '버섯 그루터기', 16, 40, '']]],
+  ['play', '놀이', [['ball', '⚽', '축구공', 8, 24, ''], ['bball', '🏀', '농구공', 8, 26, ''], ['yoyo', '🪀', '요요', 6, 26, 'bob'], ['dart', '🎯', '다트', 12, 52, ''], ['skate', '🛹', '스케이트보드', 18, 44, ''], ['pinata', '🪅', '피냐타', 20, 48, 'sway'], ['bike', '🚲', '자전거', 30, 66, ''], ['parasol', '⛱️', '파라솔', 35, 76, ''], ['canoe', '🛶', '카누', 40, 76, ''], ['slide', '🛝', '미끄럼틀', 50, 90, ''], ['tent', '🎪', '서커스 텐트', 60, 86, ''], ['carousel', '🎠', '회전목마', 100, 106, 'bob'], ['ferris', '🎡', '관람차', 120, 126, 'spin'], ['coaster', '🎢', '롤러코스터', 130, 122, ''], ['hoop', '⭕', '훌라후프', 8, 42, ''], ['bubbles', '🫧', '비눗방울', 12, 46, 'bob'], ['sandbox', '🏖️', '모래놀이', 25, 74, ''], ['seesaw', '🎢', '시소', 30, 90, ''], ['swing', '🪢', '그네', 35, 92, 'sway'], ['pool', '🛟', '튜브 수영장', 35, 86, ''], ['hammock', '🌴', '해먹', 35, 90, ''], ['tramp', '🤸', '트램펄린', 40, 86, ''], ['drum', '🥁', '작은 북', 12, 36, ''], ['toypiano', '🎹', '장난감 피아노', 20, 44, ''], ['sled', '🛷', '썰매', 22, 50, ''], ['rockinghorse', '🐴', '흔들목마', 30, 54, ''], ['hoopnet', '🏀', '농구 골대', 35, 96, ''], ['bouncy', '🏰', '에어바운스', 60, 98, '']]],
+  ['home', '집·소품', [['candle', '🕯️', '촛불', 8, 22, ''], ['books', '📚', '책', 8, 30, ''], ['gift', '🎁', '선물상자', 10, 32, ''], ['log', '🪵', '통나무', 10, 46, ''], ['bell', '🎐', '풍경', 10, 42, 'sway'], ['pumpkin', '🎃', '호박', 10, 40, ''], ['chair', '🪑', '의자', 15, 52, ''], ['teddy', '🧸', '곰인형', 15, 38, ''], ['lantern', '🏮', '등불', 18, 40, 'sway'], ['basket', '🧺', '피크닉 바구니', 20, 34, ''], ['post', '📮', '우체통', 25, 60, ''], ['snowman', '⛄', '눈사람', 25, 68, ''], ['bath', '🛁', '욕조', 30, 72, ''], ['sofa', '🛋️', '소파', 45, 72, ''], ['car', '🚗', '자동차', 50, 78, ''], ['camp', '⛺', '캠핑 텐트', 60, 88, ''], ['fountain', '⛲', '분수', 80, 84, ''], ['hut', '🛖', '오두막', 90, 100, ''], ['house', '🏡', '우리 집', 120, 118, ''], ['castle', '🏰', '작은 성', 150, 128, ''], ['birdhouse', '🐦', '새집', 15, 66, ''], ['sign', '🪧', '이정표', 15, 62, ''], ['mat', '🧺', '피크닉 돗자리', 18, 84, ''], ['bench', '🪑', '벤치', 20, 74, ''], ['garland', '🎏', '가랜드', 20, 86, 'sway'], ['lamp', '🏮', '가로등', 22, 86, ''], ['teaset', '🫖', '티 테이블', 28, 62, ''], ['cart', '🛒', '꽃수레', 32, 74, ''], ['well', '🪣', '우물', 38, 78, ''], ['pond', '🐟', '연못', 42, 90, ''], ['arch', '💐', '꽃 아치', 48, 98, ''], ['bridge', '🌉', '작은 다리', 48, 98, ''], ['windmill', '🌬️', '풍차', 60, 122, ''], ['campfire', '🔥', '모닥불', 20, 48, ''], ['scarecrow', '🎃', '허수아비', 22, 80, ''], ['vending', '🥤', '딸기우유 자판기', 35, 76, ''], ['icecart', '🍦', '아이스크림 수레', 38, 82, ''], ['busstop', '🚏', '버스 정류장', 40, 86, ''], ['gazebo', '⛩️', '정자', 55, 102, ''], ['greenhouse', '🪴', '온실', 60, 100, ''], ['flowershop', '💐', '꽃집', 70, 104, ''], ['cafe', '☕', '카페', 75, 110, ''], ['lighthouse', '🗼', '등대', 70, 118, ''], ['clocktower', '🕰️', '시계탑', 80, 122, '']]],
   ['pet', '친구들', [['ladybug', '🐞', '무당벌레', 5, 20, 'fly'], ['snail', '🐌', '달팽이', 5, 22, 'walk'], ['bee', '🐝', '꿀벌', 8, 22, 'fly'], ['bfly', '🦋', '나비', 15, 26, 'fly'], ['frog', '🐸', '개구리', 15, 28, 'walk'], ['chick', '🐥', '병아리', 25, 26, 'walk'], ['hamster', '🐹', '햄스터', 25, 26, 'walk'], ['duck', '🦆', '오리', 35, 34, 'walk'], ['turtle', '🐢', '거북이', 35, 36, 'walk'], ['squirrel', '🐿️', '다람쥐', 40, 34, 'walk'], ['hedgehog', '🦔', '고슴도치', 40, 32, 'walk'], ['penguin', '🐧', '펭귄', 45, 42, 'walk'], ['bunny', '🐰', '토끼', 50, 40, 'walk'], ['fox', '🦊', '여우', 55, 46, 'walk'], ['dog', '🐶', '강아지', 60, 48, 'walk'], ['cat', '🐱', '고양이', 60, 42, 'walk'], ['panda', '🐼', '판다', 70, 64, 'walk'], ['unicorn', '🦄', '유니콘', 90, 66, 'walk'], ['pig', '🐷', '아기 돼지', 35, 46, 'walk'], ['owl', '🦉', '부엉이', 38, 36, 'walk'], ['puppy2', '🐩', '하얀 강아지', 40, 42, 'walk'], ['kitten', '🐱', '치즈 고양이', 40, 40, 'walk'], ['koala', '🐨', '코알라', 42, 46, 'walk'], ['sheep', '🐑', '양', 42, 56, 'walk'], ['otter', '🦦', '수달', 45, 42, 'walk'], ['raccoon', '🦝', '너구리', 45, 46, 'walk'], ['seal', '🦭', '물범', 48, 56, 'walk'], ['deer', '🦌', '아기 사슴', 55, 62, 'walk'], ['parrot', '🦜', '앵무새', 35, 34, 'walk'], ['quokka', '🦘', '쿼카', 42, 40, 'walk'], ['ducklings', '🐥', '오리 가족', 40, 52, 'walk'], ['tiger', '🐯', '아기 호랑이', 50, 52, 'walk'], ['capybara', '🦫', '카피바라', 55, 58, 'walk'], ['dino', '🦖', '아기 공룡', 60, 60, 'walk']]],
-  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 26, 'twinkle'], ['cloud', '☁️', '구름', 8, 66, 'drift'], ['star', '⭐', '별', 10, 32, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 66, 'drift'], ['shoot', '🌠', '별똥별', 25, 52, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 66, 'twinkle'], ['sun', '☀️', '해', 40, 72, 'spin'], ['planet', '🪐', '토성', 40, 62, 'bob'], ['moon', '🌙', '달', 45, 62, 'bob'], ['rocket', '🚀', '로켓', 50, 62, 'bob'], ['ufo', '🛸', 'UFO', 60, 70, 'drift'], ['rainbow', '🌈', '무지개', 80, 112, ''], ['plane', '✈️', '종이비행기', 8, 32, 'drift'], ['birds', '🐦', '새 떼', 15, 52, 'drift'], ['hballoons', '💕', '하트 풍선', 22, 56, 'bob'], ['jelly', '🪼', '하늘 해파리', 28, 46, 'bob'], ['comet', '☄️', '혜성', 35, 62, 'twinkle'], ['hotair', '🎈', '열기구', 45, 78, 'drift'], ['airship', '🛸', '비행선', 55, 86, 'drift'], ['fireflies', '✨', '반딧불이', 15, 48, 'twinkle'], ['moonrabbit', '🐰', '달토끼', 50, 64, 'bob'], ['skywhale', '🐋', '하늘 고래', 65, 96, 'drift']]],
+  ['sky', '하늘', [['sparkle', '✨', '반짝이', 6, 26, 'twinkle'], ['cloud', '☁️', '구름', 8, 66, 'drift'], ['star', '⭐', '별', 10, 32, 'twinkle'], ['suncloud', '🌤️', '구름 낀 해', 20, 66, 'drift'], ['shoot', '🌠', '별똥별', 25, 52, 'drift'], ['dove', '🕊️', '비둘기', 30, 36, 'fly'], ['fire', '🎆', '불꽃놀이', 30, 66, 'twinkle'], ['sun', '☀️', '해', 40, 72, 'spin'], ['planet', '🪐', '토성', 40, 62, 'bob'], ['moon', '🌙', '달', 45, 62, 'bob'], ['rocket', '🚀', '로켓', 50, 62, 'bob'], ['ufo', '🛸', 'UFO', 60, 70, 'drift'], ['rainbow', '🌈', '무지개', 80, 96, ''], ['plane', '✈️', '종이비행기', 8, 32, 'drift'], ['birds', '🐦', '새 떼', 15, 52, 'drift'], ['hballoons', '💕', '하트 풍선', 22, 56, 'bob'], ['jelly', '🪼', '하늘 해파리', 28, 46, 'bob'], ['comet', '☄️', '혜성', 35, 62, 'twinkle'], ['hotair', '🎈', '열기구', 45, 78, 'drift'], ['airship', '🛸', '비행선', 55, 86, 'drift'], ['fireflies', '✨', '반딧불이', 15, 48, 'twinkle'], ['moonrabbit', '🐰', '달토끼', 50, 64, 'bob'], ['skywhale', '🐋', '하늘 고래', 65, 96, 'drift'], ['kite', '🪁', '연', 25, 58, 'bob'], ['balloon', '🎈', '풍선', 12, 52, 'bob']]],
 ];
 const THEMES = [['spring', '봄 들판', 0], ['sakura', '벚꽃 동산', 80], ['autumn', '가을 단풍', 80], ['beach', '바닷가', 100], ['snow', '눈 오는 겨울', 100], ['candy', '솜사탕 나라', 120], ['night', '밤하늘', 120]];
 const NEW_ITEMS = new Set(["dandelion", "grass", "pansy", "hydrangea", "bonsai", "stump", "drum", "toypiano", "sled", "rockinghorse", "hoopnet", "bouncy", "campfire", "scarecrow", "vending", "icecart", "busstop", "gazebo", "greenhouse", "flowershop", "cafe", "lighthouse", "clocktower", "parrot", "quokka", "ducklings", "tiger", "capybara", "dino", "fireflies", "moonrabbit", "skywhale"]), NEW_UNTIL = '2027-01-10';
@@ -2352,6 +2352,12 @@ function charSVG(w, st, mood) {
 }
 let yplotN = 0;
 const ydepth = y => 0.68 + 0.42 * Math.min(1, Math.max(0, (y - 18) / 76));
+const SKYK = 0.62; // sky things are far away: drawn smaller
+const NIGHT_SKY = new Set(['moon', 'star', 'planet', 'comet', 'shoot', 'fireflies', 'moonrabbit', 'ufo', 'fire']), DAY_SKY = new Set(['sun', 'suncloud', 'rainbow']);
+function skyShows(k) {
+  const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(), night = yTheme() === 'night' || h >= 19 || h < 6;
+  return NIGHT_SKY.has(k) ? night : DAY_SKY.has(k) ? !night : true;
+}
 function yplotSVG() {
   const id = 'ys' + (++yplotN), P = 'M46 50Q42 38 58 38H302Q318 38 314 50L351 230Q355 250 334 250H26Q5 250 9 230Z';
   const posts = []; for (let x = 52; x <= 308; x += 13) posts.push(`<rect x="${x - 2}" y="${x % 39 === 0 ? 20 : 22}" width="4" height="${x % 39 === 0 ? 20 : 18}" rx="2"/>`);
@@ -2362,7 +2368,7 @@ function yplotSVG() {
 }
 function vYard(big) {
   const th = yTheme(), sa = heartStage('me'), sb = heartStage('partner');
-  const items = yardItems().filter(y => ITEM[y.k] && spotOf(y, th));
+  const items = yardItems().filter(y => ITEM[y.k] && spotOf(y, th) && (S.yedit && big || ITEM[y.k].cat !== 'sky' || skyShows(y.k)));
   const who = ['me', 'partner'].filter(w => w === S.who || paired());
   const HH = 'M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z';
   return `<div class="yard th-${th}${big ? ' big' : ''}${S.yedit && big ? ' edit' : ''}" aria-label="우리 마당">
@@ -2370,19 +2376,100 @@ function vYard(big) {
   ${Math.min(sa, sb) >= 7 ? '<span class="yrain" aria-hidden="true"></span>' : ''}${th === 'snow' ? '<span class="ysnow" aria-hidden="true"></span>' : th === 'night' ? '<span class="ystars" aria-hidden="true"></span>' : th === 'sakura' ? '<span class="ypetal" aria-hidden="true"></span>' : th === 'autumn' ? '<span class="ypetal yleaf" aria-hidden="true"></span>' : ''}
   ${items.map(y => { const it = ITEM[y.k], sp = spotOf(y, th), x0 = Math.min(96, Math.max(4, Number(sp.x) || 50)), raw = Math.min(97, Math.max(4, Number(sp.y) || 80)), y0 = it.cat === 'sky' ? Math.min(raw, 15) : Math.max(raw, 24);
     const roam = (it.anim === 'walk' || (it.anim === 'fly' && it.cat !== 'sky')) && !(S.yedit && big), ps = roam ? petState(y.id, x0, y0) : null, x = ps ? ps.x : x0, yy = ps ? ps.y : y0;
-    const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? .8 : ydepth(yy)), pic = artSVG(y.k, '1em');
+    const sz = it.size * (big ? 1 : .85) * (it.cat === 'sky' ? SKYK : ydepth(yy)), pic = artSVG(y.k, '1em');
     return `<span class="yi${it.cat === 'sky' ? ' sky' : ''}${it.anim ? ' a-' + it.anim : ''}${roam ? ' roam' : !(S.yedit && big) ? ' toy' : ''}${USE[y.id] && Date.now() < USE[y.id].until ? ' using ' + USE[y.id].cls : ''}${pic ? '' : ' emo'}" data-yid="${esc(y.id)}"${roam ? ` data-act="pet-tap" data-v="${esc(y.id)}"` : !(S.yedit && big) ? ` data-act="play-it" data-v="${esc(y.id)}" role="button" aria-label="${esc(it.name)} 가지고 놀기"` : ''} style="left:${x}%;top:${yy}%;z-index:${Math.round(yy) + 2};font-size:${sz.toFixed(1)}px;${it.cat === 'sky' && pic ? `margin-top:${(sz * .45).toFixed(1)}px;` : ''}--d:${-(hue(y.id) % 9)}s;--f:${(ps ? ps.f : 1) * (FACE_L[y.k] ? -1 : 1)}" title="${esc(it.name)}">${pic || it.e}</span>`; }).join('')}
   ${vDrop(big)}
   ${pendingFoods().filter(f => who.includes(f.to)).map(f => { const step = FS[f.id] || 0, sz = 46 * (big ? 1 : .85) * ydepth(f.y), dish = artSVG('food_' + f.k, '1em', 'fdish'); return `<span class="yfood b${step}${Date.now() - f.at < 2500 ? ' fnew' : ''}" data-fid="${esc(f.id)}" style="left:${Number(f.x)}%;top:${Number(f.y)}%;z-index:${Math.round(f.y) + 2};font-size:${sz.toFixed(1)}px" aria-label="${esc(f.name || '밥')}">${artSVG('plate', '1em', 'fplate')}${dish || `<span class="femo">${esc(f.e || '🍙')}</span>`}</span>`; }).join('')}
   ${who.map(w => { const p = YS[w]; return `<button type="button" class="cr${p.eat && p.eat.phase === 'eat' ? ' eat' : ''}${p.play && Date.now() >= p.play.start && Date.now() < p.play.until ? ' pl pl-' + p.play.P.m : ''}" data-act="cr-tap" data-v="${w}" data-w="${w}" aria-label="${esc(nm(w))} 캐릭터 쓰다듬기" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y) + (p.play ? 4 : 3)};${p.play ? `--lift:${((p.play.P.lift || 0) * p.play.size).toFixed(1)}px;--sz:${p.play.size.toFixed(1)}px;` : ''}--f:${p.f};--s:${ydepth(p.y).toFixed(3)}">${(() => { const md = moodOfChar(w); return charSVG(w, w === 'me' ? sa : sb, md) + (md === 'sleep' ? '<span class="czz" aria-hidden="true">💤</span>' : md === 'hungry' ? '<span class="czz hg" aria-hidden="true">🍙?</span>' : ''); })()}<span class="crn">${esc(cut(nm(w), 5))}</span></button>`; }).join('')}
   </div>`;
 }
+// ---------- a tidy yard: where things go ----------
+// Big buildings, trees and rides line the back, mid-size things the two sides, flowers the front edge,
+// animal friends spread out, sky things spaced across the sky; the middle stays open for the two characters.
+const YW = 340, YH = 300; // rough yard size in px, only for spacing
+function roleOf(it) {
+  if (it.cat === 'sky') return 'sky';
+  if (it.anim === 'walk') return 'pet';
+  if (it.size >= 88) return 'big';
+  if (it.cat === 'flower' && it.size <= 48) return 'edge';
+  if (it.size <= 34) return 'small';
+  return 'mid';
+}
+const ZONES = {
+  big: {y: [32, 46], x: [4, 96]}, mid: {y: [46, 76], x: [4, 96]}, small: {y: [60, 90], x: [4, 96]},
+  edge: {y: [84, 96], x: [4, 96]}, pet: {y: [56, 88], x: [10, 90]}, sky: {y: [4, 13], x: [8, 92]},
+};
+function crowd(it, x, y, placed) {
+  const sky = it.cat === 'sky', s1 = it.size * (sky ? SKYK : ydepth(y)); let worst = 9;
+  for (const q of placed) { if ((q.it.cat === 'sky') !== sky) continue; const s2 = q.it.size * (sky ? SKYK : ydepth(q.y)); worst = Math.min(worst, Math.hypot((x - q.x) / 100 * YW, (y - q.y) / 100 * YH * 1.7) / Math.max(1, (s1 + s2) / 2 * (sky ? .75 : .62))); }
+  return worst;
+}
+function spotScore(it, x, y, placed, side) {
+  const r = roleOf(it), sky = r === 'sky', s1 = it.size * (sky ? SKYK : ydepth(y));
+  let worst = 9;
+  for (const q of placed) {
+    if ((q.it.cat === 'sky') !== sky) continue;
+    const s2 = q.it.size * (sky ? SKYK : ydepth(q.y)), need = (s1 + s2) / 2 * (sky ? .75 : .62);
+    const d = Math.hypot((x - q.x) / 100 * YW, (y - q.y) / 100 * YH * 1.7);
+    worst = Math.min(worst, d / Math.max(1, need));
+  }
+  let sc = Math.min(worst, 2.2) * 10;
+  if (!sky && x > 34 && x < 66 && y > 50 && y < 86 && r !== 'edge') sc -= 9; // keep the middle open for the characters
+  if (r === 'big') sc += (44 - y) * 0.15 + Math.abs(x - 50) * 0.05;          // further back, towards the sides
+  if (r === 'mid') sc += Math.abs(x - 50) * 0.08;
+  if (r === 'edge') sc += (y - 84) * 0.3;
+  if (side) sc += (side < 0 ? (x < 50 ? 1.5 : 0) : (x > 50 ? 1.5 : 0));        // balance left and right
+  return sc;
+}
+function bestSpot(it, placed, side = 0) {
+  const z = ZONES[roleOf(it)], sky = it.cat === 'sky'; let best = null, bs = -1e9;
+  for (let y = z.y[0]; y <= z.y[1]; y += 2) for (let x = z.x[0]; x <= z.x[1]; x += 3) {
+    const half = it.size * (sky ? SKYK : ydepth(y)) * 0.46 / YW * 100; // keep the whole thing inside the yard
+    if (x - half < 1 || x + half > 99) continue;
+    const sc = spotScore(it, x, y, placed, side) + ((x * 7 + y * 13) % 5) * 0.01;
+    if (sc > bs) { bs = sc; best = {x, y}; }
+  }
+  return best || {x: 50, y: 70};
+}
+// lay out everything in this theme's yard; returns [id, spot] pairs
+function tidyLayout(items) {
+  const order = {big: 0, mid: 1, small: 2, edge: 3, pet: 4, sky: 5};
+  const list = items.map(y => ({y, it: ITEM[y.k]})).filter(o => o.it).sort((a, b) => order[roleOf(a.it)] - order[roleOf(b.it)] || b.it.size - a.it.size || String(a.y.id).localeCompare(String(b.y.id)));
+  const placed = [], out = []; let left = 0;
+  for (const {y, it} of list) {
+    const sp = bestSpot(it, placed, left <= 0 ? -1 : 1);
+    if (placed.length > 6 && crowd(it, sp.x, sp.y, placed) < 0.42) { out.push([y.id, null]); continue; } // no room left: into the box
+    left += sp.x < 50 ? 1 : -1; placed.push({it, ...sp}); out.push([y.id, sp]);
+  }
+  return out;
+}
+// a free spot for one new thing among what is already in the yard
+function freeSpot(it) {
+  const placed = yardItems().filter(y => ITEM[y.k] && spotOf(y)).map(y => ({it: ITEM[y.k], ...spotOf(y)}));
+  const l = placed.filter(p => p.x < 50).length, r = placed.length - l;
+  return bestSpot(it, placed, l > r ? 1 : l < r ? -1 : 0);
+}
+async function tidyYard() {
+  const th = yTheme(), here = yardItems().filter(y => ITEM[y.k] && spotOf(y, th));
+  if (!here.length) return toast('마당에 놓인 물건이 없어요');
+  S.tidyUndo = {th, list: here.map(y => [y.id, {...spotOf(y, th)}])}; // undo puts everything back, boxed ones included
+  const plan = tidyLayout(here);
+  for (const [id, sp] of plan) setSpot(id, sp);
+  const n = plan.filter(([, sp]) => !sp).length;
+  render(); burst(10); toast(n ? `마당을 정리했어요. 자리가 모자란 ${n}개는 보관함에 넣었어요` : '마당을 깔끔하게 정리했어요');
+}
+async function undoTidy() {
+  const u = S.tidyUndo; if (!u || u.th !== yTheme()) return;
+  for (const [id, sp] of u.list) setSpot(id, sp);
+  S.tidyUndo = null; render(); toast('정리하기 전으로 돌렸어요');
+}
+
 function vYardTools() {
   const owned = THEMES.filter(([t]) => ownsTheme(t));
   const thChips = owned.length > 1 ? `<div class="chips ythemes" role="group" aria-label="마당 테마">${owned.map(([t, name]) => `<button type="button" class="chip${yTheme() === t ? ' on' : ''}" data-act="theme-use" data-v="${t}" aria-pressed="${yTheme() === t}"><span class="sth mini th-${t}" aria-hidden="true"></span>${name}</button>`).join('')}</div><p class="note" style="margin:2px 0 0">테마마다 마당을 따로 꾸밀 수 있어요</p>` : '';
   if (!S.yedit) return `${thChips}<div class="row ytools"><button class="btn" type="button" data-act="shop-open">🛍️ 상점</button><button class="btn line" type="button" data-act="box-open">📦 보관함</button><button class="btn line" type="button" data-act="yedit">✏️ 꾸미기</button></div>`;
   const store = yardItems().filter(y => ITEM[y.k] && !spotOf(y));
-  return `<div class="yedit-bar"><p class="note" style="margin:0">물건을 끌어서 옮기고, 톡 누르면 보관함에 들어가요.</p>
+  return `<div class="yedit-bar"><div class="row" style="margin:0 0 8px"><button class="btn" type="button" data-act="y-tidy">✨ 자동 정리</button>${S.tidyUndo && S.tidyUndo.th === yTheme() ? '<button class="btn line" type="button" data-act="y-untidy">되돌리기</button>' : ''}</div><p class="note" style="margin:0">물건을 끌어서 옮기고, 톡 누르면 보관함에 들어가요. '자동 정리'는 큰 건 뒤로, 꽃은 앞으로, 가운데는 캐릭터들이 놀 수 있게 비워 둬요. 달·별은 저녁에, 해·무지개는 낮에 떠요.</p>
   ${store.length ? `<p class="f" style="margin:10px 0 4px">보관함 <small class="note">눌러서 마당에 놓기</small></p><div class="ystore">${store.map(y => `<button type="button" class="ysb" data-act="y-place" data-v="${esc(y.id)}" aria-label="${esc(ITEM[y.k].name)} 마당에 놓기">${artSVG(y.k, 34) || ITEM[y.k].e}</button>`).join('')}</div>` : ''}
   <div class="row"><button class="btn" type="button" data-act="yedit" style="flex:1">다 했어요</button><button class="btn line" type="button" data-act="box-open">📦 보관함</button></div></div>`;
 }
@@ -2550,7 +2637,7 @@ function playWith(id) {
   if (st.eat) return toast('지금은 밥 먹는 중이에요');
   const P = PLAYS[y.k] || {m: 'look', dx: -.55, t: 2400, say: LOOK[Math.floor(Math.random() * LOOK.length)]};
   const big = yardEl.classList.contains('big'), sky = it.cat === 'sky', yy = sky ? Math.min(sp.y, 15) : sp.y;
-  const size = it.size * (big ? 1 : .85) * (sky ? .8 : ydepth(yy)), W = yardEl.clientWidth || 340;
+  const size = it.size * (big ? 1 : .85) * (sky ? SKYK : ydepth(yy)), W = yardEl.clientWidth || 340;
   const tx = Math.min(92, Math.max(8, sp.x + (P.dx || 0) * size / W * 100)), ty = sky ? 34 : Math.min(96, yy + 0.6);
   const dur = Math.min(4, Math.max(0.5, Math.hypot(tx - st.x, (ty - st.y) * 2) / 18));
   st.f = tx < st.x ? -1 : 1; if (P.dx) st.f = P.dx < 0 ? 1 : -1;
@@ -3082,6 +3169,8 @@ document.addEventListener('click', async e => {
   }
   else if (act === 'feed-open' && S.real && !paired()) { toast(`${nm(other())}님이 연결되면 밥을 줄 수 있어요`); }
   else if (act === 'play-it') playWith(v);
+  else if (act === 'y-tidy') await tidyYard();
+  else if (act === 'y-untidy') await undoTidy();
   else if (act === 'drop-pick') { b.classList.add('picked'); await pickDrop(v, b); }
   else if (act === 'q-claim') {
     const td = ymd(today()), q = todayQuests().find(x => x.id === v); if (!q || !q.ok(td, S.who)) return;
@@ -3133,7 +3222,7 @@ document.addEventListener('click', async e => {
     const id = 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const sky = it && it.cat === 'sky';
     const d = th ? {k: v, e: '🎨', name: th[1], price, cat: 'theme', placed: false, x: 0, y: 0, by: S.who, at: Date.now()}
-      : (() => { const x = Math.round(10 + Math.random() * 80), y = Math.round(sky ? 5 + Math.random() * 9 : 34 + Math.random() * 54); return {k: v, e: it.e, name: it.name, price, cat: it.cat, placed: true, x, y, spots: {[yTheme()]: {x, y}}, by: S.who, at: Date.now()}; })();
+      : (() => { const {x, y} = freeSpot(it); return {k: v, e: it.e, name: it.name, price, cat: it.cat, placed: true, x, y, spots: {[yTheme()]: {x, y}}, by: S.who, at: Date.now()}; })();
     if (await W.yard(id, d)) {
       burst(14);
       if (th) { await W.ycfg({theme: th[0], by: S.who, at: Date.now()}); toast(`마당이 '${th[1]}'(으)로 바뀌었어요!`); }
@@ -3142,7 +3231,7 @@ document.addEventListener('click', async e => {
   }
   else if (act === 'theme-use') { if (ownsTheme(v)) { await W.ycfg({theme: v, by: S.who, at: Date.now()}); toast(`${(THEMES.find(x => x[0] === v) || [])[1]} 마당이에요`); } }
   else if (act === 'yedit') { S.yedit = !S.yedit; render(); if (S.yedit) toast('끌어서 옮기고, 톡 누르면 보관함에 들어가요'); }
-  else if (act === 'y-place' || act === 'box-out') { const y = S.yard.find(x => x.id === v); if (y) { const sky = y.cat === 'sky'; if (await setSpot(v, {x: 22 + Math.random() * 56, y: sky ? 5 + Math.random() * 9 : 40 + Math.random() * 44}) && act === 'box-out') toast(`${ITEM[y.k] ? ITEM[y.k].name : ''}을(를) 마당에 꺼냈어요`); } }
+  else if (act === 'y-place' || act === 'box-out') { const y = S.yard.find(x => x.id === v); if (y) { const sky = y.cat === 'sky'; if (await setSpot(v, freeSpot(ITEM[y.k])) && act === 'box-out') toast(`${ITEM[y.k] ? ITEM[y.k].name : ''}을(를) 마당에 꺼냈어요`); } }
   else if (act === 'box-in') { const y = S.yard.find(x => x.id === v); if (y && await setSpot(v, null)) toast(`${ITEM[y.k] ? ITEM[y.k].name : ''}을(를) 보관함에 넣었어요`); }
   else if (act === 'box-copy') { const list = yardItems().filter(y => ITEM[y.k] && spotOf(y, v) && !spotOf(y)); for (const y of list) await setSpot(y.id, spotOf(y, v)); if (list.length) toast(`${list.length}개를 똑같이 놓았어요. 여기서부터 따로 꾸며 보세요`); }
   else if (act === 'box-open') { S.box = {cat: 'all'}; render(); }
