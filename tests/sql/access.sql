@@ -4,7 +4,9 @@
 \set B '00000000-0000-0000-0000-00000000000b'
 \set C '00000000-0000-0000-0000-00000000000c'
 \set D '00000000-0000-0000-0000-00000000000d'
-insert into auth.users values (:'A'), (:'B'), (:'C'), (:'D');
+\set E '00000000-0000-0000-0000-00000000000e'
+\set F '00000000-0000-0000-0000-00000000000f'
+insert into auth.users values (:'A'), (:'B'), (:'C'), (:'D'), (:'E'), (:'F');
 insert into private.config values ('functions_url', 'https://test.local/functions/v1'), ('notify_secret', 's3cret');
 
 create function public.expect_error(q text, msg text) returns void language plpgsql as $$
@@ -177,4 +179,83 @@ do $$ begin assert (select count(*) from public.docs where coll = 'settings') = 
 select public.drop_push('https://push.example/b1');
 do $$ begin assert (select count(*) from public.push_subs) = 0, 'push row removed'; end $$;
 reset role;
+-- ---- E: B's phone lost its sign-in. E types only the invite code, says "I am B", and D (inside) lets them in
+select set_config('t.code', :'code', false);
+select set_config('request.jwt.claim.sub', :'E', false);
+set role authenticated;
+select (public.create_couple())->>'code' as stray2 \gset
+select public.expect_error(format('select public.join_couple(%L)', :'code'), 'couple_full');
+do $$ begin assert (public.my_info()->>'code') <> '' and (public.my_info()->>'partner_joined')::boolean = false, 'E is still in its own empty couple'; end $$;
+select public.expect_error(format('select public.request_rejoin(%L, %L)', :'code', 'boss'), 'bad_slot');
+select public.expect_error(format('select public.request_rejoin(%L, %L)', 'ZZZZZZ', 'partner'), 'code_not_found');
+do $$ declare n jsonb := public.rejoin_names(current_setting('t.code')); begin
+  assert n ? 'me' and n ? 'partner', 'names come back for picking';
+end $$;
+select public.request_rejoin(:'code', 'partner');
+do $$ begin
+  assert (select count(*) from public.docs where coll <> 'couple') = 0, 'E sees nothing of the couple while waiting';
+  assert (public.rejoin_status(current_setting('t.code'))->>'pending')::boolean, 'E is waiting';
+end $$;
+reset role;
+do $$ begin assert (select count(*) from public.docs where coll = 'rejoin') = 1, 'a request doc was written (the notify trigger tells the other person)'; end $$;
+-- F tries the same code right after: one request at a time
+select set_config('request.jwt.claim.sub', :'F', false);
+set role authenticated;
+select public.expect_error(format('select public.request_rejoin(%L, %L)', :'code', 'me'), 'rejoin_busy');
+reset role;
+-- B (the place being claimed) is not the one who decides, and cannot see a request for its own place
+select set_config('request.jwt.claim.sub', :'B', false);
+set role authenticated;
+do $$ begin assert public.my_info()->'rejoin' = 'null'::jsonb or public.my_info()->'rejoin' is null, 'B is not asked about its own place'; end $$;
+select public.expect_error('select public.answer_rejoin(true)', 'no_request');
+reset role;
+-- D (the other place) sees it and says no first
+select set_config('request.jwt.claim.sub', :'D', false);
+set role authenticated;
+do $$ begin assert (public.my_info()->'rejoin'->>'slot') = 'partner', 'D sees the request'; end $$;
+select public.answer_rejoin(false);
+do $$ begin assert public.my_info()->'rejoin' is null or public.my_info()->'rejoin' = 'null'::jsonb, 'request cleared'; end $$;
+reset role;
+select set_config('request.jwt.claim.sub', :'E', false);
+set role authenticated;
+do $$ begin assert not (public.rejoin_status(current_setting('t.code'))->>'pending')::boolean, 'E learns it was refused'; end $$;
+-- E asks again; D lets them in
+select public.request_rejoin(:'code', 'partner');
+reset role;
+select set_config('request.jwt.claim.sub', :'D', false);
+set role authenticated;
+select public.answer_rejoin(true);
+reset role;
+select set_config('request.jwt.claim.sub', :'E', false);
+set role authenticated;
+do $$ declare i jsonb := public.my_info(); begin
+  assert i->>'role' = 'partner', 'E is back in B''s place';
+  assert (public.rejoin_status(i->>'code')->'info'->>'role') = 'partner', 'the waiting screen sees it';
+  assert (select count(*) from public.docs where coll = 'letters') >= 1, 'E sees the couple''s records';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.couples) = 1, 'E''s stray empty couple was removed';
+  assert (select count(*) from public.docs where coll = 'rejoin') = 0, 'request doc cleared';
+end $$;
+select set_config('request.jwt.claim.sub', :'B', false);
+set role authenticated;
+do $$ begin assert public.my_info() is null, 'the old sign-in of that place is out'; end $$;
+reset role;
+-- a phone in its own empty couple can still join a new couple with a fresh invite code
+select set_config('request.jwt.claim.sub', :'F', false);
+set role authenticated;
+select public.cancel_rejoin(:'code');
+select (public.create_couple())->>'code' as fcode \gset
+reset role;
+select set_config('request.jwt.claim.sub', :'C', false);
+set role authenticated;
+select (public.create_couple())->>'code' as ccode \gset
+reset role;
+select set_config('request.jwt.claim.sub', :'F', false);
+set role authenticated;
+select public.join_couple(:'ccode');
+do $$ begin assert (public.my_info()->>'role') = 'partner', 'F left its empty couple and joined C'; end $$;
+reset role;
+do $$ begin assert (select count(*) from public.couples where code = (select code from public.couples where me is null and partner is null limit 1)) = 0, 'no orphan couples'; end $$;
 \echo 'access tests: all assertions passed'

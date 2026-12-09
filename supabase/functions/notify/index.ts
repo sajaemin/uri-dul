@@ -16,6 +16,16 @@ Deno.serve(async (req) => {
 
   const { data: c } = await admin.from('couples').select('id, me, partner').eq('id', r.couple_id).single();
   if (!c) return json({ skipped: 'no couple' });
+  if (r.coll === 'rejoin') {
+    // someone typed the invite code on a phone that lost its sign-in and says they are d.slot:
+    // tell the one who is still in (the other place), who has to let them in
+    const slot = r.data?.slot === 'me' ? 'me' : r.data?.slot === 'partner' ? 'partner' : null;
+    if (!slot) return json({ skipped: 'bad slot' });
+    const keeper: Role = slot === 'me' ? 'partner' : 'me';
+    const who = (await coupleNames(r.couple_id))[slot] || '상대';
+    const sent = await sendToUser((c as any)[keeper], { title: `${who}님이 다시 연결하려고 해요 🔑`, body: '앱을 열어 본인이 맞으면 허락해 주세요', tag: 'rejoin', url: './#home' });
+    return json({ sent });
+  }
   const actor: Role | null = r.by_user && r.by_user === c.me ? 'me' : r.by_user && r.by_user === c.partner ? 'partner' : null;
   if (!actor) return json({ skipped: 'unknown actor' });
   const other: Role = actor === 'me' ? 'partner' : 'me';

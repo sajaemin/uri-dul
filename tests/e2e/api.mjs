@@ -141,6 +141,21 @@ try {
   ok(!an.error && an.data.length === 0, 'the old phone lost access');
 
   await B.c.storage.from('photos').remove([path]);
+
+  // back in with only the invite code: C says "I am B", D (the other place, inside) lets them in
+  const nm = (await rpc(C, 'rejoin_names', { p_code: a.code })).data;
+  ok(nm && 'me' in nm && 'partner' in nm, 'the names come back for picking');
+  ok((await rpc(C, 'request_rejoin', { p_code: a.code, p_slot: 'partner' })).data?.pending === true, 'C asked to come back as B');
+  const cw = await C.c.from('docs').select('id').eq('couple_id', cid);
+  ok(!cw.error && cw.data.length === 0, 'while waiting C sees nothing');
+  ok(!(await rpc(B, 'my_info')).data?.rejoin, 'B is not asked about its own place');
+  ok((await rpc(D, 'my_info')).data?.rejoin?.slot === 'partner', 'D sees the request');
+  const yes = (await rpc(D, 'answer_rejoin', { p_ok: true })).data;
+  ok(yes && !yes.rejoin, 'D let them in');
+  const cst = (await rpc(C, 'rejoin_status', { p_code: a.code })).data;
+  ok(cst?.info?.role === 'partner', 'C is back in B\'s place');
+  const bn = await B.c.from('docs').select('id').eq('couple_id', cid);
+  ok(!bn.error && bn.data.length === 0, 'B\'s old sign-in lost access');
 } catch (e) {
   console.error(e);
   failed++;

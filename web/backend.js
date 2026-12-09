@@ -25,7 +25,7 @@
     const {data, error} = await sb.rpc(name, args || {});
     if (error) {
       const m = error.message || '';
-      throw err(error, ['code_not_found', 'couple_full', 'bad_recovery', 'no_couple'].find(k => m.includes(k)) || 'unavailable');
+      throw err(error, ['code_not_found', 'couple_full', 'bad_recovery', 'no_couple', 'rejoin_busy', 'no_request', 'bad_slot'].find(k => m.includes(k)) || 'unavailable');
     }
     return data;
   };
@@ -33,6 +33,12 @@
   UDB.create = () => rpc('create_couple');
   UDB.join = code => rpc('join_couple', {p_code: code});
   UDB.recover = (code, rc) => rpc('recover_couple', {p_code: code, p_rc: rc});
+  // back in with only the invite code: ask, wait for the other person to allow it
+  UDB.rejoinNames = code => rpc('rejoin_names', {p_code: code});
+  UDB.requestRejoin = (code, slot) => rpc('request_rejoin', {p_code: code, p_slot: slot});
+  UDB.rejoinStatus = code => rpc('rejoin_status', {p_code: code});
+  UDB.cancelRejoin = code => rpc('cancel_rejoin', {p_code: code});
+  UDB.answerRejoin = ok => rpc('answer_rejoin', {p_ok: !!ok});
   UDB.savePush = sub => rpc('save_push', {p_sub: sub});
   UDB.dropPush = endpoint => rpc('drop_push', {p_endpoint: endpoint});
   UDB.widgetToken = reset => rpc('widget_token', {p_reset: !!reset});

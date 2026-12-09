@@ -1138,6 +1138,12 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 .sth.big::before{content:'';position:absolute;left:8%;right:8%;top:30%;height:9px;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 7px),linear-gradient(#fff,#fff) 0 3px/100% 2px no-repeat;opacity:.85}
 .sth.th-snow.big::before{background:repeating-linear-gradient(90deg,#d9bc9e 0 3px,transparent 3px 7px),linear-gradient(#d9bc9e,#d9bc9e) 0 3px/100% 2px no-repeat}
 .sth.big svg{position:absolute;bottom:3px;left:16%}.sth.big svg+svg{left:auto;right:16%}
+
+.rjask{border:2px solid var(--acc)}
+.rjwait{text-align:center}.rjdots{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}.rjdots i{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:rjd 1.2s ease-in-out infinite}.rjdots i:nth-child(2){animation-delay:.2s}.rjdots i:nth-child(3){animation-delay:.4s}
+@keyframes rjd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.rjback{padding-top:12px;padding-bottom:12px}
+@media(prefers-reduced-motion:reduce){.rjdots i{animation:none}}
 </style>
 </head>
 <body>
@@ -1348,7 +1354,7 @@ function vSetup() {
   const hero = S.look === 'cute'
     ? `<div class="hero cute">${scene()}<div class="hin"><p class="hl">둘만의 기록장</p><div class="n" style="font-size:clamp(40px,12vw,56px)">시작해요</div><p class="hs">이름과 사귄 날만 있으면 돼요</p></div></div>`
     : `<div class="hero"><div class="hin"><div class="pair"><span class="av">재</span><span class="av">은</span></div><p class="hl">둘만의 기록장</p><div class="n" style="font-size:clamp(44px,13vw,64px);font-weight:300">시작해요</div><p class="hs">이름과 사귄 날만 있으면 돼요</p></div></div>`;
-  return `${hero}<div class="sec"><p class="sh">우리 정보</p><div class="card">${coupleForm('시작하기')}</div>
+  return `${hero}<div class="sec">${S.real && S.info && !S.info.partner_joined && S.who === 'me' ? '<div class="card rjback" style="margin-top:14px"><p style="margin:0">원래 쓰던 커플이 있는데 앱이 초기화됐나요?</p><div class="row"><button class="btn line" type="button" data-act="to-pair" style="flex:1">원래 커플에 다시 연결하기</button></div></div>' : ''}<p class="sh">우리 정보</p><div class="card">${coupleForm('시작하기')}</div>
   <p class="note" style="margin:12px 6px 0">${!S.real ? '테스트 모드예요. 오른쪽 위에서 두 사람을 바꾸면 두 폰을 번갈아 써볼 수 있어요.' : S.who === 'partner' ? '아직 상대가 우리 정보를 넣지 않아서 여기서 정해요. 나중에 설정에서 둘 다 바꿀 수 있어요.' : '시작하면 홈에서 초대 링크를 보낼 수 있어요. 정보는 나중에 설정에서 바꿀 수 있어요.'}</p></div>`;
 }
 function mini(w, sz) {
@@ -1529,7 +1535,7 @@ function vHome() {
   const rec = received().slice(0, 4), na = av[0];
   return `${S.update ? '<div class="banner">새 버전이 나왔어요<button type="button" data-act="reload">새로고침</button></div>' : ''}${pk ? `<div class="banner">${esc(nm(other()))}님이 콕 찔렀어요 · ${ago(S.poke.at)}<button type="button" data-act="seen-poke">확인</button></div>` : ''}
   ${vGreet()}${heroHTML()}
-  <div class="sec">${vInvite()}${vPushBanner()}${vLetterHome()}<p class="sh">오늘 우리 기분</p>${vMood()}${vOnThisDay()}${vRemind() ? `<p class="sh">미리 알림</p>${vRemind()}` : ''}
+  <div class="sec">${vRejoinAsk()}${vInvite()}${vPushBanner()}${vLetterHome()}<p class="sh">오늘 우리 기분</p>${vMood()}${vOnThisDay()}${vRemind() ? `<p class="sh">미리 알림</p>${vRemind()}` : ''}
   <p class="sh">다음 데이트</p>${vNext()}
   ${memPrompt() ? `<p class="sh">기록할 데이트</p>${memPrompt()}` : ''}${vRecapCard()}
   <p class="sh">오늘의 질문</p><div class="card"><p class="q">${esc(qOf(td))}</p><p class="note" style="margin-top:8px">${qs}</p>
@@ -3435,6 +3441,19 @@ document.addEventListener('click', async e => {
   }
   else if (act === 'gate-browser') { ls.set('ud-browser-ok', '1'); realStart(); }
   else if (act === 'gate-retry') { realStart(); }
+  else if (act === 'gate-back') { S.gate = null; S.rj = null; rjPoll(false); render(); }
+  else if (act === 'to-pair') { S.gate = 'pair'; S.rj = null; render(); scrollTo(0, 0); }
+  else if (act === 'rj-pick') {
+    b.disabled = true;
+    try { const r = await UDB.requestRejoin(S.rj.code, v); if (r && r.info) { S.rj = null; rejoined(r.info); } else { S.rj.wait = v; render(); rjPoll(true); } }
+    catch (e) { toast(e && e.code === 'rejoin_busy' ? '조금 전에 다른 요청이 들어왔어요. 10분 뒤에 다시 해 주세요' : '요청을 보내지 못했어요. 잠시 뒤 다시 해 주세요'); b.disabled = false; }
+  }
+  else if (act === 'rj-cancel') { const r = S.rj; rjPoll(false); S.rj = null; render(); if (r && r.wait) UDB.cancelRejoin(r.code).catch(() => {}); }
+  else if (act === 'rj-yes' || act === 'rj-no') {
+    const w = S.info && S.info.rejoin && S.info.rejoin.slot; b.disabled = true;
+    try { S.info = await UDB.answerRejoin(act === 'rj-yes'); render(); toast(act === 'rj-yes' ? `${nm(w)}님이 다시 연결됐어요` : '요청을 거절했어요'); if (act === 'rj-yes') burst(14); }
+    catch (e) { try { S.info = await UDB.info(); } catch (er) {} render(); toast(e && e.code === 'no_request' ? '요청이 이미 끝났어요' : '처리하지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  }
   else if (act === 'gate-create') { b.disabled = true; await gateDo(() => UDB.create(), '시작했어요! 이제 우리 정보를 넣어 주세요'); b.disabled = false; }
   else if (act === 'copy-join') { copyText(joinParam, '초대 코드를 복사했어요'); }
   else if (act === 'invite-share') { const text = `우리 둘 앱에 들어와 줘! 초대 코드: ${S.info.code}`; if (navigator.share) { try { await navigator.share({title: '우리 둘', text, url: inviteUrl()}); } catch (e) {} } else copyText(text + ' ' + inviteUrl(), '초대 메시지를 복사했어요'); }
@@ -3589,7 +3608,7 @@ document.addEventListener('keydown', e => {
 });
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
 document.addEventListener('submit', async e => {
-  if (e.target.id === 'jf') { e.preventDefault(); const code = $('#j-code').value.trim().toUpperCase(); if (code.length < 6) { toast('초대 코드 6자리를 넣어 주세요'); return; } await gateDo(() => UDB.join(code), '연결됐어요!'); return; }
+  if (e.target.id === 'jf') { e.preventDefault(); const code = $('#j-code').value.trim().toUpperCase(); if (code.length < 6) { toast('초대 코드 6자리를 넣어 주세요'); return; } await gateDo(() => UDB.join(code), '연결됐어요!', e => e && e.code === 'couple_full' ? (startRejoin(code), true) : false); return; }
   if (e.target.id === 'rf') { e.preventDefault(); const code = $('#r-code').value.trim().toUpperCase(), rc = $('#r-rc').value.trim().toUpperCase(); if (code.length < 6 || rc.length < 8) { toast('초대 코드와 복구 코드를 모두 넣어 주세요'); return; } await gateDo(() => UDB.recover(code, rc), '기록을 되찾았어요'); return; }
   if (e.target.id === 'mnf') {
     e.preventDefault(); const el = $('#mood-note'), note = el.value.trim(), td = ymd(today()), id = td + '_' + S.who, cur = S.moods[id];
@@ -3686,6 +3705,11 @@ async function pushState() {
   if (Notification.permission === 'denied') return 'denied';
   try { const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); return s ? 'on' : 'off'; } catch (e) { return 'off'; }
 }
+// this phone's alert subscription belongs to whoever is signed in now (after getting back in, too)
+async function resavePush() {
+  try { if (!('serviceWorker' in navigator) || !('PushManager' in window)) return; const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await UDB.savePush(sub.toJSON()); } catch (e) {}
+}
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !S.real || S.mode !== 'db' || !window.UDB || !UDB.info) return; try { const i = await UDB.info(); if (i) { const had = !!(S.info && S.info.rejoin), has = !!i.rejoin; S.info = i; if (had !== has) render(); } } catch (e) {} });
 async function refreshPush() { S.push = await pushState(); render(); }
 async function enablePush() {
   try {
@@ -3741,9 +3765,9 @@ function vInstall() {
 }
 function vPair() {
   return `${S.look === 'cute' ? `<div class="hero cute">${scene(1)}<div class="hin"><p class="hl">반가워요</p><div class="n" style="font-size:clamp(34px,10vw,48px)">둘을 이어 볼까요?</div></div></div>` : `<div class="hero"><div class="hin"><p class="hl">반가워요</p><div class="n" style="font-size:clamp(36px,10vw,52px);font-weight:300">둘을 이어 볼까요?</div></div></div>`}
-  <div class="sec"><p class="sh">처음이에요</p><div class="card"><p style="margin:0">내가 먼저 시작하고, 상대에게 초대 코드를 보내요.</p><div class="row"><button class="btn wide" type="button" data-act="gate-create">새로 시작하기</button></div></div>
+  <div class="sec">${S.info ? '<div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-act="gate-back">← 돌아가기</button></div>' : ''}${vRejoin()}${S.rj ? '' : `<p class="sh">처음이에요</p><div class="card"><p style="margin:0">내가 먼저 시작하고, 상대에게 초대 코드를 보내요.</p><div class="row"><button class="btn wide" type="button" data-act="gate-create">새로 시작하기</button></div></div>
   <p class="sh">초대를 받았어요</p><form class="card" id="jf"><label class="f" for="j-code" style="margin-top:0">초대 코드 6자리</label><input type="text" id="j-code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(joinParam)}" placeholder="예: K7QM2D" style="text-transform:uppercase;letter-spacing:.2em;font-weight:600"><button class="btn wide" type="submit" style="margin-top:12px">연결하기</button></form>
-  <p class="sh">폰을 바꿨어요</p><form class="card" id="rf"><p class="note" style="margin:0 0 4px">초대 코드와 설정에 있던 내 복구 코드를 넣으면 기록을 되찾아요.</p><label class="f" for="r-code">초대 코드</label><input type="text" id="r-code" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><label class="f" for="r-rc">내 복구 코드 8자리</label><input type="text" id="r-rc" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><button class="btn line wide" type="submit" style="margin-top:12px">기록 되찾기</button></form></div>`;
+  <p class="sh">폰을 바꿨어요</p><form class="card" id="rf"><p class="note" style="margin:0 0 4px">초대 코드와 설정에 있던 내 복구 코드를 넣으면 상대 허락 없이 바로 기록을 되찾아요.</p><label class="f" for="r-code">초대 코드</label><input type="text" id="r-code" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><label class="f" for="r-rc">내 복구 코드 8자리</label><input type="text" id="r-rc" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><button class="btn line wide" type="submit" style="margin-top:12px">기록 되찾기</button></form><p class="note" style="margin:8px 4px 0">복구 코드가 없어도 괜찮아요. 위 '초대를 받았어요'에 원래 초대 코드를 넣으면, 연결된 상대가 허락해서 돌아갈 수 있어요.</p>`}</div>`;
 }
 function vGate() {
   if (S.gate === 'install') return vInstall();
@@ -3751,9 +3775,49 @@ function vGate() {
   if (S.gate === 'error') return `<div class="sec"><div class="card" style="margin-top:20px">${emptyArt()}<h2>${S.gateErr === 'anon' ? '로그인 설정이 꺼져 있어요' : '연결하지 못했어요'}</h2><p class="note">${S.gateErr === 'anon' ? 'Supabase 프로젝트에서 Authentication → Sign In / Providers → Allow anonymous sign-ins를 켜 주세요.' : '인터넷 연결을 확인하고 다시 시도해 주세요.'}</p><div class="row"><button class="btn" type="button" data-act="gate-retry">다시 시도</button></div></div></div>`;
   return `<div class="empty" style="padding-top:90px">${emptyArt()}연결하는 중…</div>`;
 }
+// Korean: 재민이에요 / 은지예요
+const iyeyo = n => { const c = String(n || '').charCodeAt(String(n || '').length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이에요' : '예요'; };
+const agoTxt = t => { const m = Math.max(0, Math.round((Date.now() - Number(t)) / 60000)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
+function vRejoinAsk() {
+  if (!S.real || !S.info || !S.info.rejoin) return '';
+  const w = S.info.rejoin.slot === 'me' ? 'me' : 'partner', n = esc(nm(w));
+  return `<div class="card rjask"><b>🔑 ${n}님이 다시 연결하려고 해요</b><p class="note" style="margin-top:6px">${n}님 폰에서 앱이 초기화돼서, 초대 코드로 다시 들어오려고 해요 (${agoTxt(S.info.rejoin.at)}). <b>${n}님이 직접 요청한 게 맞으면</b> 허락해 주세요. 기록은 그대로 돌아가고, ${n}님의 예전 접속은 끊겨요.</p><p class="note" style="margin-top:4px">${n}님이 요청한 적이 없다면 거절하세요.</p><div class="row"><button class="btn" type="button" data-act="rj-yes" style="flex:1">허락하기</button><button class="btn line" type="button" data-act="rj-no">거절</button></div></div>`;
+}
+// the phone coming back: pick who you are, then wait for the other person to allow it
+function vRejoin() {
+  const r = S.rj; if (!r) return '';
+  const name = w => (r.names && r.names[w]) || (w === 'me' ? '처음 시작한 사람' : '초대받은 사람');
+  if (r.wait) {
+    const keeper = esc(name(r.wait === 'me' ? 'partner' : 'me'));
+    return `<p class="sh">다시 연결하는 중</p><div class="card rjwait"><div class="rjdots" aria-hidden="true"><i></i><i></i><i></i></div><p style="margin:6px 0 0"><b>${keeper}님에게 허락 요청을 보냈어요</b></p><p class="note" style="margin-top:6px">${keeper}님이 앱을 열어 <b>허락하기</b>를 누르면 바로 연결되고, 기록도 그대로 돌아와요. 이 화면은 그대로 두세요.</p><p class="note" style="margin-top:4px">${keeper}님 쪽에 요청이 안 보이면, 누구인지 잘못 고른 건 아닌지 확인해 주세요.</p><div class="row"><button class="btn line" type="button" data-act="rj-cancel">요청 취소</button></div></div>`;
+  }
+  return `<p class="sh">원래 쓰던 커플인가요?</p><div class="card rjpick"><p style="margin:0">이 초대 코드는 이미 두 사람이 연결돼 있어요. 앱이 초기화돼서 다시 들어오는 거라면 <b>누구인지</b> 골라 주세요.</p><p class="note" style="margin-top:6px">연결된 상대가 앱에서 허락하면 기록 그대로 돌아가요. 복구 코드는 없어도 돼요.</p><div class="row">${['me', 'partner'].map(w => `<button class="btn" type="button" data-act="rj-pick" data-v="${w}" style="flex:1">${esc(name(w))}${r.names && r.names[w] ? iyeyo(name(w)) : ''}</button>`).join('')}</div><div class="row"><button class="btn ghost" type="button" data-act="rj-cancel">취소</button></div></div>`;
+}
+let rjTimer = null;
+function rjPoll(on) {
+  clearInterval(rjTimer); rjTimer = null;
+  if (!on) return;
+  rjTimer = setInterval(async () => {
+    if (!S.rj || !S.rj.wait || document.hidden) return;
+    try {
+      const st = await UDB.rejoinStatus(S.rj.code);
+      if (st && st.info) { rjPoll(false); S.rj = null; rejoined(st.info); }
+      else if (st && !st.pending) { rjPoll(false); S.rj.wait = null; render(); toast('요청이 거절됐거나 시간이 지났어요. 다시 골라 주세요'); }
+    } catch (e) {}
+  }, 3000);
+}
+function rejoined(info) {
+  S.info = info; burst(18); toast('다시 연결됐어요! 기록 그대로예요');
+  if (S.mode === 'db') setTimeout(() => location.reload(), 700); else openCouple();
+}
+async function startRejoin(code) {
+  let names = null;
+  try { names = await UDB.rejoinNames(code); } catch (e) { if (e && e.code === 'code_not_found') { toast('그 코드를 찾지 못했어요. 다시 확인해 주세요'); return; } }
+  S.rj = {code, names, wait: null}; render();
+}
 function vInvite() {
   if (!S.real || !S.info || S.info.partner_joined) return '';
-  return `<p class="sh">${esc(nm('partner'))}님을 초대해 주세요</p><div class="card invite"><p class="note">초대 코드</p><div class="bigcode">${esc(S.info.code)}</div><div class="row"><button class="btn" type="button" data-act="invite-share" style="flex:1">초대 링크 보내기</button><button class="btn line" type="button" data-act="invite-copy">코드 복사</button></div><p class="note" style="margin-top:10px">${esc(nm('partner'))}님이 링크를 열어 홈 화면에 추가한 뒤, 앱에서 이 코드를 넣으면 연결돼요.</p></div>`;
+  return `<p class="sh">${esc(nm('partner'))}님을 초대해 주세요</p><div class="card rjback"><p style="margin:0">원래 쓰던 커플이 있는데 앱이 초기화됐나요?</p><div class="row"><button class="btn line" type="button" data-act="to-pair" style="flex:1">원래 커플에 다시 연결하기</button></div></div><div class="card invite"><p class="note">초대 코드</p><div class="bigcode">${esc(S.info.code)}</div><div class="row"><button class="btn" type="button" data-act="invite-share" style="flex:1">초대 링크 보내기</button><button class="btn line" type="button" data-act="invite-copy">코드 복사</button></div><p class="note" style="margin-top:10px">${esc(nm('partner'))}님이 링크를 열어 홈 화면에 추가한 뒤, 앱에서 이 코드를 넣으면 연결돼요.</p></div>`;
 }
 function vPushBanner() {
   if (!S.real || !S.info || !S.info.partner_joined || ls.get('ud-push-hide') === '1') return '';
@@ -3795,8 +3859,8 @@ function openCouple() {
   S.who = S.info.role; S.gate = null; S.mode = 'db'; S.loaded = false;
   render();
   attachDB(setTimeout(() => { if (!S.loaded) { S.slow = true; render(); } }, 10000));
-  UDB.watchCouple(S.info.couple_id, async () => { try { S.info = await UDB.info(); render(); } catch (e) {} });
-  refreshPush();
+  UDB.watchCouple(S.info.couple_id, async () => { try { const i = await UDB.info(); if (!i) { location.reload(); return; } S.info = i; render(); } catch (e) {} });
+  refreshPush(); resavePush();
   prepWidget();
 }
 async function prepWidget(reset) {
@@ -3806,9 +3870,10 @@ async function prepWidget(reset) {
     return true;
   } catch (e) { return false; }
 }
-async function gateDo(fn, okMsg) {
-  try { S.info = await fn(); if (!S.info) throw {code: 'unavailable'}; burst(16); toast(okMsg); openCouple(); }
-  catch (e) { const c = e && e.code; toast(c === 'code_not_found' ? '그 코드를 찾지 못했어요. 다시 확인해 주세요' : c === 'couple_full' ? '이미 두 사람이 연결된 코드예요' : c === 'bad_recovery' ? '복구 코드가 맞지 않아요' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요'); }
+async function gateDo(fn, okMsg, onErr) {
+  const wasOpen = S.mode === 'db';
+  try { S.info = await fn(); if (!S.info) throw {code: 'unavailable'}; burst(16); toast(okMsg); if (wasOpen) setTimeout(() => location.reload(), 700); else openCouple(); }
+  catch (e) { if (onErr && onErr(e)) return; const c = e && e.code; toast(c === 'code_not_found' ? '그 코드를 찾지 못했어요. 다시 확인해 주세요' : c === 'couple_full' ? '이미 두 사람이 연결된 코드예요' : c === 'bad_recovery' ? '복구 코드가 맞지 않아요' : '연결하지 못했어요. 잠시 뒤 다시 해 주세요'); }
 }
 /* blob cache so the share sheet opens inside the tap */
 const BC = new Map(), RB = new Map();

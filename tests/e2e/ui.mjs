@@ -28,8 +28,10 @@ async function phone(name) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
-  page.on('console', m => { if (m.type() === 'error' && current !== 'cleanup' && !/favicon|fonts\.g/.test(m.text())) errors.push(`${name} console: ${m.text()}`); });
-  page.on('response', r => { if (r.status() >= 400 && current !== 'cleanup') errors.push(`${name} got ${r.status()} for ${r.url().replace(/token=[^&]+/, 'token=…').slice(0, 160)} (step: ${current})`); });
+  // the phone coming back hears "full" from join_couple once: that 400 is expected
+  const expected = () => name === 'C' && /comes back/.test(current);
+  page.on('console', m => { if (m.type() === 'error' && current !== 'cleanup' && !/favicon|fonts\.g/.test(m.text()) && !(expected() && /status of 400/.test(m.text()))) errors.push(`${name} console: ${m.text()}`); });
+  page.on('response', r => { if (r.status() >= 400 && current !== 'cleanup' && !(expected() && /rpc\/join_couple/.test(r.url()))) errors.push(`${name} got ${r.status()} for ${r.url().replace(/token=[^&]+/, 'token=…').slice(0, 160)} (step: ${current})`); });
   page.setDefaultTimeout(20000);
   return page;
 }
@@ -40,6 +42,7 @@ let current = 'start';
 const step = async (label, fn) => { current = label; try { await fn(); ok(true, label); } catch (e) { ok(false, `${label} — ${e.message.split('\n')[0]} ${(e.message.split('\n').find(l => /waiting for|locator\(/.test(l)) || '').trim().slice(0, 200)}`); nfail++; await shot(A, `fail-${nfail}-A`); await shot(B, `fail-${nfail}-B`); } };
 
 const A = await phone('A'), B = await phone('B');
+let C = null, bUid = null;
 let code = '';
 try {
   await step('A opens the app and starts a couple', async () => {
@@ -310,10 +313,34 @@ try {
     await tab(B, 'home'); await B.locator('.dphoto').waitFor({ state: 'detached' });
     await A.waitForTimeout(6000); // the file itself is removed a few seconds after the record
   });
+
+  await step('B comes back on a fresh phone with only the invite code, A lets them in', async () => {
+    try { bUid = JSON.parse(await B.evaluate(() => localStorage.getItem('ud-auth'))).user.id; } catch (e) {}
+    await B.context().close(); // B's old sign-in is gone (app removed, data cleared)
+    C = await phone('C');
+    await C.goto(base);
+    await C.getByText('알림 없이 브라우저에서 쓰기').click();
+    await C.fill('#j-code', code);
+    await C.getByRole('button', { name: '연결하기' }).click();
+    await C.locator('.rjpick').waitFor();
+    await C.click('[data-act=rj-pick][data-v=partner]');
+    await C.locator('.rjwait').waitFor();
+    await shot(C, '20-C-waiting');
+    await tab(A, 'home');
+    await A.locator('.rjask').filter({ hasText: PT }).waitFor({ timeout: 30000 });
+    await shot(A, '21-A-asked');
+    await A.click('[data-act=rj-yes]');
+    await A.locator('.rjask').waitFor({ state: 'detached' });
+    await C.locator('.hero').filter({ hasText: ME }).waitFor({ timeout: 30000 });
+    await tab(C, 'q');
+    await C.locator('.bub', { hasText: 'A가 쓴 답이에요' }).waitFor();
+    await shot(C, '22-C-back');
+  });
 } finally {
   current = 'cleanup'; // the test couple is deleted now; the phones may still react to that
   const uids = [];
-  for (const p of [A, B]) { try { const s = await p.evaluate(() => localStorage.getItem('ud-auth')); const u = s && JSON.parse(s).user; if (u) uids.push(u.id); } catch (e) {} }
+  if (bUid) uids.push(bUid);
+  for (const p of [A, B, C].filter(Boolean)) { try { const s = await p.evaluate(() => localStorage.getItem('ud-auth')); const u = s && JSON.parse(s).user; if (u) uids.push(u.id); } catch (e) {} }
   if (REF) {
     await sql(REF, `delete from public.couples where id in (select couple_id from public.docs where coll = 'couple' and data->'me'->>'name' = '${ME}')`).catch(e => console.error('cleanup', e.message));
     const ids = uids.filter(u => /^[0-9a-f-]{36}$/.test(u)).map(u => `'${u}'`).join(',');
