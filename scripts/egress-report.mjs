@@ -26,14 +26,24 @@ const kind = ua => {
   return 'other';
 };
 const end = new Date(), start = new Date(end - 24 * 3600 * 1000);
-const sql = `select r.path as path, h.user_agent as ua, res.status_code as st, count(*) as n, sum(safe_cast(rh.content_length as int64)) as bytes
-from edge_logs cross join unnest(metadata) as m cross join unnest(m.request) as r cross join unnest(r.headers) as h
-cross join unnest(m.response) as res cross join unnest(res.headers) as rh
-where r.path like '/storage/%' group by path, ua, st order by n desc limit 2000`;
-const q = new URLSearchParams({ sql, iso_timestamp_start: start.toISOString(), iso_timestamp_end: end.toISOString() });
-const logs = await api('GET', `/v1/projects/${ref}/analytics/endpoints/logs.all?${q}`, undefined, { allow: [400, 402, 403, 404, 500] });
-if (logs.status !== 200 || logs.data?.error) { console.log(`\nlogs not available (${logs.status}): ${JSON.stringify(logs.data?.error || logs.data).slice(0, 300)}`); process.exit(0); }
-const rows = logs.data?.result || [];
+const logq = async sql => {
+  const q = new URLSearchParams({ sql, iso_timestamp_start: start.toISOString(), iso_timestamp_end: end.toISOString() });
+  const r = await api('GET', `/v1/projects/${ref}/analytics/endpoints/logs?${q}`, undefined, { allow: [400, 402, 403, 404, 410, 422, 500] });
+  if (r.status !== 200 || r.data?.error) { console.log(`\nlogs not available (${r.status}): ${JSON.stringify(r.data?.error || r.data).slice(0, 300)}`); return null; }
+  return r.data?.result || [];
+};
+const keyRows = await logq(`SELECT arrayJoin(mapKeys(log_attributes)) AS k, count() AS n FROM logs WHERE source_name = 'edge_logs' GROUP BY k ORDER BY k LIMIT 400`);
+if (!keyRows) process.exit(0);
+const keys = keyRows.map(r => r.k);
+const pick = re => keys.find(k => re.test(k));
+const kp = pick(/^request\.path$/) || pick(/request.*path/), ku = pick(/user_agent/), ks = pick(/response.*status/), kb = pick(/response.*content_length/);
+console.log(`\nlog fields used: path=${kp} ua=${ku} status=${ks} bytes=${kb}`);
+if (!kp) { console.log('fields: ' + keys.filter(k => /request|response/.test(k)).join(', ')); process.exit(0); }
+const A = k => k ? `log_attributes['${k}']` : `''`;
+const rows = await logq(`SELECT ${A(kp)} AS path, ${A(ku)} AS ua, ${A(ks)} AS st, count() AS n, sum(toInt64OrZero(${A(kb)})) AS bytes
+FROM logs WHERE source_name = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY path, ua, st ORDER BY n DESC LIMIT 3000`);
+if (!rows) process.exit(0);
+const hours = await logq(`SELECT toStartOfHour(timestamp) AS h, count() AS n, sum(toInt64OrZero(${A(kb)})) AS bytes FROM logs WHERE source_name = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY h ORDER BY h`);
 const mb = b => (b / 1048576).toFixed(1) + ' MB';
 const by = new Map(), files = new Map(), status = new Map();
 for (const r of rows) {
@@ -46,5 +56,6 @@ for (const r of rows) {
 console.log(`\nphoto/file requests in the last 24 hours: ${rows.reduce((s, r) => s + (Number(r.n) || 0), 0)}`);
 console.log('by who:'); for (const [k, a] of [...by].sort((x, y) => y[1].b - x[1].b)) console.log(`  ${k}: ${a.n} requests, ${mb(a.b)}`);
 console.log('by answer:'); for (const [k, n] of status) console.log(`  ${k}: ${n}`);
+if (hours) { console.log('by hour (KST):'); for (const h of hours) console.log(`  ${new Date(new Date(String(h.h).replace(' ', 'T') + 'Z').getTime() + 9 * 3600e3).toISOString().slice(5, 13).replace('T', ' ')}시: ${h.n} requests, ${mb(Number(h.bytes) || 0)}`); }
 console.log('most requested files (name hidden):');
 for (const [id, f] of [...files].sort((x, y) => y[1].n - x[1].n).slice(0, 15)) console.log(`  file ${id}: ${f.n} times, ${mb(f.b)} (${[...f.who].join(', ')})`);
