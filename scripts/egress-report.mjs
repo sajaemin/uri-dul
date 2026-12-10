@@ -32,7 +32,9 @@ const logq = async sql => {
   if (r.status !== 200 || r.data?.error) { console.log(`\nlogs not available (${r.status}): ${JSON.stringify(r.data?.error || r.data).slice(0, 300)}`); return null; }
   return r.data?.result || [];
 };
-const keyRows = await logq(`SELECT arrayJoin(mapKeys(log_attributes)) AS k, count() AS n FROM logs WHERE source_name = 'edge_logs' GROUP BY k ORDER BY k LIMIT 400`);
+const one = await logq(`SELECT * FROM logs WHERE source = 'edge_logs' LIMIT 1`);
+if (one && one[0]) console.log('\nlog columns: ' + Object.keys(one[0]).join(', '));
+const keyRows = await logq(`SELECT arrayJoin(mapKeys(log_attributes)) AS k, count() AS n FROM logs WHERE source = 'edge_logs' GROUP BY k ORDER BY k LIMIT 400`);
 if (!keyRows) process.exit(0);
 const keys = keyRows.map(r => r.k);
 const pick = re => keys.find(k => re.test(k));
@@ -41,9 +43,9 @@ console.log(`\nlog fields used: path=${kp} ua=${ku} status=${ks} bytes=${kb}`);
 if (!kp) { console.log('fields: ' + keys.filter(k => /request|response/.test(k)).join(', ')); process.exit(0); }
 const A = k => k ? `log_attributes['${k}']` : `''`;
 const rows = await logq(`SELECT ${A(kp)} AS path, ${A(ku)} AS ua, ${A(ks)} AS st, count() AS n, sum(toInt64OrZero(${A(kb)})) AS bytes
-FROM logs WHERE source_name = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY path, ua, st ORDER BY n DESC LIMIT 3000`);
+FROM logs WHERE source = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY path, ua, st ORDER BY n DESC LIMIT 3000`);
 if (!rows) process.exit(0);
-const hours = await logq(`SELECT toStartOfHour(timestamp) AS h, count() AS n, sum(toInt64OrZero(${A(kb)})) AS bytes FROM logs WHERE source_name = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY h ORDER BY h`);
+const hours = await logq(`SELECT toStartOfHour(timestamp) AS h, count() AS n, sum(toInt64OrZero(${A(kb)})) AS bytes FROM logs WHERE source = 'edge_logs' AND ${A(kp)} LIKE '/storage/%' GROUP BY h ORDER BY h`);
 const mb = b => (b / 1048576).toFixed(1) + ' MB';
 const by = new Map(), files = new Map(), status = new Map();
 for (const r of rows) {
