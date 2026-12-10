@@ -25,8 +25,10 @@ try {
   try { d = JSON.parse(fm.readString(cachePath('data.json'))); stale = true; } catch (e2) { d = null; }
 }
 
-async function image(url, name, maxW) {
-  const p = cachePath(name);
+async function image(url, name, maxW, keep) {
+  const p = cachePath(name), u = cachePath(name + '.url');
+  // the same photo as last time: use the copy on the phone instead of downloading it at every refresh
+  try { if (keep && fm.fileExists(p) && fm.fileExists(u) && fm.readString(u) === url) return fm.readImage(p); } catch (e) {}
   try {
     let img = await new Request(url).loadImage();
     if (maxW && img.size.width > maxW) {
@@ -36,6 +38,7 @@ async function image(url, name, maxW) {
       img = dc.getImage();
     }
     fm.writeImage(p, img);
+    try { fm.writeString(u, url); } catch (e) {}
     return img;
   } catch (e) {
     return fm.fileExists(p) ? fm.readImage(p) : null;
@@ -204,7 +207,7 @@ if (!acc) {
     const S = { small: [158, 158], medium: [338, 158], large: [338, 354], extraLarge: [715, 354] }[fam] || [338, 158];
     w.backgroundImage = await drawYard(d.yard, S[0], S[1]);
   } else if (usePhoto) {
-    const img = await image(d.cover, 'cover.jpg', 900);
+    const img = await image(d.cover, 'cover.jpg', 900, true);
     if (img) {
       const dc = new DrawContext();
       dc.size = img.size;

@@ -2140,7 +2140,7 @@ function vDay(ds) {
   return `<div class="sec" style="padding-top:0"><div class="card"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일 <small>${dlab(d)}${dn > 0 ? ` · ${dn.toLocaleString('ko-KR')}일째` : ''}</small></h2>
   ${list.length ? `<ul class="list ag">${list.map(o => agItem(o, false)).join('')}</ul>` : '<p class="note">이 날은 아직 비어 있어요.</p>'}
   ${a && b ? `<p class="note" style="margin-top:14px">이날의 질문</p><p style="margin:2px 0 0;font-weight:600">${esc(qOf(ds))}</p><div class="bub me">${esc(a.text)}</div><div class="bub">${esc(b.text)}</div>` : ''}
-  ${pics.length ? `<p class="note" style="margin-top:14px">이날 올린 사진 ${pics.length}장</p><div class="thumbs">${pics.slice(0, 8).map(p => `<button class="tile" type="button" data-act="open" data-v="${esc(p.id)}" data-k="${p.from === S.who ? 'out' : 'in'}" aria-label="사진 열기"><img src="${esc(src(p))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+  ${pics.length ? `<p class="note" style="margin-top:14px">이날 올린 사진 ${pics.length}장</p><div class="thumbs">${pics.slice(0, 8).map(p => `<button class="tile" type="button" data-act="open" data-v="${esc(p.id)}" data-k="${p.from === S.who ? 'out' : 'in'}" aria-label="사진 열기"><img src="${esc(tsrc(p))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
   ${dayMems(ds)}
   <div class="row"><button class="btn" type="button" data-act="ev-new" data-v="${ds}">이 날 일정 추가</button>${ds <= ymd(today()) ? `<button class="btn ghost" type="button" data-act="mem-from" data-v="${ds}|${esc((list.find(o => o.kind === 'date' && o.ev) || {ev: {}}).ev.id || '')}">추억 남기기</button>` : ''}</div></div></div>`;
 }
@@ -2355,7 +2355,7 @@ function vMemSheet() {
   <label class="f">사진 ${ph.length}장</label>
   ${ph.length ? `<div class="mpl">${ph.map((p, i) => `<span class="mpi"><img src="${esc(tsrc(p))}" alt="" decoding="async"><button type="button" data-act="m-ph-del" data-v="${i}" aria-label="사진 빼기">×</button></span>`).join('')}</div>` : ''}
   ${S.busy ? `<p class="note">${esc(S.busy)}</p>` : `<div class="row" style="margin-top:8px"><label class="btn ghost" for="m-file" tabindex="0">사진 올리기</label><input type="file" id="m-file" accept="image/*" multiple hidden>${S.photos.length ? `<button class="btn line" type="button" data-act="m-pick">${m.pick ? '고르기 닫기' : '사진함에서 고르기'}</button>` : ''}</div>`}
-  ${m.pick ? `<div class="grid" style="margin-top:10px">${S.photos.map(p => `<button type="button" class="tile${picked(p) ? ' picked' : ''}" data-act="m-pick-ph" data-v="${esc(p.id)}" aria-pressed="${picked(p)}"><img src="${esc(src(p))}" alt="" loading="lazy">${picked(p) ? `<span class="tb">${CHECK}</span>` : ''}</button>`).join('')}</div>` : ''}
+  ${m.pick ? `<div class="grid" style="margin-top:10px">${S.photos.map(p => `<button type="button" class="tile${picked(p) ? ' picked' : ''}" data-act="m-pick-ph" data-v="${esc(p.id)}" aria-pressed="${picked(p)}"><img src="${esc(tsrc(p))}" alt="" loading="lazy">${picked(p) ? `<span class="tb">${CHECK}</span>` : ''}</button>`).join('')}</div>` : ''}
   ${S.msheetDel ? `<p class="note" style="margin-top:14px;color:var(--ink)">이 추억을 지울까요? ${esc(nm(other()))}님 화면에서도 사라져요.</p><div class="row"><button class="btn" type="button" data-act="mem-del-yes">지우기</button><button class="btn ghost" type="button" data-act="mem-del-no">취소</button></div>`
     : `<div class="row"><button class="btn" type="submit" style="flex:1">저장</button>${m.id ? '<button class="btn ghost" type="button" data-act="mem-del">삭제</button>' : ''}</div>`}
   </form></div>`;
@@ -3115,7 +3115,7 @@ function drawJpeg(d, max, q) {
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(d.el, 0, 0, c.width, c.height);
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('변환 실패')), 'image/jpeg', q));
 }
-const PH_MAX = 2560, PH_KEEP = 1.6e6, TH_MAX = 640;
+const PH_MAX = 2048, PH_KEEP = 0.9e6, TH_MAX = 640;
 // the photo to upload (big ones made smaller, about 0.5–1.2MB) and its small copy for lists
 async function preparePhoto(f) {
   const d = await decodeImg(f);
@@ -3173,7 +3173,7 @@ async function savePhoto(p) {
   try {
     if (p.origPending && !p.orig && Date.now() - (Number(p.at) || 0) < 15 * 60e3) { toast('원본 화질 사진이 아직 올라가는 중이에요. 조금 뒤에 다시 눌러 주세요'); return false; }
     let blob = RB.get(saveKey(p));
-    if (!blob) { if (S.real) { await blobOf(p); toast('준비됐어요. 한 번 더 눌러 주세요'); return false; } const r = await fetch(origSrc(p)); if (!r.ok) throw {code: 'fetch'}; blob = await r.blob(); }
+    if (!blob) { if (S.real) { toast('원본 화질로 받는 중이에요…'); await blobOf(p); toast('준비됐어요. 저장을 한 번 더 눌러 주세요'); return false; } const r = await fetch(origSrc(p)); if (!r.ok) throw {code: 'fetch'}; blob = await r.blob(); }
     await dl.save({filename: `photo_${ymd(new Date(p.at)).replace(/-/g, '')}_${p.id.slice(-5)}.${extOf(p.origType || p.type)}`, data: blob});
     if (unsaved(p)) await W.savedBy(p.id, S.who);
     return true;
@@ -3880,10 +3880,12 @@ const BC = new Map(), RB = new Map();
 const HI = new Set(); // full photos already shown once
 document.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('hi')) { t.classList.add('ok'); HI.add(t.getAttribute('src')); } }, true);
 // older photos have no small copy yet: make one in the background, one photo at a time, while the app is open
-let bfBusy = false; const bfFail = new Set();
+let bfBusy = false; const bfFail = new Set((() => { try { return JSON.parse(localStorage.getItem('ud-bffail') || '[]'); } catch (e) { return []; } })());
+// ask the phone to keep the saved photo copies (iPhone may otherwise clear them when space is low)
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 async function backfillThumbs() {
   if (bfBusy || !S.real || !assets || !db || document.hidden || OQ.length || oqBusy) return;
-  const p = S.photos.find(x => !x.thumb && x.url && x.assetId && !bfFail.has(x.id) && (x.from === S.who || Date.now() - (Number(x.at) || 0) > 864e5));
+  const p = S.photos.find(x => !x.thumb && x.url && x.assetId && !bfFail.has(x.id) && x.from === S.who);
   if (!p) return;
   bfBusy = true;
   try {
@@ -3895,7 +3897,7 @@ async function backfillThumbs() {
     const upd = {thumb: ut.url || '', thumbId: ut.id};
     if (uv && !p.orig) Object.assign(upd, {orig: p.url, origId: p.assetId, origType: p.type || 'image/jpeg', url: uv.url || '', assetId: uv.id, type: 'image/jpeg'});
     await db.doc('photos/' + p.id).update(upd);
-  } catch (e) { bfFail.add(p.id); }
+  } catch (e) { bfFail.add(p.id); try { localStorage.setItem('ud-bffail', JSON.stringify([...bfFail].slice(-200))); } catch (er) {} }
   finally { bfBusy = false; }
 }
 setInterval(backfillThumbs, 5000);
@@ -3907,19 +3909,9 @@ function blobOf(p) {
   return BC.get(k);
 }
 let pfTimer = 0, pfBusy = false;
-function prefetchPhotos() {
-  if (S.viewer) {
-    const list = S.vlist === 'in' ? received() : sent(), k = list.findIndex(x => x.id === S.viewer);
-    for (const q of [list[k + 1], list[k - 1]]) if (q) { const im = new Image(); im.decoding = 'async'; im.src = src(q); }
-    const p = S.photos.find(x => x.id === S.viewer); if (p && S.real && dl) blobOf(p).catch(() => {});
-  }
-  if (!S.real || !dl || S.tab !== 'ph' || pfBusy) return;
-  clearTimeout(pfTimer);
-  pfTimer = setTimeout(async () => {
-    pfBusy = true;
-    try { for (const p of received().filter(unsaved).slice(0, 4)) { if (S.tab !== 'ph') break; await blobOf(p).catch(() => {}); } } finally { pfBusy = false; }
-  }, 1800);
-}
+// Photos are only downloaded when they are looked at (originals only when saving): downloading ahead used up the
+// server's monthly data allowance. Each one is kept on the phone after the first time (sw.js).
+function prefetchPhotos() {}
 
 async function boot() {
   if (window.UDB && UDB.available) { realBoot(); return; }
