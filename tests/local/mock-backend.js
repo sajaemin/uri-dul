@@ -36,7 +36,11 @@
   const code = () => Array.from({length: 6}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
   const later = v => new Promise(r => setTimeout(() => r(v), 150));
   const U = window.UDB = {available: true, uid: 'mock-user'};
-  U.start = async () => later(st.info);
+  // 'mock-down' = '1': the server can't be reached (the app should open the copy read-only)
+  const down = () => localStorage.getItem('mock-down') === '1';
+  U.start = async () => { if (down()) { await later(); const e = new Error('Service restricted'); e.code = 'unavailable'; throw e; } return later(st.info); };
+  U.copyInfo = async cid => (st.info && st.info.couple_id === cid ? {n: Object.keys(st.docs).length, savedAt: Date.now() - 3600e3} : null);
+  U.copySavedAt = Date.now() - 3600e3;
   U.info = async () => later(st.info);
   U.create = async () => { st.info = st.info || {couple_id: 'c1', code: code(), role: 'me', rc: 'RC' + code(), partner_joined: localStorage.getItem('mock-partner') === '1'}; save(); return later(st.info); };
   U.join = async c => { if (!/^[A-Z0-9]{6}$/.test(c)) { const e = new Error('code_not_found'); e.code = 'code_not_found'; throw e; } st.info = {couple_id: 'c1', code: c, role: 'partner', rc: 'RC' + code(), partner_joined: true}; save(); return later(st.info); };
@@ -47,8 +51,10 @@
   U.widgetToken = async () => later('W'.repeat(24));
   U.widgetUrl = t => 'https://example.supabase.co/functions/v1/widget?t=' + t;
   U.watchCouple = () => () => {};
-  U.open = () => ({
-    db,
+  const roDoc = r => ({...r, set: async () => { const e = new Error('read only'); e.code = 'offline'; throw e; }, update: async () => { const e = new Error('read only'); e.code = 'offline'; throw e; }, delete: async () => { const e = new Error('read only'); e.code = 'offline'; throw e; }});
+  const roDb = {doc: p => roDoc(db.doc(p)), collection: c => { const q = db.collection(c); return {...q, doc: i => roDoc(q.doc(i))}; }};
+  U.open = (info, opts) => ({
+    db: opts && opts.offline ? roDb : db,
     assets: {upload: async blob => { const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); return {id: 'a' + Date.now(), url, contentType: blob.type}; }, delete: async () => {}},
     dl: {save: async () => {}, saveMany: async () => {}},
   });

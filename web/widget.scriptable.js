@@ -54,159 +54,9 @@ const T = usePhoto
   : { ink: C('#5a2b40'), mut: C('#a87a8d'), pink: C('#ff4f86'), chip: C('#ffffff', 0.8), hot: C('#ff5c8d'), hotInk: C('#ffffff'), track: C('#ffffff', 0.85), fill: C('#ff5c8d'), star: C('#ffc53d') };
 
 const w = new ListWidget();
-w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
-const yardMode = !acc && /마당|yard/i.test(param) && !!(d && d.ready && d.yard);
-if (yardMode) w.url = APP + '#grow';
-
-// ---------- the yard (Parameter: 마당) ----------
-// The app's yard seen from slightly above, drawn as one picture. Widgets cannot move,
-// so each refresh puts the two characters somewhere new.
-const YC = {
-  spring: ['#f5dfe4', '#fbf4ef', '#d2e6cd', '#c4dcbf', '#a6c4a2', '#e4efdc', '#ffffff'],
-  sakura: ['#f5e1e8', '#fcf5f3', '#f4dde3', '#edd0d8', '#d9b1bd', '#f8eaec', '#ffffff'],
-  beach: ['#d5e7f1', '#f4f8f8', '#f2e5c8', '#ecdbb4', '#d3bc90', '#c6e0ea', '#fff8e8'],
-  snow: ['#e2e9f2', '#f7f9fb', '#fdfdfc', '#eef2f7', '#cdd7e4', '#e9eef5', '#ffffff'],
-  autumn: ['#f3dccb', '#fbf3ea', '#ebdbb7', '#e3cea1', '#cbae7c', '#f3e7cc', '#ffffff'],
-  candy: ['#e7e0f3', '#fbf3fa', '#f3dee8', '#dee9f2', '#d8bfd0', '#efe8f5', '#ffffff'],
-  night: ['#2e2f63', '#5d4f92', '#4f8a77', '#467e6c', '#2c5a4c', '#34525e', '#d9d4ee'],
-};
-// after dark each lawn keeps its own colour, just deeper (same as the app), instead of a grey wash
-const YN = {
-  spring: ['#5f9a78', '#558e6e', '#3a6853', '#3d5c66', '#e3def3'],
-  sakura: ['#9c6c8c', '#916283', '#6a4463', '#4a4768', '#e3def3'],
-  autumn: ['#a58a5c', '#9a7f52', '#6d5838', '#4d4a5f', '#e3def3'],
-  beach: ['#b9a57c', '#ad9970', '#806d4d', '#3d5a74', '#e3def3'],
-  snow: ['#c3cee6', '#b6c2dd', '#8a98bb', '#6676a1', '#e3def3'],
-  candy: ['#a387ba', '#977bae', '#6c5489', '#4e4a79', '#e3def3'],
-};
-const SKYK = 0.62; // sky things are far away: drawn smaller
-const YSIZE = { tulip: 30, daisy: 26, sunf: 54, rose: 30, hibis: 34, hyac: 28, blossom: 36, lotus: 32, clover: 24, maple: 28, mush: 26, pot: 36, cactus: 46, bamboo: 84, tree: 100, pine: 110, palm: 110, xmas: 96, lily: 36, cosmos: 40, lavender: 36, succ: 28, bush: 48, berry: 48, bed: 66, apple: 100, cherrytree: 110, dandelion: 24, grass: 30, pansy: 30, hydrangea: 44, bonsai: 34, stump: 40, ball: 24, bball: 26, yoyo: 26, dart: 52, skate: 44, pinata: 48, bike: 66, parasol: 76, canoe: 76, slide: 90, tent: 86, carousel: 106, ferris: 126, coaster: 122, hoop: 42, bubbles: 46, sandbox: 74, seesaw: 90, swing: 92, pool: 86, hammock: 90, tramp: 86, drum: 36, toypiano: 44, sled: 50, rockinghorse: 54, hoopnet: 96, bouncy: 98, candle: 22, books: 30, gift: 32, log: 46, bell: 42, pumpkin: 40, chair: 52, teddy: 38, lantern: 40, basket: 34, post: 60, snowman: 68, bath: 72, sofa: 72, car: 78, camp: 88, fountain: 84, hut: 100, house: 118, castle: 128, birdhouse: 66, sign: 62, mat: 84, bench: 74, garland: 86, lamp: 86, teaset: 62, cart: 74, well: 78, pond: 90, arch: 98, bridge: 98, windmill: 122, campfire: 48, scarecrow: 80, vending: 76, icecart: 82, busstop: 86, gazebo: 102, greenhouse: 100, flowershop: 104, cafe: 110, lighthouse: 118, clocktower: 122, ladybug: 20, snail: 22, bee: 22, bfly: 26, frog: 28, chick: 26, hamster: 26, duck: 34, turtle: 36, squirrel: 34, hedgehog: 32, penguin: 42, bunny: 40, fox: 46, dog: 48, cat: 42, panda: 64, unicorn: 66, pig: 46, owl: 36, puppy2: 42, kitten: 40, koala: 46, sheep: 56, otter: 42, raccoon: 46, seal: 56, deer: 62, parrot: 34, quokka: 40, ducklings: 52, tiger: 52, capybara: 58, dino: 60, sparkle: 26, cloud: 66, star: 32, suncloud: 66, shoot: 52, dove: 36, fire: 66, sun: 72, planet: 62, moon: 62, rocket: 62, ufo: 70, rainbow: 96, plane: 32, birds: 52, hballoons: 56, jelly: 46, comet: 62, hotair: 78, airship: 86, fireflies: 48, moonrabbit: 64, skywhale: 96, kite: 58, balloon: 52, snowpine: 112, snowtree: 100, camellia: 38, poinsettia: 36, holly: 48, snowballs: 30, skates: 36, skis: 66, snowfort: 74, icerink: 94, sleigh: 84, snowbunny: 30, woodpile: 44, wreath: 46, giftpile: 48, xlights: 86, snowglobe: 42, icesculpt: 56, stove: 62, snowfamily: 72, cocoa: 88, igloo: 92, cabin: 112, snowowl: 38, arcticfox: 46, polarbear: 56, reindeer: 64, husky: 50, snowflake: 32, snowcloud: 66, aurora: 120 }; // the same sizes as the app's shop
-const CSIZE = { flower: 28, play: 36, home: 34, pet: 30, sky: 30 };
-function hexMix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
-async function drawYard(Y, W, H) {
-  // Mirrors the app's yard: same sky band, rainbow, clouds, plot shape, stripes, fence, sizes and depth.
-  // evening and night like the app: after 7pm the sky turns dark and starry
-  const hr = (new Date().getUTCHours() + 9) % 24, night = Y.theme === 'night' || hr >= 19 || hr < 5;
-  const k = 3, dc = new DrawContext(), c0 = YC[Y.theme] || YC.spring, c = night && Y.theme !== 'night' ? [YC.night[0], YC.night[1], ...(YN[Y.theme] || YN.spring)] : c0;
-  dc.size = new Size(W * k, H * k); dc.opaque = true; dc.respectScreenScale = false;
-  const PX = x => x / 360 * W * k, PY = y => y / 260 * H * k, P = (x, y) => new Point(PX(x), PY(y));
-  const u = Math.max(0.62, W / 330); // the app's yard is about 330pt wide; sizes follow width like it does
-  const depth = y => 0.68 + 0.42 * Math.min(1, Math.max(0, (y - 18) / 76));
-  // sky band and the field around the garden
-  const band = 0.17 * H * k;
-  for (let i = 0; i < 8; i++) { dc.setFillColor(new Color(hexMix(c[0], c[1], i / 7))); dc.fillRect(new Rect(0, band * i / 8, W * k, band / 8 + 1)); }
-  dc.setFillColor(new Color(c[5])); dc.fillRect(new Rect(0, band, W * k, H * k));
-  if (night) { dc.setFillColor(new Color('#ffffff', 0.55)); for (let i = 0; i < 26; i++) { const x = (i * 97) % 360, y = (i * 37) % 44; dc.fillEllipse(new Rect(PX(x), PY(y), 2.2 * k, 2.2 * k)); } }
-  // rainbow: both reached the rainbow stage (upper halves of four rings, like the app)
-  const cs = Y.chars || [];
-  if (cs.length > 1 && cs.every(ch => ch.stage >= 7)) {
-    const hb = 0.19 * H * k, cx0 = W * k / 2;
-    [['#a9c8ff', 0.6425], ['#a8e6cf', 0.6825], ['#ffd36b', 0.7225], ['#ffb3c9', 0.7625]].forEach(([col, f]) => {
-      const rx = 0.6 * W * k * f, ry = 1.9 * hb * f, pth = new Path(), q = 0.5523;
-      pth.move(new Point(cx0 - rx, hb));
-      pth.addCurve(new Point(cx0, hb - ry), new Point(cx0 - rx, hb - ry * q), new Point(cx0 - rx * q, hb - ry));
-      pth.addCurve(new Point(cx0 + rx, hb), new Point(cx0 + rx * q, hb - ry), new Point(cx0 + rx, hb - ry * q));
-      dc.addPath(pth); dc.setStrokeColor(new Color(col, 0.67)); dc.setLineWidth(0.035 * rx); dc.strokePath();
-    });
-    dc.setFillColor(new Color(c[5])); dc.fillRect(new Rect(0, hb, W * k, H * k)); // the rings stop at the band, as in the app
-  }
-  // clouds and little hearts in the sky (the app's 360x56 picture, scaled to cover the band)
-  const bh = 0.19 * H * k, sc = Math.max(W * k / 360, bh / 56), ox = (W * k - 360 * sc) / 2, oy = (bh - 56 * sc) / 2;
-  dc.setFillColor(new Color('#ffffff', night ? 0.25 : 0.92));
-  for (const [x, y, rx, ry] of [[58, 26, 26, 9], [76, 20, 16, 11], [300, 22, 24, 8], [316, 17, 13, 9]]) dc.fillEllipse(new Rect(ox + (x - rx) * sc, oy + (y - ry) * sc, 2 * rx * sc, 2 * ry * sc));
-  dc.setTextColor(new Color('#ff9fbb')); dc.setTextAlignedCenter();
-  for (const [x, y, f] of [[150, 14, 0.5], [226, 22, 0.36]]) { const hs = 24 * f * sc; dc.setFont(Font.boldSystemFont(hs)); dc.drawTextInRect('♥', new Rect(ox + x * sc, oy + y * sc - hs * 0.15, hs, hs * 1.2)); }
-  // the plot: the app's outline with rounded corners, its edge, the grass and slanted mowing stripes
-  const plot = dy => { const pth = new Path(), Q = (x, y, cx, cy) => pth.addQuadCurve(P(x, y + dy), P(cx, cy + dy));
-    pth.move(P(46, 50 + dy)); Q(58, 38, 42, 38); pth.addLine(P(302, 38 + dy)); Q(314, 50, 318, 38); pth.addLine(P(351, 230 + dy)); Q(334, 250, 355, 250); pth.addLine(P(26, 250 + dy)); Q(9, 230, 5, 250); pth.closeSubpath(); return pth; };
-  dc.addPath(plot(9)); dc.setFillColor(new Color(c[4])); dc.fillPath();
-  dc.addPath(plot(0)); dc.setFillColor(new Color(c[2])); dc.fillPath();
-  const quad = [[46, 38], [314, 38], [351, 250], [9, 250]], n = [Math.cos(-24 * Math.PI / 180), Math.sin(-24 * Math.PI / 180)];
-  const dot = p => p[0] * n[0] + p[1] * n[1];
-  const clip = (poly, keep) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ka = keep(a), kb = keep(b); if (ka) out.push(a); if (ka !== kb) { const da = dot(a), db = dot(b), t = (keep.v - da) / (db - da); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return out; };
-  const ds = quad.map(dot), lo = Math.floor(Math.min(...ds) / 30) - 1, hi = Math.ceil(Math.max(...ds) / 30) + 1;
-  dc.setFillColor(new Color(c[3], 0.55));
-  for (let j = lo; j <= hi; j++) {
-    const k1 = p => dot(p) >= 30 * j; k1.v = 30 * j; const k2 = p => dot(p) <= 30 * j + 15; k2.v = 30 * j + 15;
-    const poly = clip(clip(quad, k1), k2); if (poly.length < 3) continue;
-    const pth = new Path(); pth.addLines(poly.map(([x, y]) => P(x, y))); pth.closeSubpath(); dc.addPath(pth); dc.fillPath();
-  }
-  const shine = new Path(); shine.move(P(40, 232)); shine.addQuadCurve(P(320, 232), P(180, 262)); dc.addPath(shine); dc.setStrokeColor(new Color('#ffffff', 0.25)); dc.setLineWidth(PY(3)); dc.strokePath();
-  // stepping stones up the middle, as in the app
-  for (const [x, y, rx, ry] of [[180, 241, 17, 5.6], [190, 222, 15, 5], [179, 204, 13.6, 4.6], [188, 188, 12.4, 4.2], [180, 173, 11.2, 3.8], [187, 160, 10.2, 3.4], [181, 148, 9.2, 3.1], [186, 137, 8.4, 2.8]]) {
-    dc.setFillColor(new Color('#000000', 0.06)); dc.fillEllipse(new Rect(PX(x - rx), PY(y - ry + 1.4), PX(2 * rx), PY(2 * ry)));
-    dc.setFillColor(new Color('#fffaf3', 0.82)); dc.fillEllipse(new Rect(PX(x - rx), PY(y - ry), PX(2 * rx), PY(2 * ry)));
-  }
-  // picket fence along the back
-  dc.setFillColor(new Color(c[6], 0.95));
-  for (let x = 52; x <= 308; x += 13) dc.fillRect(new Rect(PX(x - 2), PY(x % 39 === 0 ? 20 : 22), PX(4), PY(x % 39 === 0 ? 20 : 18)));
-  dc.fillRect(new Rect(PX(48), PY(26), PX(264), PY(3))); dc.fillRect(new Rect(PX(48), PY(33), PX(264), PY(3)));
-  ['#f3b6c4', '#ffffff', '#f4d79a', '#d6c4f0'].forEach((col, j) => { dc.setFillColor(new Color(col)); for (let i = j; i < 26; i += 4) dc.fillEllipse(new Rect(PX(54 + i * 10 + (i % 2) * 3 - 1.6), PY(41 - 1.6), PX(3.2), PY(3.2))); });
-  if (night) { dc.setFillColor(new Color('#1e2550', 0.08)); dc.fillRect(new Rect(0, band, W * k, H * k)); }
-
-  // a moment in the yard: widgets cannot move, so each refresh shows the two of them doing something
-  // animal friends have wandered somewhere new each time the widget refreshes
-  const PETS = new Set(["ladybug", "snail", "bee", "bfly", "frog", "chick", "hamster", "duck", "turtle", "squirrel", "hedgehog", "penguin", "bunny", "fox", "dog", "cat", "panda", "unicorn", "pig", "owl", "puppy2", "kitten", "koala", "sheep", "otter", "raccoon", "seal", "deer", "parrot", "quokka", "ducklings", "tiger", "capybara", "dino", "snowowl", "arcticfox", "polarbear", "reindeer", "husky"]), FACE_L = { squirrel: 1 };
-  const things = (Y.items || []).map(it => {
-    const t = { kind: 'item', ...it, y: it.cat === 'sky' ? Math.min(it.y, 15) : Math.max(it.y, 24) };
-    if (PETS.has(t.k)) { t.x = Math.min(90, Math.max(10, t.x + (Math.random() - 0.5) * 40)); t.y = Math.min(92, Math.max(30, t.y + (Math.random() - 0.5) * 26)); t.flip = (Math.random() < 0.5) !== !!FACE_L[t.k]; }
-    return t;
-  });
-  const ground = things.filter(t => t.cat !== 'sky');
-  const hourKST = (new Date().getUTCHours() + 9) % 24, asleep = hourKST >= 23 || hourKST < 7;
-  const house = ground.find(t => t.k === 'house' || t.k === 'hut' || t.k === 'camp');
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  const scene = asleep ? 'sleep' : pick(cs.length > 1 ? ['meet', 'meet', 'run', 'run', 'hop', 'visit'] : ['run', 'run', 'hop', 'visit']);
-  const spots = [];
-  cs.forEach((ch, i) => {
-    let x = 16 + Math.random() * 68, y = 40 + Math.random() * 48, pose = scene;
-    if (scene === 'sleep') { const b = house || { x: 50, y: 60 }; x = b.x + (i ? 7 : -7); y = Math.min(92, b.y + 10); }
-    else if (scene === 'meet' && i === 1) { x = spots[0].x + (spots[0].x > 50 ? -12 : 12); y = spots[0].y + (Math.random() - 0.5) * 3; }
-    else if (scene === 'visit' && i === 0 && ground.length) { const t = pick(ground); x = t.x + (t.x > 50 ? -10 : 10); y = Math.min(92, t.y + 3); }
-    else if (i === 1) { for (let n2 = 0; n2 < 20 && Math.abs(spots[0].x - x) < 22; n2++) x = 16 + Math.random() * 68; pose = pick(['run', 'hop', 'stand']); }
-    x = Math.min(86, Math.max(14, x)); y = Math.min(92, Math.max(32, y));
-    spots.push({ x, y });
-    const other = spots[0];
-    const flip = scene === 'meet' && i === 1 ? x > other.x : scene === 'meet' && i === 0 ? false : Math.random() < 0.5;
-    things.push({ kind: 'char', ...ch, x, y, pose, flip });
-  });
-  if (scene === 'meet' && spots.length > 1) things.find(t => t.kind === 'char' && t.role === cs[0].role).flip = spots[0].x > spots[1].x;
-  things.sort((a, b) => a.y - b.y);
-  const emoji = (e, cx, cy, sz) => { dc.setFont(Font.systemFont(sz)); dc.setTextAlignedCenter(); dc.drawTextInRect(e, new Rect(cx - sz, cy - sz * 0.62, sz * 2, sz * 1.3)); };
-  for (const t of things) {
-    const cx = t.x / 100 * W * k, fy = t.y / 100 * H * k;
-    if (t.kind === 'item') {
-      const sz = (YSIZE[t.k] || CSIZE[t.cat] || 30) * u * (t.cat === 'sky' ? SKYK : depth(t.y)) * k;
-      const name = 'item-' + t.k + (t.flip ? '-l' : '') + '.png', pic = await image(APP + 'widget/' + name, name);
-      if (pic) dc.drawImageInRect(pic, new Rect(cx - sz / 2, fy - sz * (t.cat === 'sky' ? 0.5 : 0.94), sz, sz));
-      else emoji(t.e, cx, fy - sz * 0.4, sz);
-    } else {
-      const name = 'char-' + t.role + '-' + t.stage + (t.flip ? '-l' : '') + '.png';
-      const img = await image(APP + 'widget/' + name, name);
-      const cw = 74 * u * depth(t.y) * k, lift = t.pose === 'hop' ? cw * 0.3 : 0;
-      if (lift) { dc.setFillColor(new Color('#000000', 0.08)); dc.fillEllipse(new Rect(cx - cw * 0.22, fy - cw * 0.05, cw * 0.44, cw * 0.09)); }
-      if (t.pose === 'run') emoji('💨', cx + (t.flip ? 1 : -1) * cw * 0.5, fy - cw * 0.12, cw * 0.32);
-      if (img) dc.drawImageInRect(img, new Rect(cx - cw / 2, fy - cw * 0.92 - lift, cw, cw));
-      if (t.pose === 'sleep') emoji('💤', cx + cw * 0.3, fy - cw * 0.95, cw * 0.3);
-      const nm = String(t.name).slice(0, 5), fs = 10.5 * u * k, tw = fs * (nm.length * 1.02 + 1.3), ty = fy + cw * 0.08 - lift;
-      const pill = new Path(); pill.addRoundedRect(new Rect(cx - tw / 2, ty - fs * 0.85, tw, fs * 1.5), fs * 0.75, fs * 0.75);
-      dc.addPath(pill); dc.setFillColor(new Color('#ffffff', 0.9)); dc.fillPath();
-      dc.setFont(Font.heavyRoundedSystemFont(fs)); dc.setTextColor(new Color('#5a2b40')); dc.setTextAlignedCenter();
-      dc.drawTextInRect(nm, new Rect(cx - tw / 2, ty - fs * 0.78, tw, fs * 1.4));
-    }
-  }
-  if (scene === 'meet' && spots.length > 1) { const cw = 74 * u * depth(spots[0].y) * k; emoji('💗', (spots[0].x + spots[1].x) / 200 * W * k, Math.min(spots[0].y, spots[1].y) / 100 * H * k - cw * 1.05, cw * 0.32); }
-  // days together, top left
-  const fsz = 11 * Math.max(0.9, u) * k;
-  dc.setFont(Font.heavyRoundedSystemFont(fsz)); dc.setTextColor(new Color(night ? '#ffffff' : '#5a2b40', 0.9)); dc.setTextAlignedLeft();
-  dc.drawTextInRect('♥ ' + Number(d.days).toLocaleString('ko-KR') + '일째', new Rect(10 * k, 6 * k, W * k * 0.6, fsz * 1.4));
-  return dc.getImage();
-}
+w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 if (!acc) {
-  if (yardMode) {
-    const S = { small: [158, 158], medium: [338, 158], large: [338, 354], extraLarge: [715, 354] }[fam] || [338, 158];
-    w.backgroundImage = await drawYard(d.yard, S[0], S[1]);
-  } else if (usePhoto) {
+  if (usePhoto) {
     const img = await image(d.cover, 'cover.jpg', 900, true);
     if (img) {
       const dc = new DrawContext();
@@ -222,7 +72,7 @@ if (!acc) {
     g.locations = [0, 0.55, 1];
     w.backgroundGradient = g;
   }
-  w.setPadding(yardMode ? 0 : 14, yardMode ? 0 : 14, yardMode ? 0 : 14, yardMode ? 0 : 14);
+  w.setPadding(14, 14, 14, 14);
 }
 
 // ---------- helpers ----------
@@ -267,8 +117,6 @@ if (!d || !d.ready) {
   text(w, '우리 둘', acc ? 13 : 16, T.pink, 'bold');
   const msg = text(w, d && d.message ? d.message : d && d.error ? '위젯 키가 바뀌었어요. 앱 설정에서 위젯 코드를 다시 복사해 주세요' : '연결하지 못했어요. 잠시 뒤 다시 보여 드릴게요', acc ? 11 : 12, T.mut);
   msg.lineLimit = 3;
-  w.addSpacer();
-} else if (yardMode) {
   w.addSpacer();
 } else if (fam === 'accessoryInline') {
   text(w, '♥ ' + num(d.days) + '일째' + (d.next ? ' · 데이트 ' + dd(d.next.days) : d.anniv ? ' · ' + d.anniv.label + ' ' + dd(d.anniv.days) : ''), 12);

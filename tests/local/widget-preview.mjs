@@ -8,9 +8,6 @@ const src = fs.readFileSync(new URL('../../web/widget.scriptable.js', import.met
 const duoPng = fs.readFileSync(new URL('../../web/widget/duo.png', import.meta.url)).toString('base64');
 const coverPng = process.env.COVER ? fs.readFileSync(process.env.COVER).toString('base64') : null;
 const out = process.argv[2] || '/tmp/widget-preview.png';
-const CHARS = {}; for (const f of fs.readdirSync(new URL('../../web/widget/', import.meta.url))) if (f.startsWith('char-') || f.startsWith('item-')) CHARS[f] = fs.readFileSync(new URL('../../web/widget/' + f, import.meta.url)).toString('base64');
-const yard = { theme: 'spring', chars: [{ role: 'me', name: '재민', stage: 3 }, { role: 'partner', name: '은지', stage: 6 }],
-  items: [{ k: 'tree', e: '🌳', cat: 'flower', x: 18, y: 38 }, { k: 'house', e: '🏡', cat: 'home', x: 78, y: 40 }, { k: 'fountain', e: '⛲', cat: 'home', x: 50, y: 52 }, { k: 'dog', e: '🐶', cat: 'pet', x: 80, y: 84 }, { k: 'sunf', e: '🌻', cat: 'flower', x: 28, y: 88 }, { k: 'cloud', e: '☁️', cat: 'sky', x: 70, y: 8 }, { k: 'tulip', e: '🌷', cat: 'flower', x: 60, y: 76 }] };
 const sample = {
   ready: true, me: '재민', partner: '은지', days: 623, start: '2025-03-14',
   next: { title: '성수 카페 데이트', date: '2026-11-28', time: '14:00', days: 2 },
@@ -19,7 +16,7 @@ const sample = {
   progress: { label: '700일', left: 77, pct: 0.23 },
   cover: 'https://example/cover.jpg',
   mood: { me: { emoji: '😊', label: '좋아', note: '' }, partner: { emoji: '🥺', label: '보고 싶어', note: '주말까지 어떻게 기다리지' } },
-  question: { me: false, partner: true }, newPhotos: 3, letters: { unread: 1, sealed: 2, nextOpen: 77 }, updated: new Date().toISOString(), yard,
+  question: { me: false, partner: true }, newPhotos: 3, letters: { unread: 1, sealed: 2, nextOpen: 77 }, updated: new Date().toISOString(),
 };
 const quiet = { ...sample, next: null, upcoming: [], mood: { me: null, partner: null }, newPhotos: 0, letters: { unread: 0, sealed: 0, nextOpen: null }, question: { me: true, partner: true } };
 
@@ -36,7 +33,7 @@ function harness(dark, data, family, param, DUO, COVER) {
   class ListWidget extends Node { constructor() { super('widget'); this.dir = 'column'; this.align = 'flex-start'; this.pad = [16, 16, 16, 16]; } presentSmall() {} presentMedium() {} presentLarge() {} }
   class LinearGradient {}
   const img = { size: new Size(400, 300), b64: null };
-  class Request { constructor(u) { this.u = u; } async loadJSON() { if (data === null) throw new Error('offline'); return data; } async loadImage() { const cm = this.u.match(/((?:char-[a-z]+-\d|item-[a-z]+)(-l)?\.png)$/); if (cm && CHARS[cm[1]]) return { size: new Size(240, 240), b64: 'data:image/png;base64,' + CHARS[cm[1]] }; if (this.u.includes('duo')) return { size: new Size(396, 228), b64: 'data:image/png;base64,' + DUO }; if (COVER) return { size: new Size(1200, 900), b64: 'data:image/png;base64,' + COVER }; throw new Error('no'); } }
+  class Request { constructor(u) { this.u = u; } async loadJSON() { if (data === null) throw new Error('offline'); return data; } async loadImage() { if (this.u.includes('duo')) return { size: new Size(396, 228), b64: 'data:image/png;base64,' + DUO }; if (COVER) return { size: new Size(1200, 900), b64: 'data:image/png;base64,' + COVER }; throw new Error('no'); } }
   class Path { constructor() { this.d = ''; } move(p) { this.d += `M${p.x} ${p.y}`; } addQuadCurve(p, c) { this.d += `Q${c.x} ${c.y} ${p.x} ${p.y}`; } addCurve(p, c1, c2) { this.d += `C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${p.x} ${p.y}`; } addLine(p) { this.d += `L${p.x} ${p.y}`; } addLines(ps) { ps.forEach((p, i) => { this.d += `${i ? 'L' : 'M'}${p.x} ${p.y}`; }); } closeSubpath() { this.d += 'Z'; }
     addRoundedRect(r, a, b) { this.d += `M${r.x + a} ${r.y}H${r.x + r.w - a}A${a} ${b} 0 0 1 ${r.x + r.w} ${r.y + b}V${r.y + r.h - b}A${a} ${b} 0 0 1 ${r.x + r.w - a} ${r.y + r.h}H${r.x + a}A${a} ${b} 0 0 1 ${r.x} ${r.y + r.h - b}V${r.y + b}A${a} ${b} 0 0 1 ${r.x + a} ${r.y}Z`; } }
   // records what is drawn and hands it back as an SVG picture
@@ -91,7 +88,7 @@ async function render(family, dark, data, param) {
   return `<div class="cell"><div class="wd" style="width:${W}px;height:${H}px;background:${bg};border-radius:${acc ? (family === 'accessoryCircular' ? 38 : 12) : 22}px">${toHTML(w, h.css, acc)}</div><p>${family}${dark ? ' · dark' : ''}${param ? ' · ' + param : ''}${data === quiet ? ' · 조용한 날' : ''}</p></div>`;
 }
 const cells = [];
-for (const [f, dark, data, param] of [['small', false, sample], ['medium', false, sample], ['large', false, sample], ['small', true, sample], ['medium', true, sample], ['large', true, sample], ['small', false, quiet], ['medium', false, quiet], ['large', false, quiet], ['medium', false, sample, '사진'], ['accessoryRectangular', false, sample], ['accessoryCircular', false, sample], ['accessoryInline', false, sample], ['small', false, sample, '마당'], ['medium', false, sample, '마당'], ['large', false, sample, '마당'], ['medium', true, { ...sample, yard: { ...yard, theme: 'night' } }, '마당'], ['medium', false, { ...sample, yard: { ...yard, theme: 'beach', chars: [yard.chars[0]] } }, '마당']]) cells.push(await render(f, dark, data, param));
+for (const [f, dark, data, param] of [['small', false, sample], ['medium', false, sample], ['large', false, sample], ['small', true, sample], ['medium', true, sample], ['large', true, sample], ['small', false, quiet], ['medium', false, quiet], ['large', false, quiet], ['medium', false, sample, '사진'], ['accessoryRectangular', false, sample], ['accessoryCircular', false, sample], ['accessoryInline', false, sample]]) cells.push(await render(f, dark, data, param));
 const html = `<html><body style="margin:0;padding:24px;background:linear-gradient(160deg,#3b2a5c,#c75b86 60%,#f3a7a0);display:flex;flex-wrap:wrap;gap:22px;width:1200px;align-items:flex-start"><style>.wd{display:flex;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.25)}.wd>div{flex:1;min-width:0}.cell p{color:#fff;font:600 12px sans-serif;margin:6px 4px}</style>${cells.join('')}</body></html>`;
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1250, height: 900 }, deviceScaleFactor: 2 });
 await p.setContent(html); await p.waitForTimeout(300); await p.screenshot({ path: out, fullPage: true }); await b.close();

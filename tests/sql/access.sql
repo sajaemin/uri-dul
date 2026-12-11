@@ -113,7 +113,8 @@ do $$ begin
   assert (select count(*) from net.calls where url like '%/notify') = 1, 'one notify call so far (the answer)';
   assert (select headers->>'x-notify-secret' from net.calls limit 1) = 's3cret', 'secret header';
   assert (select body->'record'->>'coll' from net.calls limit 1) = 'answers', 'record in body';
-  assert (select count(*) from cron.job where jobname like 'uridul-%') = 2, 'morning and evening jobs (the snap job was turned off)';
+  assert (select count(*) from cron.job where jobname like 'uridul-%' and jobname <> 'uridul-doc-deletes') = 2, 'morning and evening jobs (the snap job was turned off)';
+  assert exists (select 1 from cron.job where jobname = 'uridul-doc-deletes'), 'old delete notes are cleared daily';
 end $$;
 select set_config('request.jwt.claim.sub', :'A', false);
 set role authenticated;
@@ -258,4 +259,19 @@ select public.join_couple(:'ccode');
 do $$ begin assert (public.my_info()->>'role') = 'partner', 'F left its empty couple and joined C'; end $$;
 reset role;
 do $$ begin assert (select count(*) from public.couples where code = (select code from public.couples where me is null and partner is null limit 1)) = 0, 'no orphan couples'; end $$;
+-- ---- the deleted list: a deleted record leaves a note only the couple can read (phones sync only what changed)
+reset role;
+do $$ declare c uuid := (select id from public.couples where partner is not null limit 1); begin
+  insert into public.docs (couple_id, coll, id, data, by_user) values (c, 'notes', 'gone1', '{}', (select me from public.couples where id = c));
+  delete from public.docs where couple_id = c and coll = 'notes' and id = 'gone1';
+  assert (select count(*) from public.doc_deletes where couple_id = c and id = 'gone1') = 1, 'delete was noted';
+end $$;
+select set_config('request.jwt.claim.sub', :'D', false);
+set role authenticated;
+do $$ begin assert (select count(*) from public.doc_deletes where id = 'gone1') = 1, 'the couple sees the note'; end $$;
+reset role;
+select set_config('request.jwt.claim.sub', :'F', false);
+set role authenticated;
+do $$ begin assert (select count(*) from public.doc_deletes where id = 'gone1') = 0, 'someone else does not'; end $$;
+reset role;
 \echo 'access tests: all assertions passed'

@@ -1144,6 +1144,7 @@ ol.steps.big li{margin:10px 0;font-size:16px}
 @keyframes rjd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 .rjback{padding-top:12px;padding-bottom:12px}
 @media(prefers-reduced-motion:reduce){.rjdots i{animation:none}}
+.offbar{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:#fff4d6;color:#7a5a12;font-size:13.5px;line-height:1.45;border:1px solid #f3dc9c}
 </style>
 </head>
 <body>
@@ -1299,9 +1300,13 @@ function reminders() { const t = today(); return occ(t, addDays(t, 7)).filter(o 
 let tt = null;
 function toast(msg) { const el = $('#toast'); el.innerHTML = (S.look === 'cute' ? mini(S.who, 28) : '') + '<span></span>'; el.lastChild.textContent = msg; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3200); }
 
+let roToast = 0;
 async function guard(fn) {
   try { await fn(); return true; }
-  catch (e) { toast(e && e.code === 'quota_exceeded' ? '저장 공간이 가득 찼어요' : '저장하지 못했어요. 잠시 후 다시 해 주세요'); return false; }
+  catch (e) {
+    if (e && e.code === 'offline') { if (Date.now() - roToast > 8000) { roToast = Date.now(); toast('지금은 서버에 연결되지 않아서 보기만 할 수 있어요'); } return false; }
+    toast(e && e.code === 'quota_exceeded' ? '저장 공간이 가득 찼어요' : '저장하지 못했어요. 잠시 후 다시 해 주세요'); return false;
+  }
 }
 const W = {
   couple: d => guard(async () => { if (db) await db.doc('couple/main').set(d); else { S.couple = d; render(); } }),
@@ -3059,7 +3064,6 @@ function heartWatch() {
     if (!S.checkins.some(c => c.id === id) && S.ckTried !== id) { S.ckTried = id; W.checkin(id, {date: td, who: S.who, at: Date.now()}).then(ok => { if (ok) { render(); toast('오늘 출석! 하트 +5 💗'); } }); }
   }
   const t = hearts(S.who).total, prev = S.hPrev;
-  if (db && S.real && paired()) { const st = hStage(t), cur = S.stages[S.who]; if (!cur || cur.stage !== st) { S.stages = {...S.stages, [S.who]: {stage: st, at: Date.now()}}; db.doc('stages/' + S.who).set({stage: st, at: Date.now()}).catch(() => {}); } }
   S.hPrev = t;
   if (prev == null || t <= prev || Date.now() - T0 < 4000) return;
   const el = document.createElement('div'); el.className = 'hpop'; el.textContent = `+${t - prev} 💗`;
@@ -3090,7 +3094,7 @@ function render() {
   document.querySelectorAll('#view input:not([type=file]), #view select, #ov input:not([type=file]), #ov select, #ov textarea, #view textarea:not(#ans)').forEach(el => { if (el.id) keep[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
   if (S.clearNote) { delete keep.pnote; S.clearNote = false; }
   $('.app').classList.toggle('gated', !!S.gate || !S.loaded || !S.couple);
-  $('#view').innerHTML = S.gate ? vGate() : !S.loaded ? vLoading() : S.err ? `<div class="empty">${esc(S.err)}</div>` : !S.couple ? vSetup() : ({home: vHome, grow: vGrowTab, cal: vCal, mem: vMem, ph: vPh, us: vUs})[S.tab]();
+  $('#view').innerHTML = (S.readonly && !S.gate ? vOffbar() : '') + (S.gate ? vGate() : !S.loaded ? vLoading() : S.err ? `<div class="empty">${esc(S.err)}</div>` : !S.couple ? vSetup() : ({home: vHome, grow: vGrowTab, cal: vCal, mem: vMem, ph: vPh, us: vUs})[S.tab]());
   $('#ov').innerHTML = S.dex ? vDex() : S.cl ? vCharLetter() : S.feed ? vFeed() : S.shop ? vShop() : S.box ? vBox() : S.mcal ? vMoodCal() : S.sheet ? vSheet() : S.msheet ? vMemSheet() : S.lsheet ? vLetterSheet() : S.letter ? vLetterView() : S.recap ? vRecap() : vViewer();
   if (S.recap && S.recap.jump != null) { const tr = $('#rct'); if (tr) tr.scrollLeft = S.recap.jump * tr.clientWidth; S.recap.jump = null; }
   for (const k in keep) { const el = document.getElementById(k); if (el) { if (el.type === 'checkbox') el.checked = keep[k]; else el.value = keep[k]; } }
@@ -3587,7 +3591,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('change', e => { if (S.lsheet && e.target.id === 'l-open') { S.lsheet.openAt = e.target.value; render(); } });
 document.addEventListener('input', e => { if (e.target.id === 'ans') S.draft = e.target.value; if (e.target.id === 'ans-past') S.pdraft = e.target.value; if (S.lsheet && e.target.id === 'l-text') { S.lsheet.text = e.target.value; growTA(e.target); } if (S.lsheet && e.target.id === 'l-title') S.lsheet.title = e.target.value; if (S.lsheet && e.target.id === 'l-open') S.lsheet.openAt = e.target.value; if (e.target.id === 'm-place') { if (S.msheet) S.msheet.place = e.target.value; const sel = ($('#m-geo') || {}).value || ''; const l = $('#m-geo-l'); if (l && !sel) l.textContent = geoLabel(geoFind(e.target.value), sel); } });
 document.addEventListener('scroll', e => { if (e.target && e.target.id === 'rct') rcSync(); }, true);
-document.addEventListener('change', e => { if (e.target.id === 'm-file') { const f = [...e.target.files]; e.target.value = ''; uploadMem(f); return; } if (e.target.id === 'm-geo') { const sel = e.target.value, pl = $('#m-place'); if (S.msheet) S.msheet.geo = sel; const l = $('#m-geo-l'); if (l) l.textContent = geoLabel(sel && sel !== '-' ? geoByName(sel) : geoFind(pl ? pl.value : ''), sel); return; } if (e.target.id === 'di-always') { S.diAlways = e.target.checked; ls.set('ud-di', S.diAlways ? '1' : '0'); tick(); return; } if (e.target.id === 'file') { const f = [...e.target.files]; e.target.value = ''; upload(f); } });
+document.addEventListener('change', e => { if (S.readonly && e.target.type === 'file') { e.target.value = ''; toast('지금은 서버에 연결되지 않아서 사진을 올릴 수 없어요'); return; } if (e.target.id === 'm-file') { const f = [...e.target.files]; e.target.value = ''; uploadMem(f); return; } if (e.target.id === 'm-geo') { const sel = e.target.value, pl = $('#m-place'); if (S.msheet) S.msheet.geo = sel; const l = $('#m-geo-l'); if (l) l.textContent = geoLabel(sel && sel !== '-' ? geoByName(sel) : geoFind(pl ? pl.value : ''), sel); return; } if (e.target.id === 'di-always') { S.diAlways = e.target.checked; ls.set('ud-di', S.diAlways ? '1' : '0'); tick(); return; } if (e.target.id === 'file') { const f = [...e.target.files]; e.target.value = ''; upload(f); } });
 document.addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('label[for=file]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#file').click(); }
   if (e.target.matches && e.target.matches('label[for=m-file]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#m-file').click(); return; }
@@ -3826,13 +3830,13 @@ function vPushBanner() {
   return '';
 }
 function vRealSettings() {
+  if (!S.readonly && !S.wgCode && !S.wgBusy) { S.wgBusy = true; setTimeout(() => prepWidget().finally(() => { S.wgBusy = false; }), 0); }
   if (!S.real || !S.info) return '';
   const st = {on: '이 폰에서 알림을 받고 있어요', off: '알림이 꺼져 있어요', denied: '설정 앱 → 알림 → 우리 둘에서 알림을 허용해 주세요', 'need-install': '홈 화면에 추가한 앱에서만 알림을 켤 수 있어요', unsupported: '이 기기에서는 알림을 지원하지 않아요'}[S.push] || '확인하는 중…';
   return `<p class="sh">알림</p><div class="card"><p style="margin:0">${st}</p><div class="row">${S.push === 'on' ? '<button class="btn ghost" type="button" data-act="push-test">테스트 알림 보내기</button><button class="btn line" type="button" data-act="push-off">끄기</button>' : S.push === 'off' ? '<button class="btn" type="button" data-act="push-on">알림 켜기</button>' : ''}</div>${vNotifChoices()}</div>
   <p class="sh">연결</p><div class="card"><p style="margin:0">${S.info.partner_joined ? `${esc(nm('me'))}님과 ${esc(nm('partner'))}님이 연결되어 있어요` : '아직 상대가 들어오지 않았어요'}</p><p class="note" style="margin-top:8px">초대 코드</p><div class="bigcode sm">${esc(S.info.code)}</div>${S.info.partner_joined ? '' : '<div class="row"><button class="btn" type="button" data-act="invite-share">초대 링크 보내기</button></div>'}</div>
   <p class="sh">홈 화면 위젯</p><div class="card"><p style="margin:0">함께한 날, 다음 데이트 D-day, ${esc(nm(other()))}님 기분과 새 사진을 홈 화면과 잠금 화면에 띄워요.</p><p class="note" style="margin-top:6px">웹앱은 아이폰 위젯을 직접 만들 수 없어서, 무료 앱 Scriptable이 대신 보여줘요.</p>
   <ol class="steps"><li>App Store에서 <b>Scriptable</b>(무료)을 설치해요.</li><li>아래 <b>위젯 코드 복사</b>를 눌러요.</li><li>Scriptable을 열고 오른쪽 위 <b>+</b> → 빈 화면을 길게 눌러 <b>붙여넣기</b> → 맨 위 이름을 <b>우리 둘</b>로 바꾸고 <b>완료</b>.</li><li>홈 화면 빈 곳을 길게 누르고 <b>편집 → 위젯 추가 → Scriptable</b>에서 크기를 골라 추가해요.</li><li>추가된 위젯을 길게 눌러 <b>위젯 편집 → Script → 우리 둘</b>을 골라요.</li></ol>
-  <p class="note" style="margin-top:6px"><b>마당 위젯</b>: 위젯을 하나 더 추가해서 같은 '우리 둘'을 고르고, <b>위젯 편집 → Parameter</b>에 <b>마당</b>이라고 적으면 우리 마당이 위젯이 돼요. 위젯은 움직일 수 없어서, 15분쯤마다 캐릭터가 다른 자리에서 놀고 있어요.</p>
   <p class="note" style="margin-top:6px">배경을 우리 사진으로: 위젯을 길게 눌러 <b>위젯 편집 → Parameter</b>에 <b>사진</b>이라고 적으면, 위젯 배경 사진(사진함에서 '위젯 배경으로')이 위젯 배경이 돼요. 위젯 코드를 예전에 붙여넣었다면 한 번 더 복사해 바꿔 주세요.</p>
   <p class="note" style="margin-top:6px">잠금 화면: 잠금 화면을 길게 눌러 <b>사용자화 → 잠금 화면 → 위젯 칸</b>에서 Scriptable을 넣고 똑같이 '우리 둘'을 골라요.</p>
   <div class="row"><button class="btn" type="button" data-act="wg-copy" style="flex:1">위젯 코드 복사</button><button class="btn line" type="button" data-act="wg-reset">키 바꾸기</button></div>
@@ -3850,18 +3854,35 @@ async function realBoot() {
 async function realStart() {
   S.gate = 'loading'; S.loaded = true; render();
   try { S.info = await UDB.start(); }
-  catch (e) { S.gate = 'error'; S.gateErr = e && e.code === 'anon_disabled' ? 'anon' : 'net'; render(); return; }
-  if (!S.info) { S.gate = 'pair'; render(); return; }
+  catch (e) {
+    if (e && e.code === 'anon_disabled') { S.gate = 'error'; S.gateErr = 'anon'; render(); return; }
+    // the server can't be reached: open the copy kept on this phone, to look at only
+    let last = null; try { last = JSON.parse(localStorage.getItem('ud-info') || 'null'); } catch (er) {}
+    const copy = last && last.couple_id && UDB.copyInfo ? await UDB.copyInfo(last.couple_id).catch(() => null) : null;
+    if (copy && copy.n) { S.info = last; S.readonly = true; openCouple(); retryOnline(); return; }
+    S.gate = 'error'; S.gateErr = 'net'; render(); return;
+  }
+  if (!S.info) { try { localStorage.removeItem('ud-info'); } catch (e) {} S.gate = 'pair'; render(); return; }
+  try { const {rc, ...keep} = S.info; localStorage.setItem('ud-info', JSON.stringify(keep)); } catch (e) {}
   openCouple();
 }
+function retryOnline() {
+  const go = async () => { if (document.hidden) return; try { const i = await UDB.start(); if (i) location.reload(); } catch (e) {} };
+  setInterval(go, 60000); document.addEventListener('visibilitychange', go);
+}
+function vOffbar() {
+  if (!S.readonly) return '';
+  const t = UDB.copySavedAt ? new Date(UDB.copySavedAt) : null;
+  return `<div class="offbar" role="status">📴 지금은 서버에 연결되지 않아서 <b>보기만</b> 할 수 있어요${t ? ` · ${t.getMonth() + 1}월 ${t.getDate()}일 ${t.getHours()}시 기록까지` : ''}</div>`;
+}
 function openCouple() {
-  const o = UDB.open(S.info); db = o.db; assets = o.assets; dl = o.dl;
+  const o = UDB.open(S.info, {offline: !!S.readonly}); db = o.db; assets = o.assets; dl = o.dl;
   S.who = S.info.role; S.gate = null; S.mode = 'db'; S.loaded = false;
   render();
+  if (S.readonly) { attachDB(setTimeout(() => {}, 0)); return; }
   attachDB(setTimeout(() => { if (!S.loaded) { S.slow = true; render(); } }, 10000));
   UDB.watchCouple(S.info.couple_id, async () => { try { const i = await UDB.info(); if (!i) { location.reload(); return; } S.info = i; render(); } catch (e) {} });
   refreshPush(); resavePush();
-  prepWidget();
 }
 async function prepWidget(reset) {
   try {
@@ -3884,7 +3905,7 @@ let bfBusy = false; const bfFail = new Set((() => { try { return JSON.parse(loca
 // ask the phone to keep the saved photo copies (iPhone may otherwise clear them when space is low)
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 async function backfillThumbs() {
-  if (bfBusy || !S.real || !assets || !db || document.hidden || OQ.length || oqBusy) return;
+  if (bfBusy || S.readonly || !S.real || !assets || !db || document.hidden || OQ.length || oqBusy) return;
   const p = S.photos.find(x => !x.thumb && x.url && x.assetId && !bfFail.has(x.id) && x.from === S.who);
   if (!p) return;
   bfBusy = true;
@@ -3943,7 +3964,6 @@ function attachDB(timer) {
   db.collection('games').onSnapshot(s => { S.games = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
   db.collection('checkins').onSnapshot(s => { S.checkins = s.docs.map(d => ({...d.data(), id: d.id})); S.checkinsLoaded = true; render(); }, () => {});
   db.collection('comments').onSnapshot(s => { S.comments = s.docs.map(d => ({...d.data(), id: d.id})); render(); }, () => {});
-  db.collection('stages').onSnapshot(s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); S.stages = m; }, () => {});
   db.collection('yard').onSnapshot(s => { S.yard = s.docs.map(d => ({...d.data(), id: d.id})); S.yardLoaded = true; render(); migrateSpots(); }, () => {});
   db.doc('yardcfg/main').onSnapshot(s => { S.ycfg = s.exists ? s.data() : null; S.ycfgLoaded = true; render(); migrateSpots(); }, () => {});
   db.collection('qswaps').onSnapshot(s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); S.qswap = m; render(); }, () => {});

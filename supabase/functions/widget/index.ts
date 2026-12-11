@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const other: Role = role === 'me' ? 'partner' : 'me';
   const today = todayKST();
 
-  const { data: rows } = await admin.from('docs').select('coll, id, data').eq('couple_id', c.id).in('coll', ['couple', 'events', 'moods', 'answers', 'letters', 'photos', 'yard', 'yardcfg', 'stages', 'seen']);
+  const { data: rows } = await admin.from('docs').select('coll, id, data').eq('couple_id', c.id).in('coll', ['couple', 'events', 'moods', 'answers', 'letters', 'photos', 'seen']);
   const docs = rows ?? [];
   const main = docs.find((d) => d.coll === 'couple' && d.id === 'main')?.data as any;
   if (!main?.start) return json({ ready: false, message: '앱에서 우리 정보를 먼저 넣어 주세요' });
@@ -67,26 +67,8 @@ Deno.serve(async (req) => {
   const cv = typeof main.cover?.thumb === 'string' && main.cover.thumb.startsWith('https://') ? main.cover.thumb : main.cover?.url; // the small copy loads much faster in the widget
   const cover = typeof cv === 'string' && cv.startsWith('https://') ? cv : null;
 
-  // the yard: things bought since the two connected, the theme, and each character's stage (kept up to date by the app)
-  const since = c.partner && c.partner_joined_at ? Date.parse(c.partner_joined_at) : null;
-  const bought = since == null ? [] : docs.filter((x) => x.coll === 'yard' && Number((x.data as any).at) >= since).map((x) => x.data as any);
-  const THEMES = ['spring', 'sakura', 'autumn', 'beach', 'snow', 'candy', 'night'];
-  const want = String((docs.find((x) => x.coll === 'yardcfg' && x.id === 'main')?.data as any)?.theme || 'spring');
-  const theme = THEMES.includes(want) && (want === 'spring' || bought.some((y) => y.k === 'th_' + want)) ? want : 'spring';
-  const stageOf = (r: Role) => { const n = Number((docs.find((x) => x.coll === 'stages' && x.id === r)?.data as any)?.stage); return since != null && n >= 0 && n <= 8 ? Math.floor(n) : 0; };
-  const yard = {
-    theme,
-    // each theme has its own layout (spots[theme]); older things without spots sit where placed/x/y say
-    items: bought.filter((y) => y.cat !== 'theme' && typeof y.e === 'string' && y.e.length <= 8)
-      .map((y) => ({ y, at: y.spots && typeof y.spots === 'object' ? y.spots[theme] : y.placed ? { x: y.x, y: y.y } : null }))
-      .filter((o) => o.at)
-      .map(({ y, at }) => ({ k: String(y.k || '').slice(0, 20), e: y.e, cat: String(y.cat || ''), x: Math.min(97, Math.max(3, Number(at.x) || 50)), y: Math.min(97, Math.max(3, Number(at.y) || 70)) })).slice(0, 60),
-    chars: (['me', 'partner'] as Role[]).filter((r) => r === 'me' || c.partner).map((r) => ({ role: r, name: main[r]?.name || (r === 'me' ? '나' : '상대'), stage: stageOf(r) })),
-  };
-
   return json({
     ready: true,
-    yard,
     upcoming: upcoming.slice(0, 4), progress, cover,
     me: name(role), partner: name(other),
     days: dayNo, start: main.start,

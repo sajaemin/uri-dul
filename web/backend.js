@@ -62,7 +62,17 @@
     }
     return out;
   }
-  function makeDB(cid) {
+  // ---------- a copy of the records on the phone (IndexedDB): quick start, and something to look at offline ----------
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((ok, no) => { try { const r = indexedDB.open('uridul', 1); r.onupgradeneeded = () => r.result.createObjectStore('copy'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
+    const run = (mode, f) => open().then(d => new Promise((ok, no) => { const t = d.transaction('copy', mode), st = t.objectStore('copy'), r = f(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
+    return {get: k => run('readonly', st => st.get(k)).catch(() => null), put: (k, v) => run('readwrite', st => st.put(v, k)).catch(() => {}), del: k => run('readwrite', st => st.delete(k)).catch(() => {})};
+  })();
+  UDB.copyInfo = cid => idb.get('c:' + cid).then(v => v ? {savedAt: v.syncedAt || 0, n: (v.docs || []).length} : null);
+
+  function makeDB(cid, opts) {
+    const offline = !!(opts && opts.offline);
     const cache = new Map();
     const listeners = new Set();
     const key = (c, i) => c + '/' + i;
@@ -75,33 +85,90 @@
     };
     const fire = c => { for (const l of listeners) if (l.coll === c) l.kind === 'doc' ? l.cb(snapDoc(c, l.id)) : l.cb(l.q(snapColl(c))); };
     const fireAll = () => { for (const l of listeners) l.kind === 'doc' ? l.cb(snapDoc(l.coll, l.id)) : l.cb(l.q(snapColl(l.coll))); };
-    async function load() {
-      const next = new Map();
+
+    // since: the newest change this phone has seen (server time); only newer changes are downloaded
+    let since = null, delSince = null, syncedAt = 0, saveT = null;
+    const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
+    const saveCopy = () => idb.put('c:' + cid, {v: 1, docs: [...cache], since, delSince, syncedAt});
+    const saveSoon = () => { if (offline) return; clearTimeout(saveT); saveT = setTimeout(saveCopy, 2500); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); saveT = null; saveCopy(); } });
+
+    async function loadAll() {
+      const next = new Map(); let max = null;
       for (let from = 0; ; from += 1000) {
-        const {data, error} = await sb.from('docs').select('coll,id,data').eq('couple_id', cid).range(from, from + 999);
+        const {data, error} = await sb.from('docs').select('coll,id,data,updated_at').eq('couple_id', cid).range(from, from + 999);
         if (error) throw err(error);
-        data.forEach(r => next.set(key(r.coll, r.id), r.data));
+        data.forEach(r => { next.set(key(r.coll, r.id), r.data); max = later(max, r.updated_at); });
         if (data.length < 1000) break;
       }
       cache.clear(); for (const [k, v] of next) cache.set(k, v);
-      fireAll();
+      since = max; delSince = max; syncedAt = Date.now();
+      fireAll(); saveSoon();
     }
-    const ready = load();
-    sb.channel('docs-' + cid).on('postgres_changes', {event: '*', schema: 'public', table: 'docs', filter: 'couple_id=eq.' + cid}, p => {
-      if (p.eventType === 'DELETE') {
-        const o = p.old || {};
-        if (o.couple_id && o.couple_id !== cid) return;
-        if (o.coll) { cache.delete(key(o.coll, o.id)); fire(o.coll); }
-      } else if (p.new && p.new.coll) {
-        cache.set(key(p.new.coll, p.new.id), p.new.data); fire(p.new.coll);
+    // a couple of minutes of overlap so a change saved at the same moment is never missed
+    const back = t => new Date(Date.parse(t) - 120000).toISOString();
+    async function loadChanges() {
+      const [ch, dl, lt] = await Promise.all([
+        sb.from('docs').select('coll,id,data,updated_at').eq('couple_id', cid).gt('updated_at', back(since)).limit(5000),
+        sb.from('doc_deletes').select('coll,id,deleted_at').eq('couple_id', cid).gt('deleted_at', back(delSince || since)).limit(5000),
+        // letters are re-read every time: a sealed one becomes visible on its day without being changed
+        sb.from('docs').select('coll,id,data,updated_at').eq('couple_id', cid).eq('coll', 'letters'),
+      ]);
+      for (const r of [ch, dl, lt]) if (r.error) throw err(r.error);
+      if (ch.data.length >= 5000) return loadAll();
+      const touched = new Set(), fresh = new Map();
+      for (const r of [...ch.data, ...lt.data]) {
+        const k = key(r.coll, r.id);
+        if (JSON.stringify(cache.get(k)) !== JSON.stringify(r.data)) { cache.set(k, r.data); touched.add(r.coll); }
+        fresh.set(k, r.updated_at); since = later(since, r.updated_at);
       }
-    }).subscribe();
-    const resync = () => { if (document.visibilityState === 'visible') load().catch(() => {}); };
-    document.addEventListener('visibilitychange', resync);
-    window.addEventListener('online', resync);
+      for (const r of dl.data) {
+        const k = key(r.coll, r.id);
+        delSince = later(delSince, r.deleted_at);
+        if (fresh.has(k) && fresh.get(k) > r.deleted_at) continue; // made again after it was deleted
+        if (cache.delete(k)) touched.add(r.coll);
+      }
+      syncedAt = Date.now();
+      for (const c of touched) fire(c);
+      saveSoon();
+    }
+    // a phone away for more than a month reloads everything (the deleted list only goes back 40 days)
+    const sync = () => (!since || Date.now() - syncedAt > 30 * 864e5 ? loadAll() : loadChanges());
+
+    const ready = (async () => {
+      const saved = await idb.get('c:' + cid);
+      if (saved && saved.v === 1 && Array.isArray(saved.docs)) {
+        for (const [k, v] of saved.docs) cache.set(k, v);
+        since = saved.since || null; delSince = saved.delSince || null; syncedAt = saved.syncedAt || 0;
+        UDB.copySavedAt = syncedAt;
+      }
+      if (offline) { if (!saved) throw err('no copy on this phone', 'offline'); return; }
+      if (saved && since) { sync().catch(() => {}); return; } // show the copy right away, catch up in the background
+      await loadAll();
+    })();
+
+    if (!offline) {
+      sb.channel('docs-' + cid).on('postgres_changes', {event: '*', schema: 'public', table: 'docs', filter: 'couple_id=eq.' + cid}, p => {
+        if (p.eventType === 'DELETE') {
+          const o = p.old || {};
+          if (o.couple_id && o.couple_id !== cid) return;
+          if (o.coll) { cache.delete(key(o.coll, o.id)); fire(o.coll); saveSoon(); }
+        } else if (p.new && p.new.coll) {
+          cache.set(key(p.new.coll, p.new.id), p.new.data); fire(p.new.coll);
+          if (p.new.updated_at) since = later(since, p.new.updated_at);
+          saveSoon();
+        }
+      }).subscribe();
+      // back in front: only what changed while away (at most once every 20 seconds)
+      let lastSync = 0;
+      const resync = () => { if (document.visibilityState !== 'visible' || Date.now() - lastSync < 20000) return; lastSync = Date.now(); ready.then(sync).catch(() => {}); };
+      document.addEventListener('visibilitychange', resync);
+      window.addEventListener('online', resync);
+    }
 
     const write = async (c, i, data) => {
-      cache.set(key(c, i), data); fire(c);
+      if (offline) throw err('read only', 'offline');
+      cache.set(key(c, i), data); fire(c); saveSoon();
       const {error} = await sb.from('docs').upsert({couple_id: cid, coll: c, id: i, data, by_user: UDB.uid});
       if (error) throw err(error, /quota|limit/i.test(error.message) ? 'quota_exceeded' : 'unavailable');
     };
@@ -113,7 +180,8 @@
         set: data => write(c, i, data),
         update: async patch => { await ready; const cur = cache.get(key(c, i)); if (!cur) throw err('missing document', 'invalid_argument'); return write(c, i, deepMerge(cur, patch)); },
         delete: async () => {
-          cache.delete(key(c, i)); fire(c);
+          if (offline) throw err('read only', 'offline');
+          cache.delete(key(c, i)); fire(c); saveSoon();
           const {error} = await sb.from('docs').delete().match({couple_id: cid, coll: c, id: i});
           if (error) throw err(error);
         },
@@ -189,5 +257,6 @@
   const toFile = ({filename, data}) => new File([data], filename, {type: data.type || mime(filename)});
   const makeDL = () => ({save: r => shareFiles([toFile(r)]), saveMany: rs => shareFiles(rs.map(toFile))});
 
-  UDB.open = info => ({db: makeDB(info.couple_id), assets: makeAssets(info.couple_id), dl: makeDL()});
+  UDB.open = (info, opts) => ({db: makeDB(info.couple_id, opts), assets: makeAssets(info.couple_id), dl: makeDL()});
+  UDB.forgetCopy = cid => idb.del('c:' + cid);
 })();
