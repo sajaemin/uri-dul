@@ -16,8 +16,8 @@ try {
   const lib = await sql(ref, `with p as (select data, coalesce((data->>'at')::bigint, 0) as at from public.docs where coll = 'photos'),
     ids as (select 'display' as k, data->>'assetId' as id, at from p union all select 'thumb', data->>'thumbId', at from p union all select 'original', data->>'origId', at from p)
     select k, count(o.id) as n, coalesce(sum((o.metadata->>'size')::bigint), 0) as bytes,
-      count(o.id) filter (where ids.at > extract(epoch from now()) * 1000 - 30 * 86400000) as n30,
-      coalesce(sum((o.metadata->>'size')::bigint) filter (where ids.at > extract(epoch from now()) * 1000 - 30 * 86400000), 0) as bytes30
+      count(o.id) filter (where ids.at > extract(epoch from now())::bigint * 1000 - 30::bigint * 86400000) as n30,
+      coalesce(sum((o.metadata->>'size')::bigint) filter (where ids.at > extract(epoch from now())::bigint * 1000 - 30::bigint * 86400000), 0) as bytes30
     from ids join storage.objects o on o.bucket_id = 'photos' and o.name = ids.id group by k order by k`);
   console.log('\nphoto library: kind | files | total | added in the last 30 days');
   for (const r of lib || []) console.log(`  ${r.k} | ${r.n} | ${(r.bytes / 1048576).toFixed(0)} MB | ${r.n30} files, ${(r.bytes30 / 1048576).toFixed(0)} MB`);
